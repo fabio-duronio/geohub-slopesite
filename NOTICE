@@ -1,0 +1,66 @@
+SlopeSite (GeoHub-SlopeSite) — Stabilità dei pendii in terra: pendio indefinito ed equilibrio limite
+Copyright (C) 2026 Fabio Duronio
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU Affero General Public License as published
+by the Free Software Foundation, version 3 of the License, with the
+additional terms below (Section 7).
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU Affero General Public License for more details.
+
+The full license text is in the LICENSE file. The additional terms below
+apply together with it and must accompany every copy of the program.
+
+Source code: https://github.com/fabio-duronio/geohub-slopesite
+
+-------------------------------------------------------------------------
+TERMINI AGGIUNTIVI ai sensi della Sezione 7 della GNU AGPL v3
+ADDITIONAL TERMS pursuant to Section 7 of the GNU AGPL v3
+-------------------------------------------------------------------------
+
+1. Attribuzione (Sez. 7(b)). Ogni copia, versione modificata o servizio
+   basato su questo programma deve conservare, nell'interfaccia utente e
+   nella documentazione, la dicitura "Basato su SlopeSite di Fabio Duronio,
+   geologo" con il collegamento al repository originale.
+   Attribution (Sec. 7(b)). Any copy, modified version or service based on
+   this program must preserve, in its user interface and documentation, the
+   notice "Based on SlopeSite by Fabio Duronio, geologist" with a link to the
+   original repository.
+
+2. Versioni modificate (Sez. 7(c)). Le versioni modificate devono essere
+   contrassegnate in modo ragionevole come diverse dall'originale.
+   Modified versions (Sec. 7(c)). Modified versions must be marked in
+   reasonable ways as different from the original version.
+
+3. Nomi (Sez. 7(e)). Questa licenza non concede alcun diritto sull'uso dei
+   nomi "SlopeSite" e "GeoHub" né di eventuali loghi associati. Le versioni
+   modificate devono usare un nome diverso.
+   Names (Sec. 7(e)). This license grants no rights to use the names
+   "SlopeSite" and "GeoHub" or any associated logos. Modified versions must
+   use a different name.
+
+Licenze commerciali diverse dalla AGPL sono disponibili su richiesta
+all'autore. / Commercial licenses other than the AGPL are available from the
+author on request.
+
+-------------------------------------------------------------------------
+FONTI
+-------------------------------------------------------------------------
+Il codice è scritto da zero a partire dall'equilibrio del concio; i passaggi
+sono in METODI.md. Nessun codice di terzi è incluso.
+Metodi (autore e anno; nessun riferimento di pagina):
+- Fellenius W. (1936), metodo ordinario dei conci.
+- Bishop A.W. (1955), The use of the slip circle in the stability analysis of
+  slopes, Géotechnique 5(1), 7–17.
+- Spencer E. (1967), metodo con forze d'interconcio a inclinazione costante.
+Casi di confronto dei test (citazione indiretta: originali non consultati,
+dati noti da raccolte di verifica pubblicate da terzi):
+- Giam P.S.K., Donald I.B. (1989), problemi ACADS 1(a), 1(c), 1(d).
+- Fredlund D.G., Krahn J. (1977), Comparison of slope stability methods of
+  analysis, Canadian Geotechnical Journal 14(3).
+Norme: D.M. 17/01/2018 (NTC 2018), §6.2.4.1, §6.3.4, §6.8.2, §7.11.3.5,
+§7.11.4; Circolare 21/01/2019 n. 7 C.S.LL.PP., C6.3.4, C7.11.3.5, C7.11.4;
+EN 1998-5, §4.1.3.

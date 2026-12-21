@@ -1,0 +1,59 @@
+# GeoHub-SlopeSite – Metodi, convenzioni e limiti
+
+Unità: m, kN, kPa, gradi; accelerazioni in g. Il calcolo è fatto con monte a sinistra; le sezioni che scendono verso sinistra sono specchiate e i risultati riportati nelle coordinate dell'utente.
+
+## 1. Tipo di verifica
+| Condizione | Pendio naturale | Fronte di scavo o rilevato |
+|---|---|---|
+| Statica | valori caratteristici, coefficienti unitari; FS minimo del progettista, motivato (NTC 2018, §6.3.4) | A2+M2+R2: tanφ′ e c′ /1,25; c_u /1,4; G1 1,0; G2 1,3 o 0,8; Q 1,3 o 0; γ_R = 1,1 (§6.8.2; Tab. 6.2.I, 6.2.II, 6.8.I) |
+| Sismica SLV | β_s da Tab. 7.11.I; margine del progettista (§7.11.3.5.2) | coefficienti unitari; β_s = 0,38; γ_R = 1,2 (§7.11.4) |
+| Sismica SLD | β_s dell'utente, tra il valore SLV e 1, motivato (C7.11.3.5) | β_s = 0,47; γ_R = 1,2 (§7.11.4) |
+| Post-sisma | coefficienti unitari; soglia del progettista, motivata | come pendio naturale: soglia del progettista, motivata |
+
+Senza soglia motivata si mostra FS ma nessun esito. Per frane quiescenti o attive l'esito richiede parametri residui in tutti i terreni attraversati (§7.11.3.5.2).
+
+## 2. Azione sismica
+k_h = β_s·a_max/g [7.11.3]; k_v = ±0,5·k_h [7.11.4]; a_max = S_S·S_T·a_g [7.11.5] oppure da risposta sismica locale. **k_v > 0 è verso il basso.** Si calcolano entrambi i segni e vale il FS minore; con la ricerca, i due FS mostrati per segno si riferiscono alla stessa superficie critica della condizione. L'inerzia agisce sul peso totale, nel baricentro del concio, e sui sovraccarichi alla quota del piano campagna; non modifica le pressioni interstiziali.
+
+## 3. Equazioni
+Per ogni concio: base l inclinata di α (positiva se scende verso valle), V forze verticali, H forze orizzontali verso valle, u pressione interstiziale, T = [c′·l + (N − u·l)·tanφ′]/F. Con c_u: φ = 0 e u = 0.
+
+- **Pendio indefinito.** W = γ·(z − h_w) + γsat·h_w; u = γw·h_w·cos²β; σ = W·[(1 + k_v)·cosβ − k_h·sinβ]·cosβ; τ = W·[(1 + k_v)·sinβ + k_h·cosβ]·cosβ; FS = [c′ + (σ − u)·tanφ′]/τ, oppure c_u/τ.
+- **Fellenius (1936)**, solo confronto. N′ = V·cosα − H·sinα − u·l; FS = Σ(c′·l + N′·tanφ′)·r / M.
+- **Bishop semplificato (1955).** N′ = [V − u·l·cosα − c′·l·sinα/F]/m_α, m_α = cosα + sinα·tanφ′/F; FS = Σ(c′·l + N′·tanφ′)·r / M. M è il momento motore attorno al centro di V, H e dell'acqua nella fessura; r è la distanza tra centro e punto medio della base. Le forze orizzontali entrano solo nel momento.
+- **Spencer (1967).** Forze d'interconcio X = λ·E. Con t = tanφ′/F e A = (c′ − u·tanφ′)·l/F:
+  N = [V − A·sinα − λ·(H − A·cosα)] / [cosα + t·sinα + λ·(sinα − t·cosα)]; ΔE = H + N·sinα − T·cosα.
+  Per ogni λ si trova F per cui ΣΔE = 0; la soluzione è il λ per cui anche la somma dei momenti è nulla, cioè per cui i due FS coincidono. λ si cerca tra 0 e 1,5, poi tra 0 e −1 (con avviso). Senza soluzione: «non convergente» con il motivo, nessun FS. Se il denominatore di N è minore di 0,2 in almeno un concio, avviso: soluzione numericamente instabile.
+- **k_c.** FS = 1, k_v = 0, valori caratteristici. Su cerchio l'equazione di Bishop con F = 1 è esplicita in k_h; con la ricerca è il minimo tra i cerchi provati; su poligonale si risolve con Spencer.
+- **Retroanalisi.** φ′ del terreno scelto per cui FS = 1 sulla superficie assegnata, con c′ fissato, in condizioni statiche.
+
+## 4. Convenzioni
+- 50 conci (20–200), con limiti obbligati a cambi di pendenza e di strato, incontri con la falda ed estremi dei sovraccarichi. La base è la corda dell'arco.
+- Falda: u = γw·h verticale sotto la linea piezometrica (γw = 9,81 kN/m³), oppure u = r_u × peso del terreno sovrastante per unità di area; nessuna suzione. Con r_u si usa γ, non γsat.
+- Superficie assegnata che delimita più volumi: si calcola solo quello di area maggiore, con avviso e ascisse degli estremi.
+- N′ < 0: attrito nullo e avviso. m_α < 0,2: superficie scartata e contata (Bishop).
+- Sovraccarichi verticali, ciascuno presente per intero o assente: si provano tutte le combinazioni di quote favorevoli e sfavorevoli (al massimo 6 carichi G2 o Q combinati). Un carico che copre sia zone favorevoli sia sfavorevoli va suddiviso. In sismica Q·ψ₂.
+- Fessura di trazione: la superficie si interrompe dove raggiunge la profondità assegnata; piena d'acqua dà la spinta ½·γw·z_c² a z_c/3 dal fondo.
+- Acqua libera a valle: peso e spinta sul profilo sommerso; richiede la linea piezometrica; in sismica la verifica è bloccata.
+- Ricerca: punti di ingresso e di uscita sul profilo e freccia dell'arco; griglia di 24 × 24 × 10 più i vertici del profilo, poi affinamento attorno a 8 minimi distinti. Vincoli facoltativi: zone, quota minima, punto obbligato. Scarti contati per motivo. Avviso se la critica è al bordo o allo spessore minimo.
+
+## 5. Validazione
+Tabella completa con valori attesi, scarti e fonti: [docs/VALIDAZIONE.md](docs/VALIDAZIONE.md) (`npm run validazione`). Tolleranze fissate prima dei confronti (`test/tolleranze.mjs`, `test/validazione/tolleranze.mjs`). Riepilogo dei test di `npm test`:
+| Confronto | Tolleranza | Esito |
+|---|---|---|
+| Forme chiuse: pendio indefinito, cerchio con φ = 0, cuneo piano, pendio sommerso, k_c | 0,1 % | superato |
+| ACADS 1(a), 1(c), 1(d): FS 1,00; 1,39; 1,00 | 2 % | superato: Bishop 0,985; 1,403; 1,013 |
+| Fredlund e Krahn (1977), casi 1, 3 e 5, tre metodi | 2 % | superato, scarto massimo 0,21 % |
+| Fredlund e Krahn (1977), casi 2, 4 e 6, strato debole | — | **non concludente** |
+| Ricalcolo indipendente in Python, 13 casi | 0,5 % | superato |
+| 50 contro 200 conci; griglia raddoppiata | 1 %; 0,5 % | superato |
+| Identità: φ = 0, traslazione, specchiatura, rotazione, equilibrio dei conci | 10⁻⁶; 0,1 % (rotazione) | superato |
+| Sensibilità monotona a c′, φ′, falda, k_h | — | superato |
+| Spencer contro Bishop su cerchi in condizioni statiche | 2 % | superato |
+
+Casi 2, 4 e 6: le fonti disponibili non indicano lo spessore dello strato debole e il FS ne dipende per circa il 5 %. I valori pubblicati cadono tra quelli calcolati con spessore 0,1 e 1 ft, ma questo non equivale a una validazione. I casi ACADS e di Fredlund e Krahn sono citazioni indirette: originali non consultati.
+
+## 6. Limiti
+- Sezione 2D, terreni; nessuna opera di sostegno, filtrazione, roccia o ricerca automatica di superfici non circolari.
+- Superficie formata da un solo piano, con sisma e c′ = 0: Spencer non ha soluzione (la coppia delle forze d'inerzia non è equilibrabile) e risulta «non convergente».
+- FS vicini a N′ < 0 diffuso o a spinte d'interconcio di trazione: valutare una fessura di trazione.
