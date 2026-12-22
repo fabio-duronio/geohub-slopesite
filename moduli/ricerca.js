@@ -88,6 +88,11 @@ export function cercaCritica(z, valuta, opz = {}) {
   const n = o.punti, serie = ([a, b]) => {
     const v = Array.from({ length: n + 1 }, (_, i) => a + (b - a) * i / n);
     for (const q of sv) if (q > a && q < b) v.push(q);
+    // pareti verticali: punti fitti accanto al ciglio e al piede, dove il minimo può stare in pochi decimetri
+    for (let i = 1; i < p.length; i++) if (p[i].x - p[i - 1].x <= 1e-6) {
+      const h = sv[i] - sv[i - 1];
+      for (const k of [0.1, 0.25, 0.5, 0.75, 1, 1.5, 2, 3]) for (const q of [sv[i - 1] - k * h, sv[i] + k * h]) if (q > a && q < b) v.push(q);
+    }
     return [...new Set(v)].sort((x, y) => x - y);
   };
   const A = serie(si), B = serie(su), T = pass ? [1] : Array.from({ length: o.frecce }, (_, i) => (i + 1) / o.frecce);

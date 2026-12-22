@@ -4,7 +4,9 @@ import { calcolaCondizione, calcolaIndefinito, coefficienteCritico, retroanalisi
 import { validaProgetto, nuovoProgetto } from "../modello/progetto.js";
 import { normalizza } from "../modello/file.js";
 import { azioneSismica } from "../moduli/sisma.js";
-import { yAt } from "../moduli/geometria.js";
+import { cercaCritica } from "../moduli/ricerca.js";
+import { minimo } from "../moduli/verifica.js";
+import { yAt, preparaSezione } from "../moduli/geometria.js";
 import { terreno, progettoBase } from "./supporto/aiuti.mjs";
 let n = 0; const falliti = [];
 const ok = (c, m) => { n++; if (!c) falliti.push(m); };
@@ -112,6 +114,11 @@ prova("Spencer", () => {
   ok(r.esito === null && avvisa(r, /non affidabile/), "denominatore < 0,2: FS senza esito");
   ok(r.conci.every((c) => Math.abs(c.Nefficace) < 1e9), "conci coerenti");
   const q = progettoBase(); ok(calcolaCondizione(q, "statica").esito !== null, "Bishop di riferimento: esito presente");
+});
+prova("parete su un pendio", () => {
+  const p = naturale([terreno({ c: 0, phi: 32, gamma: 19 })], P([[0, 20], [15, 20], [25, 15], [25, 13.5], [45, 4], [70, 4]])), z = preparaSezione(p.sezione);
+  const f = (o) => cercaCritica(z, (s, g) => minimo(z, s, g, [{}], "bishop"), o).critica.fs;
+  const a = f({}), b = f({ punti: 80, frecce: 30, avvii: 30 }); ok(a < b * 1.015, `minimo accanto alla parete: ${a} contro ${b} con griglia fitta`);
 });
 prova("ingressi", () => {
   ok(normalizza({ superficie: { tipo: "cerchio", metodo: "fellenius" } }).superficie.metodo === "bishop", "Fellenius da file non decide l'esito");
