@@ -1,6 +1,7 @@
 // GeoHub-SlopeSite — modello dei dati di un progetto e controlli sugli ingressi (nessun valore geotecnico proposto).
 // Copyright (C) 2026 Fabio Duronio — AGPL-3.0 con i termini aggiuntivi del file NOTICE.
 import { GAMMA_W, CONCI, EPS, MAX_CARICHI_COMBINATI, SPESSORE_MIN_AMMESSO, numero as num } from "../moduli/costanti.js";
+import { avvisiPsi2 } from "../moduli/carichi.js";
 import { controlliSisma } from "../moduli/sisma.js";
 import { versoAutomatico, yAt } from "../moduli/geometria.js";
 
@@ -105,5 +106,5 @@ export function validaProgetto(p) {
   if (combinati > MAX_CARICHI_COMBINATI) errori.push("Troppi sovraccarichi G2 e Q da combinare (massimo " + MAX_CARICHI_COMBINATI + "): raggrupparli");
   const cs = okP ? controlliSisma(p.sisma, s) : { errori: [], avvisi: [] };
   errori.push(...cs.errori);
-  return { errori, avvisi, avvisiSisma: cs.avvisi };
+  return { errori, avvisi, avvisiSisma: cs.avvisi, avvisiPsi2: avvisiPsi2(s.sovraccarichi) };
 }

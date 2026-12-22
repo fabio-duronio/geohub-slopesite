@@ -9,6 +9,7 @@
 import { azioneSismica } from "./sisma.js";
 import { scarpata } from "./geometria.js";
 import { MAX_CARICHI_COMBINATI, numero } from "./costanti.js";
+import { conPsi2, psi2Valido } from "./carichi.js";
 
 export const CONDIZIONI = Object.freeze({ statica: "Statica", SLV: "Sismica SLV", SLD: "Sismica SLD", postSisma: "Post-sisma" });
 export const A2M2 = Object.freeze({ gPhi: 1.25, gC: 1.25, gCu: 1.4, G1: 1, G2sfav: 1.3, G2fav: 0.8, Qsfav: 1.3, Qfav: 0 });
@@ -17,7 +18,7 @@ const motivato = (t) => typeof t === "string" && t.trim().length > 0;
 
 /** Coppie [sfavorevole, favorevole] del coefficiente di ogni sovraccarico nella condizione data. */
 function alternative(q, opera, cond) {
-  const sismica = cond === "SLV" || cond === "SLD", a2 = opera === "scavo_rilevato" && cond === "statica";
+  const sismica = conPsi2(opera, cond), a2 = opera === "scavo_rilevato" && cond === "statica";
   if (q.tipo === "Q") return sismica ? [q.psi2, 0] : a2 ? [A2M2.Qsfav, A2M2.Qfav] : [1, 0];
   if (q.tipo === "G2" && a2) return [A2M2.G2sfav, A2M2.G2fav];
   return [1, 1];
@@ -50,9 +51,11 @@ export function azioniCondizione(p, cond) {
     sisma = azioneSismica(p.sisma, p.opera, cond, p.sezione?.profilo?.length > 1 ? scarpata(p.sezione.profilo, p.sezione.verso) : null);
     errori.push(...sisma.errori); note.push(...sisma.note);
     if (p.sezione?.acquaLibera) errori.push("Acqua libera a valle: verifica sismica non prevista nella versione 1.0");
-    if (carichi.some((q) => q.tipo === "Q" && !(numero(q.psi2) && q.psi2 >= 0 && q.psi2 <= 1))) errori.push("ψ₂ non inserito per un sovraccarico variabile (0–1)");
     base = { kh: sisma.kh }; segni = [sisma.kv, -sisma.kv];
   }
+  const psi2 = conPsi2(p.opera, cond), variabili = carichi.filter((q) => q.tipo === "Q");
+  if (psi2 && variabili.some((q) => !psi2Valido(q))) errori.push("ψ₂ non inserito per un sovraccarico variabile (0–1)");
+  if (psi2 && variabili.length) note.push("Carichi variabili: ψ₂·Q, omessi se favorevoli (NTC 2018, §2.5.3, combinazione sismica [2.5.5]" + (cond === "postSisma" ? " con E = 0 nell'analisi statica successiva al sisma" : "; masse [2.5.7]") + ")");
   if (cond === "postSisma") {
     const d = p.postSisma ?? {};
     const du = d.deltaU ?? 0, r = d.riduzioneCu ?? 0;
@@ -75,7 +78,7 @@ export function azioniCondizione(p, cond) {
     if (m?.valore >= 1 && motivato(m.motivazione)) { soglia = m.valore; motivoSoglia = m.motivazione; }
     else motivoSoglia = "FS minimo non inserito (almeno 1) o non motivato: nessun esito";
   }
-  return { azioni, soglia, motivoSoglia, errori, note, sisma };
+  return { azioni, soglia, motivoSoglia, errori, note, sisma, psi2 };
 }
 
 /** Esito: null se manca la soglia o il FS. */

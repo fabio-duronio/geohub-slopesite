@@ -7,6 +7,7 @@ import { fellenius, bishop, kCriticoBishop } from "./circolari.js";
 import { spencer } from "./spencer.js";
 import { pendioIndefinito, kCriticoIndefinito } from "./pendio-indefinito.js";
 import { cercaCritica } from "./ricerca.js";
+import { psi2Valido } from "./carichi.js";
 import { azioniCondizione, combinazioniCarichi, esito, CONDIZIONI } from "./norma.js";
 import { validaProgetto } from "../modello/progetto.js";
 import { CONCI, M_ALFA_MIN, D_SPENCER_AVVISO, numero } from "./costanti.js";
@@ -62,7 +63,7 @@ function tabellaConci(z, g, f, r) {
 
 /** Esegue una condizione. opz: { avanzamento }. Coordinate dei risultati: quelle dell'utente. */
 export function calcolaCondizione(p, cond, opz = {}) {
-  const val = validaProgetto(p), n = azioniCondizione(p, cond), errori = [...val.errori, ...n.errori], avvisi = [...val.avvisi, ...(n.sisma ? val.avvisiSisma : [])];
+  const val = validaProgetto(p), n = azioniCondizione(p, cond), errori = [...val.errori, ...n.errori], avvisi = [...val.avvisi, ...(n.sisma ? val.avvisiSisma : []), ...(n.psi2 ? val.avvisiPsi2 : [])];
   const base = { condizione: cond, nome: CONDIZIONI[cond], fs: null, soglia: n.soglia, motivoSoglia: n.motivoSoglia, esito: null, errori, avvisi, note: n.note, sisma: n.sisma };
   if (errori.length) return base;
   const z = preparaSezione(p.sezione), nConci = p.calcolo?.nConci ?? CONCI.predefinito, sf = p.superficie;
@@ -141,7 +142,7 @@ export function coefficienteCritico(p, opz = {}) {
   const errori = [...val.errori];
   if (p.sezione?.acquaLibera) errori.push("Acqua libera a valle: verifica sismica non prevista nella versione 1.0");
   const carichi = p.sezione?.sovraccarichi ?? [];
-  if (carichi.some((q) => q.tipo === "Q" && !(numero(q.psi2) && q.psi2 >= 0 && q.psi2 <= 1))) errori.push("ψ₂ non inserito per un sovraccarico variabile (0–1)");
+  if (carichi.some((q) => q.tipo === "Q" && !psi2Valido(q))) errori.push("ψ₂ non inserito per un sovraccarico variabile (0–1)");
   if (errori.length) return { kc: null, errori };
   const z = preparaSezione(p.sezione), nConci = p.calcolo?.nConci ?? CONCI.predefinito;
   const comb = combinazioniCarichi(carichi, p.opera, "SLV");
@@ -154,7 +155,7 @@ export function coefficienteCritico(p, opz = {}) {
     }
     return { fs: m.kc, trazione: m.trazione };
   };
-  const avvisi = [...val.avvisi];
+  const avvisi = [...val.avvisi, ...val.avvisiPsi2];
   const completa = (sup, g, trazione) => { avvisi.push(...avvisoContatto(z, g), ...C4(trazione)); const f = frana(p, [...new Set(g.conci.map((c) => c.strato))].map((i) => z.strati[i]), "SLV"); if (f) avvisi.push(f); };
   const chiudi = (k, sup, metodo) => (k < 0 ? { kc: null, errori: ["FS statico minore di 1 con valori caratteristici: k_c non definito"] } : { kc: k, errori: [], avvisi, metodo, superficie: fuori(z, sup) });
   if (p.superficie.tipo === "ricerca") {

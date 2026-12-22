@@ -3,6 +3,7 @@
 import { el, tabella, num, numFS, cifre, testo } from "./dom.js";
 import { disegnaSezione, legendaStrati } from "./sezione.js";
 import * as R from "./risultati.js";
+import { CATEGORIE_Q } from "../moduli/carichi.js";
 import { scarpata } from "../moduli/geometria.js";
 import { GENESI, ETICHETTE_GENESI } from "../modello/genesi.js";
 import { GAMMA_W, M_ALFA_MIN, SPESSORE_MIN_M } from "../moduli/costanti.js";
@@ -54,8 +55,8 @@ function ingressi(p) {
         (o.quotaMinima != null ? `; quota minima ${testo(o.quotaMinima)} m` : "") + (o.passaggio ? `; passaggio per (${testo(o.passaggio.x)}; ${testo(o.passaggio.y)})` : "")
         : sf.tipo === "cerchio" ? `cerchio assegnato: centro (${v(sf.xc)}; ${v(sf.yc)}), R = ${v(sf.R)} m` : "poligonale assegnata " + punti(sf.punti)]]),
     el("h3", {}, "Terreni (pesi di volume in kN/m³)"), strati,
-    s.sovraccarichi.length ? [el("h3", {}, "Sovraccarichi"), tabella("carichi-st", ["Nome", "da x (m)", "a x (m)", "q (kPa)", "Tipo", "ψ₂"],
-      s.sovraccarichi.map((q) => [q.nome || "—", cifre(q.x1), cifre(q.x2), cifre(q.q), q.tipo ?? "—", q.tipo === "Q" ? cifre(q.psi2) : "—"]))] : null,
+    s.sovraccarichi.length ? [el("h3", {}, "Sovraccarichi"), tabella("carichi-st", ["Nome", "da x (m)", "a x (m)", "q (kPa)", "Tipo", "Categoria", "ψ₂"],
+      s.sovraccarichi.map((q) => [q.nome || "—", cifre(q.x1), cifre(q.x2), cifre(q.q), q.tipo ?? "—", q.tipo !== "Q" ? "—" : CATEGORIE_Q[q.categoria] ? CATEGORIE_Q[q.categoria].nome + " (" + CATEGORIE_Q[q.categoria].fonte + ")" : "a mano", q.tipo === "Q" ? cifre(q.psi2) : "—"]))] : null,
   ];
 }
 

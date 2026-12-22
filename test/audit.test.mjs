@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { calcolaCondizione, calcolaIndefinito, coefficienteCritico, retroanalisi } from "../moduli/verifica.js";
 import { validaProgetto, nuovoProgetto } from "../modello/progetto.js";
 import { normalizza } from "../modello/file.js";
+import { CATEGORIE_Q } from "../moduli/carichi.js";
 import { azioneSismica } from "../moduli/sisma.js";
 import { cercaCritica } from "../moduli/ricerca.js";
 import { minimo } from "../moduli/verifica.js";
@@ -189,6 +190,30 @@ prova("post-sisma di scavi e rilevati: FS ≥ 1,2 equivale a R_d/E_d ≥ 1 con �
   }
   const p = progettoBase(); p.postSisma = { deltaU: 2, riduzioneCu: null, motivazione: "simulata" }; p.fsMinimo.postSisma = { valore: 1, motivazione: "altro" };
   ok(calcolaCondizione(p, "postSisma").soglia === 1.2, "un valore del progettista nel file non sostituisce γ_R");
+});
+prova("carichi variabili: ψ₂ di tabella e combinazione sismica", () => {
+  // NTC 2018, Tab. 2.5.I, colonna ψ₂, trascritta a parte; §5.1.3.12 per il transito dei mezzi
+  const tab = { A: 0.3, B: 0.3, C: 0.6, D: 0.6, E: 0.8, F: 0.6, G: 0.3, H: 0, I: null, K: null, neve_fino_1000: 0, neve_oltre_1000: 0.2, strada: 0, strada_urbana: 0.2 };
+  ok(JSON.stringify(Object.fromEntries(Object.entries(CATEGORIE_Q).map(([k, v]) => [k, v.psi2]))) === JSON.stringify(tab), "ψ₂ per categoria");
+  const con = (carichi, ps = { deltaU: 6 }) => { const p = progettoBase(); p.sezione.profilo = P([[0, 15], [25, 15], [32.5, 10], [67.5, 10]]); p.sezione.strati = [terreno({ c: 8, phi: 25, gamma: 19 })]; p.sezione.sovraccarichi = carichi;
+    p.superficie = { tipo: "cerchio", xc: 31, yc: 20, R: 10.6 }; p.postSisma = { deltaU: null, riduzioneCu: null, motivazione: "simulata", ...ps }; return p; };
+  const Q = (x) => ({ nome: "", x1: 21.5, x2: 25, q: 40, tipo: "Q", categoria: "F", psi2: 0.6, ...x }), f = (c) => calcolaCondizione(con(c), "postSisma");
+  const senza = f([]).fs, monte = f([Q()]), g1 = f([Q({ tipo: "G1", q: 24 })]).fs;
+  ok(Math.abs(monte.fs / g1 - 1) < 1e-12 && monte.fs < senza, `Q sfavorevole contato come ψ₂·Q: ${monte.fs}, permanente equivalente ${g1}, senza carico ${senza}`);
+  const piede = f([Q({ x1: 33, x2: 37 })]); ok(Math.abs(piede.fs / senza - 1) < 1e-4 && piede.azione.carichi[0] === 0, `Q favorevole omesso: ${piede.fs} contro ${senza}`);
+  ok(f([Q({ x1: 33, x2: 37, tipo: "G1" })]).fs > senza, "controllo: lo stesso carico, se contato, è favorevole");
+  const misto = f([Q(), Q({ x1: 33, x2: 37 })]); ok(Math.abs(misto.fs / monte.fs - 1) < 1e-4 && String(misto.azione.carichi) === "0.6,0", "due carichi: contato il solo sfavorevole");
+  ok(monte.note.some((t) => /\[2\.5\.5\]/.test(t)), "combinazione dichiarata nelle note");
+  ok(f([Q({ psi2: null })]).errori.some((t) => /ψ₂/.test(t)), "ψ₂ mancante nel post-sisma: errore, mai 1 sottinteso");
+  ok(!avvisa(monte, /ψ₂/), "ψ₂ di tabella: nessun avviso");
+  ok(avvisa(f([Q({ psi2: 0.5 })]), /ψ₂ = 0,5 inserito a mano.*0,6/), "ψ₂ diverso dalla tabella: avviso");
+  ok(avvisa(f([Q({ categoria: null, psi2: 0.6 })]), /ψ₂ = 0,6 inserito a mano/), "ψ₂ senza categoria: avviso");
+  ok(avvisa(f([Q({ categoria: "strada", psi2: 0 })]), /§5\.1\.3\.12.*ponti/), "traffico stradale: valore dei ponti, avviso");
+  ok(!avvisa(calcolaCondizione(con([Q({ psi2: 0.5 })]), "statica"), /ψ₂/), "in statica ψ₂ non serve: nessun avviso");
+  // pendii naturali: fuori dalla proposta, Q per intero nel post-sisma
+  const n = con([Q()]); n.opera = "naturale"; n.statoPendio = "prima_rottura"; ok(String(calcolaCondizione(n, "postSisma").azione.carichi) === "1", "pendii naturali: invariati");
+  const q = normalizza({ sezione: { sovraccarichi: [{ x1: 0, x2: 1, q: 5, tipo: "Q", psi2: 0.3, categoria: "<b>" }, { tipo: "Q", categoria: "G", psi2: 0.3 }] } }).sezione.sovraccarichi;
+  ok(q[0].categoria === null && q[0].psi2 === 0.3 && q[1].categoria === "G", "categoria salvata e riaperta; sconosciuta scartata");
 });
 prova("ingressi", () => {
   ok(normalizza({ superficie: { tipo: "cerchio", metodo: "fellenius" } }).superficie.metodo === "bishop", "Fellenius da file non decide l'esito");

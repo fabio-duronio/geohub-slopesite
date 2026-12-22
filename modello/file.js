@@ -1,6 +1,7 @@
 // GeoHub-SlopeSite — salva e apri .slopesite.json: solo gli ingressi; i risultati si ricalcolano all'apertura.
 // Copyright (C) 2026 Fabio Duronio — AGPL-3.0 con i termini aggiuntivi del file NOTICE.
 // All'apertura ogni campo è ricostruito secondo il suo tipo: testi come testi, numeri finiti o null.
+import { CATEGORIE_Q } from "../moduli/carichi.js";
 import { nuovoProgetto, VERSIONE_FORMATO } from "./progetto.js";
 import { sceltaRetinoValida } from "./retini.js";
 import { genesiValida } from "./genesi.js";
@@ -42,7 +43,7 @@ export function normalizza(d) {
     }),
     falda: { tipo: scelta(f.tipo, ["assente", "linea", "ru"]) ?? "assente", linea: punti(f.linea) },
     acquaLibera: sez.acquaLibera ? { quota: n(o(sez.acquaLibera).quota) } : null,
-    sovraccarichi: a(sez.sovraccarichi).map((q0) => { const q = o(q0); return { nome: s(q.nome), x1: n(q.x1), x2: n(q.x2), q: n(q.q), tipo: scelta(q.tipo, ["G1", "G2", "Q"]), psi2: n(q.psi2) }; }),
+    sovraccarichi: a(sez.sovraccarichi).map((q0) => { const q = o(q0); return { nome: s(q.nome), x1: n(q.x1), x2: n(q.x2), q: n(q.q), tipo: scelta(q.tipo, ["G1", "G2", "Q"]), categoria: Object.hasOwn(CATEGORIE_Q, q.categoria ?? "") ? q.categoria : null, psi2: n(q.psi2) }; }),
     fessura: sez.fessura ? { profondita: n(o(sez.fessura).profondita), acqua: o(sez.fessura).acqua === true } : null,
   };
   p.superficie = {

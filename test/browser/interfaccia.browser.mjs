@@ -202,6 +202,10 @@ await page.selectOption("#esempi", "scavo");
 ok(await page.locator('[data-campo="fs-postSisma"]').count() === 0 && (await testo("#margini")).includes("§7.11.4"), "scavi: soglia post-sisma non modificabile");
 await campo("deltaU", "3"); await campo("ps-mot", "simulata"); await calcola();
 ok((await cella("postSisma", "FS richiesto")) === "1,20" && (await cella("postSisma", "Riferimento")).includes("§7.11.4") && (await cella("postSisma", "Esito")).startsWith("verifica "), "scavi: post-sisma con γ_R = 1,2");
+// 14. ψ₂ dalla categoria di carico
+await page.selectOption("#esempi", "scavo"); await page.selectOption('[data-campo="categoria-q"]', "F");
+ok(await page.inputValue('.carichi [data-campo="psi2"]') === "0,6" && !(await testo("#avvisi")).includes("ψ₂"), "categoria F: ψ₂ = 0,6 compilato");
+await page.fill('.carichi [data-campo="psi2"]', "0,5"); ok((await testo("#avvisi")).includes("ψ₂ = 0,5 inserito a mano"), "ψ₂ a mano: avviso");
 ok(!errori.length, "errori del browser: " + errori.join(" | "));
 await browser.close(); server.close();
 console.log("ok interfaccia nel browser:", n, "controlli");
