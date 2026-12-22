@@ -7,7 +7,7 @@ import { azioneSismica } from "../moduli/sisma.js";
 import { cercaCritica } from "../moduli/ricerca.js";
 import { minimo } from "../moduli/verifica.js";
 import { yAt, preparaSezione } from "../moduli/geometria.js";
-import { terreno, progettoBase } from "./supporto/aiuti.mjs";
+import { terreno, progettoBase, fs } from "./supporto/aiuti.mjs";
 let n = 0; const falliti = [];
 const ok = (c, m) => { n++; if (!c) falliti.push(m); };
 const prova = (nome, f) => { try { f(); } catch (e) { n++; falliti.push(nome + ": eccezione " + e.message); } };
@@ -165,6 +165,14 @@ prova("Spencer, D tra 0,2 e 0,4", () => {
     const classe = D < 0.2 ? "nessun esito" : D < 0.4 ? "avviso" : "libero"; viste.add(classe);
     ok((r.esito === null) === (D < 0.2) && avvisa(r, /sovrastimato/) === (D < 0.4), `uscita a ${xu} m, D ${D}: ${classe}`); }
   ok(viste.has("avviso") && viste.has("libero"), "classi provate: " + [...viste]);
+});
+prova("k_c e retroanalisi: un salto di FS non è una soluzione", () => {
+  // proprietà: se k_c è restituito, con quel k_h FS vale 1; altrimenti il motivo è dichiarato
+  const p = naturale([terreno({ c: 0, phi: 34.047, gamma: 17.684, gammaSat: 18.347 })], P([[0, 14.747], [39.494, 14.747], [72.019, 0], [111.513, 0]]));
+  p.superficie = { tipo: "poligonale", punti: P([[33.486, 14.747], [37.351, 5.274], [46.547, -2.019], [72.703, -7.983], [85.386, 0.175]]) };
+  const r = coefficienteCritico(p);
+  const f = r.kc === null ? null : fs(p.sezione, p.superficie, "spencer", { kh: r.kc }).fs;
+  ok(r.kc === null ? r.errori.some((t) => /discontinuo/.test(t)) : Math.abs(f - 1) < 1e-4, `k_c ${r.kc}: FS ${f}`);
 });
 prova("minimo numerico", () => {
   const p = naturale([terreno({ c: 5, phi: 25, gamma: 19 })]); ok(calcolaCondizione(p, "statica").note.some((t) => /non.*garantit/.test(t)), "la ricerca dichiara che il minimo non è garantito");
