@@ -8,7 +8,7 @@ Unità: m, kN, kPa, gradi; accelerazioni in g. Il calcolo è fatto con monte a s
 | Statica | valori caratteristici, coefficienti unitari; FS minimo del progettista, motivato (NTC 2018, §6.3.4) | A2+M2+R2: tanφ′ e c′ /1,25; c_u /1,4; G1 1,0; G2 1,3 o 0,8; Q 1,3 o 0; γ_R = 1,1 (§6.8.2; Tab. 6.2.I, 6.2.II, 6.8.I) |
 | Sismica SLV | β_s da Tab. 7.11.I; margine del progettista (§7.11.3.5.2) | coefficienti unitari; β_s = 0,38; γ_R = 1,2 (§7.11.4) |
 | Sismica SLD | β_s dell'utente, tra il valore SLV e 1, motivato (C7.11.3.5) | β_s = 0,47; γ_R = 1,2 (§7.11.4) |
-| Post-sisma | coefficienti unitari; soglia del progettista, motivata | come pendio naturale: soglia del progettista, motivata |
+| Post-sisma | coefficienti unitari; soglia del progettista, motivata | coefficienti unitari; la norma non fissa un γ_R: soglia del progettista, motivata e non minore di 1,2 per analogia con il §7.11.4 (scelta dell'app) |
 
 Senza soglia motivata si mostra FS ma nessun esito. Per frane quiescenti o attive l'esito richiede parametri residui in tutti i terreni attraversati (statica: §6.3.4 e C6.3.4; sismica: §7.11.3.5.2 e C7.11.3.5); con la ricerca automatica un avviso ricorda che la verifica va fatta sulle superfici riconosciute con le indagini. Nel post-sisma nessun esito se Δu (terreni efficaci) o la riduzione di c_u non agisce su alcun terreno attraversato.
 

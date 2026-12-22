@@ -120,6 +120,11 @@ prova("parete su un pendio", () => {
   const f = (o) => cercaCritica(z, (s, g) => minimo(z, s, g, [{}], "bishop"), o).critica.fs;
   const a = f({}), b = f({ punti: 80, frecce: 30, avvii: 30 }); ok(a < b * 1.015, `minimo accanto alla parete: ${a} contro ${b} con griglia fitta`);
 });
+prova("soglia post-sisma di scavi e rilevati", () => {
+  const p = progettoBase(); p.postSisma = { deltaU: 2, riduzioneCu: null, motivazione: "simulata" };
+  const e = (valore) => { p.fsMinimo.postSisma = { valore, motivazione: "simulata" }; return calcolaCondizione(p, "postSisma").esito; };
+  ok(e(1.1) === null && e(1.2) !== null, "soglia sotto 1,2: nessun esito");
+});
 prova("ingressi", () => {
   ok(normalizza({ superficie: { tipo: "cerchio", metodo: "fellenius" } }).superficie.metodo === "bishop", "Fellenius da file non decide l'esito");
   const f = progettoBase(); f.superficie.metodo = "fellenius"; ok(calcolaCondizione(f, "statica").metodo === "bishop", "Fellenius solo confronto anche nel motore");

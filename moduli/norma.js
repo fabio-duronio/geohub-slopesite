@@ -68,9 +68,10 @@ export function azioniCondizione(p, cond) {
   let soglia = null, motivoSoglia = null;
   if (!naturale && GAMMA_R[cond]) { soglia = GAMMA_R[cond]; motivoSoglia = "γ_R (NTC 2018, " + (cond === "statica" ? "Tab. 6.8.I" : "§7.11.4") + ")"; }
   else {
-    const m = p.fsMinimo?.[cond];
-    if (m?.valore >= 1 && motivato(m.motivazione)) { soglia = m.valore; motivoSoglia = m.motivazione; }
-    else motivoSoglia = "FS minimo non inserito (almeno 1) o non motivato: nessun esito";
+    // Post-sisma di scavi e rilevati: la norma non fissa γ_R; minimo 1,2 per analogia con il §7.11.4 (scelta dell'app)
+    const m = p.fsMinimo?.[cond], min = cond === "postSisma" && !naturale ? GAMMA_R.SLV : 1;
+    if (m?.valore >= min && motivato(m.motivazione)) { soglia = m.valore; motivoSoglia = m.motivazione; }
+    else motivoSoglia = "FS minimo non inserito (almeno " + String(min).replace(".", ",") + ") o non motivato: nessun esito";
   }
   return { azioni, soglia, motivoSoglia, errori, note, sisma };
 }

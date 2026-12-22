@@ -203,7 +203,7 @@ function disegnaMargini() {
     griglia(campo("Δu (kPa)", p.postSisma, "deltaU", { id: "deltaU" }), campo("Riduzione di c_u (0–1)", p.postSisma, "riduzioneCu", { id: "riduzioneCu" }),
       campo("Motivazione", p.postSisma, "motivazione", { testo: true, id: "ps-mot" })),
     el("h3", {}, "FS minimo scelto dal progettista"),
-    el("p", { class: "guida" }, p.opera === "naturale" ? "Senza valore (almeno 1) e motivazione l'app mostra il FS ma nessun esito." : "Statica e sismica: γ_R fissato dalla norma (1,1 e 1,2). Per il post-sisma la soglia è del progettista." + " Statica: A2+M2+R2."),
+    el("p", { class: "guida" }, p.opera === "naturale" ? "Senza valore (almeno 1) e motivazione l'app mostra il FS ma nessun esito." : "Statica e sismica: γ_R fissato dalla norma (1,1 e 1,2). Post-sisma: la norma non fissa un γ_R; l'app chiede una soglia motivata non minore di 1,2, per analogia con il §7.11.4." + " Statica: A2+M2+R2."),
     ...cc.map((c) => griglia(campo("FS minimo – " + CONDIZIONI[c], p.fsMinimo[c], "valore", { id: "fs-" + c }), campo("Motivazione – " + CONDIZIONI[c], p.fsMinimo[c], "motivazione", { testo: true, id: "fsm-" + c }))));
 }
 
