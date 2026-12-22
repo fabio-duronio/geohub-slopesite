@@ -5,9 +5,9 @@ Verifiche del 22/12/2026 su casi simulati. «Alza FS» = effetto non cautelativo
 ## 1. Da controllare a ogni uso
 | Limite | Effetto misurato | Cosa fare |
 |---|---|---|
-| **Ricerca:** il minimo è numerico, non garantito | Alza FS. Oltre l'1 % in 1 sezione su 400 (audit; massimo 1,8 %) e in 3 su 60 in SLD (massimo 1,6 %). Le 3 in SLD sono tra le 15 con uno strato debole di 0,4 m | Con strati deboli sottili: poligonale assegnata nello strato, oppure zone o punto obbligato |
+| **Ricerca:** il minimo è numerico, non garantito | Alza FS. Oltre l'1 % in 1 sezione su 400 (audit; massimo 1,8 %) e in 3 su 60 in SLD (massimo 1,6 %). Le 3 in SLD sono tra le 15 con uno strato debole di 0,4 m | L'app avvisa a video e in stampa: poligonale assegnata nello strato, valore minore |
 | **k_c cercato:** dipende dalla stessa ricerca | k_c più alto del 5–6 % in 3 sezioni su 59, tutte con lo strato debole sottile | Come sopra; k_c resta informativo |
-| **G2 favorevoli** contati per intero in SLV, SLD, post-sisma e k_c | Alza FS fino al 27 % su superficie assegnata; può cambiare l'esito (§3) | Se il carico può mancare, ripetere il calcolo senza |
+| **G2 favorevoli** contati per intero in SLV, SLD, post-sisma e k_c | Alza FS fino al 27 % su superficie assegnata; può cambiare l'esito (§3) | Avviso generale con ogni G2 e avviso specifico su terreno tenero: se il carico può mancare, ripetere il calcolo senza |
 | **Spencer, uscita ripida:** nessun esito sotto D = 0,2, solo avviso tra 0,2 e 0,4 | Alza FS. In un campione volutamente severo, 64 poligonali su 310 con esito avevano FS oltre il 25 % sopra il minimo ottenibile cambiando l'uscita | Provare uscite meno ripide, usare il FS minore |
 | **N′ < 0:** attrito nullo, non negativo | Alza FS di poco (0,18–0,28 % nei due casi misurati), con avviso | Valutare una fessura di trazione |
 | **Accelerazioni in m/s²** al posto di g | Se a_g vera è sotto circa 0,05 g nessun controllo scatta | Leggere l'equivalente accanto al campo |
@@ -49,6 +49,13 @@ Cambia l'esito quando FS supera la soglia di meno dell'effetto del carico. In st
 | 30 | Scavo o rilevato, SLV | 7,6 m | 47 kPa | 12 kPa su 5,5 m | 1,207 | 1,198 |
 
 Tutti passano da «soddisfatta» a «non soddisfatta». Il caso tipico è la banca al piede su argilla tenera.
+
+### Quando compaiono i due avvisi specifici
+Soglie scelte dall'app, non di norma. FS ed esiti non cambiano.
+- **Strato debole sottile** (solo con la ricerca, in ogni condizione e per k_c): spessore fino a 1 m o a un decimo dell'altezza del pendio, resistenza non oltre l'80 % di quella dei terreni sopra e sotto, su almeno il 20 % della sezione, entro un'altezza del pendio sotto il piede.
+- **G2 su terreno tenero** (SLV, SLD, post-sisma e k_c): carico a valle di metà scarpata con un terreno in c_u fino a 60 kPa entro un'altezza del pendio sotto il piede. In post-sisma conta c_u ridotta.
+
+Un terreno tenero descritto in c′–φ′ non attiva il secondo avviso; resta quello generale sui G2.
 
 ## 4. Interpretazioni dell'app
 - **Post-sisma con ψ₂·Q:** combinazione [2.5.5] con E = 0. Nessun passo delle NTC 2018 o della Circolare 7/2019 la indica per l'analisi statica successiva al sisma.

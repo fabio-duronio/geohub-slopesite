@@ -7,6 +7,7 @@ import { createServer } from "node:http";
 import { join, normalize, extname, resolve } from "node:path";
 import { tmpdir } from "node:os";
 import { chromium } from "playwright-core";
+import { ESEMPI } from "../../app/esempi.js";
 
 const radice = resolve(process.argv[2] ?? "."), exe = process.argv[3] ?? "/usr/bin/google-chrome";
 const TIPI = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css" };
@@ -229,6 +230,18 @@ ok((await testo("#stampa")).includes("per i ponti"), "stampa senza ψ₂: regola
 // 16. G2 per intero: dichiarato a video e in stampa
 await page.selectOption("#esempi", "scavo"); await page.selectOption('.carichi [data-campo="tipo"]', "G2"); await calcola(); await page.evaluate(() => window.print());
 ok((await cella("SLV", "Errori e avvisi")).includes("non è cautelativo") && (await testo("#stampa")).includes("non è cautelativo"), "G2: avviso a video e in stampa");
+// 17. Strato debole sottile con la ricerca e G2 su terreno tenero: avvisi a video e in stampa
+{
+  const p = ESEMPI.scavo.crea(), l = (y) => [{ x: 0, y }, { x: 52, y }], t = p.sezione.strati[0];
+  p.sezione.strati = [{ ...t, id: "1", c: 10, phi: 28, base: l(12) }, { ...t, id: "2", nome: "Livello argilloso", c: 1, phi: 13, base: l(11.6) }, { ...t, id: "3", nome: "Argilla", resistenza: "totali", c: null, phi: null, cu: 45, base: null }];
+  p.sezione.sovraccarichi = [{ nome: "Banca", x1: 33, x2: 40, q: 20, tipo: "G2", categoria: null, psi2: null }]; p.superficie = { tipo: "ricerca", opzioni: {}, punti: [] };
+  const f = join(tmpdir(), "avvisi.slopesite.json"); writeFileSync(f, JSON.stringify(p));
+  await page.setInputFiles("#file", f); await calcola(); await page.evaluate(() => window.print());
+  const st = await testo("#stampa"), slv = await cella("SLV", "Errori e avvisi");
+  ok(slv.includes("Strato debole sottile") && slv.includes("poligonale assegnata"), "strato debole sottile: avviso a video");
+  ok(slv.includes("Carico G2 Banca a valle su terreno tenero") && slv.includes("ripetere il calcolo senza"), "G2 su terreno tenero: avviso a video");
+  ok(st.includes("Strato debole sottile") && st.includes("Carico G2 Banca a valle su terreno tenero"), "i due avvisi in stampa");
+}
 ok(!errori.length, "errori del browser: " + errori.join(" | "));
 await browser.close(); server.close();
 console.log("ok interfaccia nel browser:", n, "controlli");

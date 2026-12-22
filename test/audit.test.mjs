@@ -256,6 +256,27 @@ prova("G2 favorevoli: contati per intero e dichiarati", () => {
   ok(!avvisa(calcolaCondizione(con(piede("G2")), "statica"), /non è cautelativ/), "statica A2: G2 favorevole × 0,8, nessun avviso");
   ok(avvisa(coefficienteCritico(con(piede("G2"))), /G2.*per intero/), "k_c: avviso con G2");
 });
+prova("strato debole sottile e G2 su terreno tenero: avvisi", () => {
+  const griglia = { punti: 10, frecce: 5, avvii: 2 }, linea = (y) => P([[0, y], [60, y]]);
+  const con = (s, o = {}) => { const p = progettoBase(); p.sezione.strati = [terreno({ id: "1", c: 12, phi: 28, base: linea(12) }), terreno({ id: "2", nome: "Livello argilloso", c: 1, phi: 13, base: linea(12 - s), ...o }), terreno({ id: "3", c: 25, phi: 32 })];
+    p.superficie = { tipo: "ricerca", opzioni: griglia }; return p; };
+  const S = /Strato debole sottile \(«Livello argilloso»\).*poligonale assegnata/;
+  ok(avvisa(calcolaCondizione(con(0.4), "statica"), S) && avvisa(coefficienteCritico(con(0.4)), S), "strato di 0,4 m con ricerca: avviso su FS e k_c");
+  ok(!avvisa(calcolaCondizione(con(1.5), "statica"), S), "strato di 1,5 m su un pendio di 10 m: nessun avviso");
+  ok(!avvisa(calcolaCondizione(con(0.4, { c: 30, phi: 35 }), "statica"), S), "strato sottile resistente: nessun avviso");
+  const ass = con(0.4); ass.superficie = { tipo: "cerchio", xc: 34, yc: 32, R: 23 };
+  ok(!avvisa(calcolaCondizione(ass, "statica"), S), "superficie assegnata: nessun avviso");
+  const T = /Carico G2 Banca a valle su terreno tenero «Argilla».*ripetere il calcolo senza/;
+  const g2 = (o = {}, cu = 40, sin = false) => { const p = progettoBase(), k = sin ? -1 : 1, m = (a) => { const q = a.map((v) => ({ x: k * v.x, y: v.y })); return sin ? q.reverse() : q; };
+    p.sezione.profilo = m(p.sezione.profilo); p.sezione.strati = [terreno({ id: "1", c: 5, phi: 30, base: m(linea(10)) }), terreno({ id: "2", nome: "Argilla", resistenza: "totali", c: null, phi: null, cu })];
+    p.sezione.sovraccarichi = [{ nome: "Banca", x1: sin ? -48 : 41, x2: sin ? -41 : 48, q: 20, tipo: "G2", ...o }]; p.superficie = { tipo: "cerchio", xc: k * 34, yc: 32, R: 25 };
+    Object.assign(p.sisma, { categoria: "C", inclinazione: 26.6, altezza: 10 }); Object.assign(p.sisma.SLV, { ag: 0.1, SS: 1.5 }); Object.assign(p.sisma.SLD, { ag: 0.04, SS: 1.5 }); p.postSisma = { deltaU: null, riduzioneCu: 0.2, motivazione: "simulata" }; return p; };
+  for (const c of ["SLV", "SLD", "postSisma"]) ok(avvisa(calcolaCondizione(g2(), c), T), c + ": avviso G2 su terreno tenero");
+  ok(avvisa(calcolaCondizione(g2({}, 40, true), "SLV"), T) && avvisa(coefficienteCritico(g2()), T), "sezione specchiata e k_c: avviso G2 su terreno tenero");
+  ok(!avvisa(calcolaCondizione(g2(), "statica"), T), "statica: nessun avviso, G2 favorevole è già × 0,8");
+  ok(!avvisa(calcolaCondizione(g2({ tipo: "G1" }), "SLV"), T) && !avvisa(calcolaCondizione(g2({}, 90), "SLV"), T) && !avvisa(calcolaCondizione(g2({ x1: 5, x2: 15 }), "SLV"), T), "G1, terreno consistente o carico a monte: nessun avviso");
+  ok(!avvisa(calcolaCondizione(g2({}, 70), "SLV"), T) && avvisa(calcolaCondizione(g2({}, 70), "postSisma"), T), "post-sisma: conta c_u ridotta (70 × 0,8 = 56 kPa)");
+});
 prova("ingressi", () => {
   ok(normalizza({ superficie: { tipo: "cerchio", metodo: "fellenius" } }).superficie.metodo === "bishop", "Fellenius da file non decide l'esito");
   const f = progettoBase(); f.superficie.metodo = "fellenius"; ok(calcolaCondizione(f, "statica").metodo === "bishop", "Fellenius solo confronto anche nel motore");

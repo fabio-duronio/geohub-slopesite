@@ -28,4 +28,5 @@
   - Spencer: criterio del denominatore documentato e riproducibile (`npm run criterio-spencer`), avviso tra 0,2 e 0,4;
   - dichiarati accanto al risultato il minimo numerico e, nella documentazione, i limiti della validazione;
   - Spencer con ψ₂, k_c e ricerca in SLD riscontrati con un ricalcolo separato (`test/validazione/psi2/`); limiti residui in `docs/LIMITI-1.0.0.md`;
+  - avvisi specifici, a video e in stampa: strato debole sottile con la ricerca (verificare con una poligonale assegnata) e carico G2 a valle su terreno tenero (ripetere il calcolo senza);
   - stampa: ingressi come inseriti, data, fonte dei retini, coefficienti A2+M2.

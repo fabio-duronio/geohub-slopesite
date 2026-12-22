@@ -67,7 +67,7 @@ Tabella completa con valori attesi, scarti e fonti: [docs/VALIDAZIONE.md](docs/V
 Casi 2, 4 e 6: le fonti disponibili non indicano lo spessore dello strato debole e il FS ne dipende per circa il 5 %. I valori pubblicati cadono tra quelli calcolati con spessore 0,1 e 1 ft, ma questo non equivale a una validazione. I casi ACADS e di Fredlund e Krahn sono citazioni indirette: originali non consultati.
 
 ## 6. Limiti
-Pagina unica con effetti misurati e rimedi: [docs/LIMITI-1.0.0.md](docs/LIMITI-1.0.0.md).
+Pagina unica con effetti misurati, rimedi e soglie degli avvisi specifici (strato debole sottile, G2 su terreno tenero; `moduli/terreni-critici.js`): [docs/LIMITI-1.0.0.md](docs/LIMITI-1.0.0.md).
 - Sezione 2D, terreni; nessuna opera di sostegno, filtrazione, roccia o ricerca automatica di superfici non circolari.
 - Superficie formata da un solo piano, con sisma e c′ = 0: Spencer non ha soluzione (la coppia delle forze d'inerzia non è equilibrabile) e risulta «non convergente».
 - FS vicini a N′ < 0 diffuso o a spinte d'interconcio di trazione: valutare una fessura di trazione.
