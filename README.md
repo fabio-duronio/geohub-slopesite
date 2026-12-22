@@ -2,7 +2,9 @@
 
 Stabilità dei pendii in terra secondo le NTC 2018 e la Circolare 7/2019: pendio indefinito ed equilibrio limite, in condizioni statiche, sismiche pseudostatiche e post-sisma.
 
-Applicazione nel browser senza server: i dati restano sul dispositivo dell'utente. **Versione 1.0.0 in sviluppo:** motore, interfaccia e test ci sono; mancano l'audit e la pubblicazione. Non usare per verifiche professionali.
+**[Apri l'app](https://fabio-duronio.github.io/geohub-slopesite/)** · versione 1.0.0 · gratuita e open source
+
+Applicazione nel browser senza server: i dati restano sul dispositivo dell'utente. È uno strumento di calcolo: ipotesi, dati e uso dei risultati restano responsabilità del professionista. Limiti e casi di validazione non conclusivi sono in [METODI.md](METODI.md) e [docs/VALIDAZIONE.md](docs/VALIDAZIONE.md).
 
 ## Uso
 Avviare un server locale nella cartella (`python3 -m http.server`) e aprire `http://localhost:8000`.
@@ -19,7 +21,7 @@ Avviare un server locale nella cartella (`python3 -m http.server`) e aprire `htt
 - `moduli/`: calcolo puro, senza interfaccia. `verifica.js` è il punto d'ingresso: `calcolaCondizione`, `calcolaQuadro`, `coefficienteCritico`, `retroanalisi`, `calcolaIndefinito`.
 - `modello/progetto.js`: dati di un progetto (`nuovoProgetto`) e controlli sugli ingressi (`validaProgetto`).
 - `docs/VALIDAZIONE.md`: tabella di validazione dei calcoli, generata da `npm run validazione`.
-- `test/`: forme chiuse, casi pubblicati, regole normative, casi limite, ricalcolo indipendente in Python, interfaccia nel browser. Tolleranze in `test/tolleranze.mjs`.
+- `test/`: forme chiuse, casi pubblicati, regole normative, casi limite, regressioni dell'audit, ricalcolo indipendente in Python, interfaccia nel browser. Tolleranze in `test/tolleranze.mjs`.
 
 Metodi, convenzioni, validazione e limiti: [METODI.md](METODI.md). Verifiche: `npm test` (Node.js 22, Python 3, Chrome; `npm install` per il test nel browser). Senza browser: `npm run test:senza-browser`, senza dipendenze.
 
