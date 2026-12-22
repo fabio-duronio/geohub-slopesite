@@ -228,6 +228,19 @@ prova("carico stradale di 20 kPa: la scelta di ψ₂ cambia l'esito", () => {
   ok(urbano.fs > intero.fs && urbano.fs < zero.fs, `ψ₂ = 0,2: ${urbano.fs}`);
   ok(con({}).fs === null, "ψ₂ non scelto: nessun FS");
 });
+prova("G2 favorevoli: contati per intero e dichiarati", () => {
+  const con = (carichi, opera = "scavo_rilevato") => { const p = progettoBase(opera); p.sezione.profilo = P([[0, 15], [25, 15], [32.5, 10], [67.5, 10]]); p.sezione.strati = [terreno({ c: 8, phi: 25, gamma: 19 })]; p.sezione.sovraccarichi = carichi;
+    p.superficie = { tipo: "cerchio", xc: 31, yc: 20, R: 10.6 }; p.postSisma = { deltaU: 6, riduzioneCu: null, motivazione: "simulata" };
+    Object.assign(p.sisma, { categoria: "C", inclinazione: 34, altezza: 5 }); Object.assign(p.sisma.SLV, { ag: 0.15, SS: 1.46, beta: 0.24, motivazioneBeta: "simulata" }); Object.assign(p.sisma.SLD, { ag: 0.06, SS: 1.5, beta: 0.4, motivazioneBeta: "simulata" }); return p; };
+  const piede = (tipo) => [{ nome: "Accumulo", x1: 33, x2: 37, q: 40, tipo, categoria: null, psi2: null }];
+  for (const opera of ["scavo_rilevato", "naturale"]) for (const cond of ["SLV", "SLD", "postSisma"]) {
+    const g2 = calcolaCondizione(con(piede("G2"), opera), cond), g1 = calcolaCondizione(con(piede("G1"), opera), cond), senza = calcolaCondizione(con([], opera), cond);
+    ok(g2.fs === g1.fs && g2.fs > senza.fs * 1.05, `${opera}, ${cond}: G2 per intero anche se favorevole, FS ${g2.fs} contro ${senza.fs} senza`);
+    ok(avvisa(g2, /G2.*per intero.*non è cautelativ/) && !avvisa(g1, /G2/), `${opera}, ${cond}: avviso solo con G2`);
+  }
+  ok(!avvisa(calcolaCondizione(con(piede("G2")), "statica"), /non è cautelativ/), "statica A2: G2 favorevole × 0,8, nessun avviso");
+  ok(avvisa(coefficienteCritico(con(piede("G2"))), /G2.*per intero/), "k_c: avviso con G2");
+});
 prova("ingressi", () => {
   ok(normalizza({ superficie: { tipo: "cerchio", metodo: "fellenius" } }).superficie.metodo === "bishop", "Fellenius da file non decide l'esito");
   const f = progettoBase(); f.superficie.metodo = "fellenius"; ok(calcolaCondizione(f, "statica").metodo === "bishop", "Fellenius solo confronto anche nel motore");

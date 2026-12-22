@@ -9,7 +9,7 @@
 import { azioneSismica } from "./sisma.js";
 import { scarpata } from "./geometria.js";
 import { MAX_CARICHI_COMBINATI, numero } from "./costanti.js";
-import { conPsi2, psi2Valido } from "./carichi.js";
+import { avvisiG2, conPsi2, psi2Valido } from "./carichi.js";
 
 export const CONDIZIONI = Object.freeze({ statica: "Statica", SLV: "Sismica SLV", SLD: "Sismica SLD", postSisma: "Post-sisma" });
 export const A2M2 = Object.freeze({ gPhi: 1.25, gC: 1.25, gCu: 1.4, G1: 1, G2sfav: 1.3, G2fav: 0.8, Qsfav: 1.3, Qfav: 0 });
@@ -78,7 +78,7 @@ export function azioniCondizione(p, cond) {
     if (m?.valore >= 1 && motivato(m.motivazione)) { soglia = m.valore; motivoSoglia = m.motivazione; }
     else motivoSoglia = "FS minimo non inserito (almeno 1) o non motivato: nessun esito";
   }
-  return { azioni, soglia, motivoSoglia, errori, note, sisma, psi2 };
+  return { azioni, soglia, motivoSoglia, errori, note, sisma, psi2, avvisiG2: cond === "statica" ? [] : avvisiG2(carichi) };
 }
 
 /** Esito: null se manca la soglia o il FS. */

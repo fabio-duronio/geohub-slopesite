@@ -21,6 +21,7 @@ export const IPOTESI = Object.freeze([
 ]);
 export const LIMITI = Object.freeze([
   "Terreni; esclusi muri, paratie, opere di stabilizzazione, pendii in roccia, filtrazione e metodo degli spostamenti.",
+  "Carichi G2: in sismica e post-sisma contati per intero anche se favorevoli (scelta dell'app; il §2.5.3 delle NTC 2018 li fa omettere «se del caso»). Se il carico è favorevole non è cautelativo.",
   "Ricerca automatica solo su superfici circolari; le poligonali si assegnano. Il minimo trovato è numerico e non garantito: con strati deboli sottili o inclinati ripetere la ricerca con zone o punto obbligato.",
   "Acqua libera a valle: solo condizioni non sismiche.",
   "Nessuna stima automatica di Δu o della riduzione di resistenza ciclica.",

@@ -45,3 +45,7 @@ export function avvisiPsi2(carichi = []) {
 /** Carichi variabili senza ψ₂, da segnalare prima del calcolo: le verifiche che lo usano non si eseguono. */
 export const senzaPsi2 = (carichi = []) => carichi.flatMap((q, i) => (q.tipo === "Q" && !psi2Valido(q)
   ? ["Sovraccarico " + (q.nome || i + 1) + ": ψ₂ da scegliere; senza, SLV, SLD, post-sisma e k_c non si calcolano" + (CATEGORIE_Q[q.categoria]?.fonte === PONTI ? " (traffico stradale: nessun valore di tabella; il §5.1.3.12, scritto per i ponti, dà 0 di regola e 0,2 «ove necessario»)" : "")] : []));
+
+/** G2 in sismica e post-sisma: sempre per intero. Dichiarazione dell'effetto quando è favorevole. */
+export const avvisiG2 = (carichi = []) => { const n = carichi.map((q, i) => (q.tipo === "G2" ? q.nome || String(i + 1) : null)).filter(Boolean);
+  return n.length ? ["Carichi G2 (" + n.join(", ") + ") contati per intero anche se favorevoli: è una scelta dell'app. Il §2.5.3 delle NTC 2018 li fa omettere «se del caso»: se il carico è favorevole (per esempio al piede) contarlo alza FS e non è cautelativo; se può mancare, ripetere il calcolo senza"] : []; };

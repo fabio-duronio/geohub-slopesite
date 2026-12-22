@@ -218,6 +218,9 @@ for (const [v, fs, es] of [["0", "1,22", "verifica soddisfatta"], ["0,2", "1,2",
   const riga = await page.locator("#stampa table.carichi-st tbody tr").first().locator("td").allTextContents();
   ok(riga.at(-1) === v && riga.at(-2).includes("§5.1.3.12") && (await testo("#stampa")).includes("scritto per i ponti"), "stampa: ψ₂ = " + v + ", fonte e avviso dei ponti " + riga);
 }
+// 16. G2 per intero: dichiarato a video e in stampa
+await page.selectOption("#esempi", "scavo"); await page.selectOption('.carichi [data-campo="tipo"]', "G2"); await calcola(); await page.evaluate(() => window.print());
+ok((await cella("SLV", "Errori e avvisi")).includes("non è cautelativo") && (await testo("#stampa")).includes("non è cautelativo"), "G2: avviso a video e in stampa");
 ok(!errori.length, "errori del browser: " + errori.join(" | "));
 await browser.close(); server.close();
 console.log("ok interfaccia nel browser:", n, "controlli");
