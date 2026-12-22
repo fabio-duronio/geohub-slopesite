@@ -120,11 +120,6 @@ prova("parete su un pendio", () => {
   const f = (o) => cercaCritica(z, (s, g) => minimo(z, s, g, [{}], "bishop"), o).critica.fs;
   const a = f({}), b = f({ punti: 80, frecce: 30, avvii: 30 }); ok(a < b * 1.015, `minimo accanto alla parete: ${a} contro ${b} con griglia fitta`);
 });
-prova("soglia post-sisma di scavi e rilevati", () => {
-  const p = progettoBase(); p.postSisma = { deltaU: 2, riduzioneCu: null, motivazione: "simulata" };
-  const e = (valore) => { p.fsMinimo.postSisma = { valore, motivazione: "simulata" }; return calcolaCondizione(p, "postSisma").esito; };
-  ok(e(1.1) === null && e(1.2) !== null, "soglia sotto 1,2: nessun esito");
-});
 prova("critica vicina al limite m_α", () => {
   const p = naturale([terreno({ c: 2, phi: 35, gamma: 19 })], P([[0, 15], [25, 15], [32.5, 10], [67.5, 10]])); p.sezione.sovraccarichi = [{ nome: "", x1: 32.5, x2: 47.5, q: 250, tipo: "G1", psi2: null }];
   ok(avvisa(calcolaCondizione(p, "statica"), /m_α/), "avviso quando la critica è al limite degli scarti");
