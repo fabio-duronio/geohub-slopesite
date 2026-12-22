@@ -1,6 +1,6 @@
 # Novità
 
-## 1.0.0 – in preparazione
+## 1.0.0 – 22/12/2026
 - Motore di calcolo: pendio indefinito, Fellenius, Bishop semplificato, Spencer; ricerca del cerchio critico; azione sismica e regole NTC 2018; k_c e retroanalisi.
 - Test: forme chiuse, casi pubblicati, norme, casi limite, ricalcolo indipendente in Python.
 - Validazione dei calcoli in quattro livelli (soluzioni analitiche, identità, casi pubblicati, sensibilità) con tabella in `docs/VALIDAZIONE.md`.

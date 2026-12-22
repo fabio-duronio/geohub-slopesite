@@ -2,7 +2,7 @@
 
 Stabilità dei pendii in terra secondo le NTC 2018 e la Circolare 7/2019: pendio indefinito ed equilibrio limite, in condizioni statiche, sismiche pseudostatiche e post-sisma.
 
-**[Apri l'app](https://fabio-duronio.github.io/geohub-slopesite/)** · versione 1.0.0 (non ancora pubblicata) · gratuita e open source
+**[Apri l'app](https://fabio-duronio.github.io/geohub-slopesite/)** · versione 1.0.0 · gratuita e open source
 
 Applicazione nel browser senza server: i dati restano sul dispositivo dell'utente. È uno strumento di calcolo: ipotesi, dati e uso dei risultati restano responsabilità del professionista. 
 
