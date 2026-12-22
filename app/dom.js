@@ -16,4 +16,8 @@ export const tabella = (cls, intestazione, righe) => el("table", { class: cls },
   el("thead", {}, el("tr", {}, ...intestazione.map((h) => el("th", {}, h)))),
   el("tbody", {}, ...righe.map((r) => el("tr", {}, ...r.map((c) => (c instanceof HTMLTableCellElement ? c : el("td", {}, c ?? "—")))))));
 export const num = (v, d = 2) => (typeof v === "number" && Number.isFinite(v) ? v.toFixed(d).replace(".", ",").replace(/^-(?=0(,0+)?$)/, "") : "—");
+/** FS troncato (non arrotondato) alla terza cifra: 1,0997 non appare mai come 1,100. */
+export const numFS = (v) => (typeof v === "number" && Number.isFinite(v) ? num(Math.floor(v * 1000 + 1e-7) / 1000, 3) : "—");
+/** Valore inserito dall'utente con le sue cifre, almeno d decimali: gli ingressi non si arrotondano. */
+export const cifre = (v, d = 0) => { if (typeof v !== "number" || !Number.isFinite(v)) return "—"; const x = Number(v.toPrecision(10)), t = String(x); return (t.split(".")[1]?.length ?? 0) >= d ? t.replace(".", ",") : num(x, d); };
 export const testo = (v) => (v === null || v === undefined ? "" : String(v).replace(".", ","));

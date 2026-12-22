@@ -15,7 +15,7 @@ function stato(g, f, F, L) {
     let t = f.t[i] / F, A = (f.cl[i] - f.ul[i] * f.t[i]) / F;
     let d = c.cos + t * c.sin + L * (c.sin - t * c.cos);
     N[i] = (f.V[i] - A * c.sin - L * (H - A * c.cos)) / d;
-    if (f.t[i] > 0 && N[i] < f.ul[i]) {
+    if (f.t[i] > 0 && (N[i] - f.ul[i]) * d < 0) { // N′ < 0 davvero, non per il solo segno del denominatore
       trazione++; t = 0; A = f.cl[i] / F; d = c.cos + L * c.sin;
       N[i] = (f.V[i] - A * c.sin - L * (H - A * c.cos)) / d;
     }

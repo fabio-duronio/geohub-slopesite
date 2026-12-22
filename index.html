@@ -4,7 +4,23 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; worker-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
-<title>GeoHub-SlopeSite – Stabilità dei pendii</title>
+<title>SlopeSite · Stabilità dei pendii NTC 2018</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%230b1521'/><path d='M10 18 L22 18 L44 46 L54 46' fill='none' stroke='%23ffffff' stroke-width='5.5' stroke-linecap='round' stroke-linejoin='round'/><path d='M15 19 C14 39 29 52 47 46' fill='none' stroke='%232f7dd6' stroke-width='4' stroke-linecap='round' stroke-dasharray='7 7'/></svg>">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<meta name="author" content="Fabio Duronio">
+<meta name="description" content="Stabilità dei pendii in terra secondo le NTC 2018: pendio indefinito ed equilibrio limite, in condizioni statiche, sismiche e post-sisma. Gratuita e open source.">
+<meta name="theme-color" content="#0b1521">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="it_IT">
+<meta property="og:site_name" content="SlopeSite">
+<meta property="og:title" content="SlopeSite · Stabilità dei pendii NTC 2018">
+<meta property="og:description" content="Stabilità dei pendii in terra secondo le NTC 2018: pendio indefinito ed equilibrio limite, in condizioni statiche, sismiche e post-sisma. Gratuita e open source, di Fabio Duronio, geologo.">
+<meta property="og:url" content="https://fabio-duronio.github.io/geohub-slopesite/">
+<meta property="og:image" content="https://fabio-duronio.github.io/geohub-slopesite/assets/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="SlopeSite: logo, descrizione e superficie critica di un esempio simulato">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="app/stile.css">
 </head>
 <body>
@@ -65,6 +81,7 @@
       <div class="azioni calcolo"><button id="calcola" type="button" class="primario">Calcola</button>
         <progress id="avanzamento" max="1" value="0" hidden></progress><span id="fase" role="status"></span>
         <button id="interrompi" type="button" hidden>Interrompi</button></div>
+      <p id="messaggio-calcolo" class="avviso" role="status" hidden></p>
       <div id="vista" class="azioni" hidden></div>
       <div id="sezione"></div>
       <ul id="legenda" class="legenda"></ul>

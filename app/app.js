@@ -1,6 +1,7 @@
 // GeoHub-SlopeSite — interfaccia: inserimento dei dati, importazioni, calcolo nel Web Worker, risultati.
 // Copyright (C) 2026 Fabio Duronio — AGPL-3.0 con i termini aggiuntivi del file NOTICE.
-import { el, num, testo, tabella } from "./dom.js";
+import { avvisiG2, CATEGORIE_Q, senzaPsi2 } from "../moduli/carichi.js";
+import { el, num, numFS, testo, tabella } from "./dom.js";
 import { nuovoDocumento, nuovoStrato, normalizza, serializza, deserializza, nomeFile } from "../modello/file.js";
 import { validaProgetto, PARAMETRI } from "../modello/progetto.js";
 import { leggiPunti, scriviPunti, orienta, leggiDxf, avvioRapido } from "../modello/importa.js";
@@ -23,7 +24,7 @@ const vista = { condizione: "statica", successive: true, prove: false, filtro: n
 let worker = null, corrente = null, ident = 0;
 function calcola(tipo, extra = {}) {
   interrompi();
-  return new Promise((ok, no) => {
+  return new Promise((ok) => { // in caso di errore resta il messaggio: nessun risultato
     worker ??= new Worker("app/worker.js", { type: "module" });
     const id = ++ident;
     corrente = { id, ok };
@@ -31,16 +32,16 @@ function calcola(tipo, extra = {}) {
       if (e.data.id !== id) return;
       if (e.data.avanzamento !== undefined) { $("avanzamento").value = e.data.avanzamento; $("fase").textContent = "Calcolo: " + e.data.testo; return; }
       fineCalcolo();
-      if (e.data.errore) { messaggio("Calcolo interrotto: " + e.data.errore); no(new Error(e.data.errore)); } else ok(e.data.risultato);
+      if (e.data.errore) { messaggio("Calcolo interrotto: " + e.data.errore); } else ok(e.data.risultato);
     };
-    worker.onerror = (e) => { fineCalcolo(); worker = null; messaggio("Il calcolo non è partito: " + (e.message || "errore del Web Worker")); no(e); };
+    worker.onerror = (e) => { fineCalcolo(); worker = null; messaggio("Il calcolo non è partito: " + (e.message || "errore del Web Worker")); };
     $("avanzamento").hidden = false; $("avanzamento").value = 0; $("interrompi").hidden = false; $("fase").textContent = "Calcolo in corso";
     worker.postMessage({ id, tipo, progetto: normalizza(p), ...extra });
   });
 }
 function fineCalcolo() { corrente = null; $("avanzamento").hidden = true; $("interrompi").hidden = true; $("fase").textContent = ""; }
 function interrompi() { if (corrente) { worker.terminate(); worker = null; fineCalcolo(); } }
-function messaggio(t) { $("messaggio").textContent = t ?? ""; $("messaggio").hidden = !t; }
+function messaggio(t) { for (const id of ["messaggio", "messaggio-calcolo"]) { $(id).textContent = t ?? ""; $(id).hidden = !t; } }
 
 // ---------- controlli ----------
 /** Errori dell'interfaccia: testi non numerici e coppie di vincoli incomplete, che il motore leggerebbe come vuote. */
@@ -55,7 +56,7 @@ function erroriInterfaccia() {
 function controlli() {
   const v = validaProgetto(normalizza(p)), errori = [...erroriInterfaccia(), ...v.errori];
   $("errori").replaceChildren(...(errori.length ? errori.map((t) => el("li", {}, t)) : [el("li", { class: "ok" }, "Nessun errore nei dati. Le singole condizioni possono richiedere altri dati: vedi il quadro.")]));
-  $("avvisi").replaceChildren(...v.avvisi.map((t) => el("li", {}, t)));
+  $("avvisi").replaceChildren(...v.avvisi.concat(v.avvisiSisma, v.avvisiPsi2, senzaPsi2(p.sezione.sovraccarichi, p.opera), avvisiG2(p.sezione.sovraccarichi)).map((t) => el("li", {}, t)));
   $("calcola").disabled = errori.length > 0;
   return errori;
 }
@@ -67,15 +68,28 @@ function modificato() {
 }
 
 // ---------- campi ----------
-const leggiNum = (s) => { const t = String(s).trim().replace(",", "."); return t === "" ? null : Number(t); };
+const leggiNum = (s) => { const t = String(s).trim().replace(",", "."); if (t === "") return null; const v = Number(t); return Number.isFinite(v) ? v : NaN; };
+const errato = (v) => typeof v === "number" && !Number.isFinite(v);
+// Testi non validi, conservati quando il modulo si ridisegna: restano visibili, in rosso, e bloccano il calcolo
+let grezzi = new WeakMap();
+const grezzo = (obj, k) => grezzi.get(obj)?.[k];
+const ricorda = (obj, k, t) => { const g = grezzi.get(obj) ?? {}; if (t === null) delete g[k]; else g[k] = t; grezzi.set(obj, g); };
 function campo(etichetta, obj, k, opz = {}) {
-  const i = el("input", { type: "text", inputmode: opz.testo ? "text" : "decimal", value: opz.testo ? obj[k] ?? "" : testo(obj[k]), "data-campo": opz.id, placeholder: opz.vuoto });
+  const i = el("input", { type: "text", inputmode: opz.testo ? "text" : "decimal", value: opz.testo ? obj[k] ?? "" : grezzo(obj, k) ?? testo(obj[k]), "data-campo": opz.id, placeholder: opz.vuoto });
+  if (!opz.testo) i.classList.toggle("errato", errato(obj[k]));
   i.addEventListener("input", () => {
     if (opz.testo) obj[k] = i.value;
-    else { const v = leggiNum(i.value); i.classList.toggle("errato", Number.isNaN(v)); obj[k] = v; }
+    else { const v = leggiNum(i.value); i.classList.toggle("errato", errato(v)); ricorda(obj, k, errato(v) ? i.value : null); obj[k] = v; }
     modificato();
   });
   return el("label", opz.cls ? { class: opz.cls } : {}, etichetta, i);
+}
+/** Accelerazione in g con l'equivalente in m/s² accanto al campo: rende visibile un errore di unità. */
+function accelerazione(etichetta, obj, k, id) {
+  const c = campo(etichetta, obj, k, { id }), e = el("span", { class: "guida equivalente", "data-equivale": id });
+  const scrivi = () => (e.textContent = obj[k] > 0 && Number.isFinite(obj[k]) ? `${testo(obj[k])} g = ${num(obj[k] * 9.81, 3)} m/s²` : "");
+  c.querySelector("input").addEventListener("input", scrivi); scrivi(); c.append(e);
+  return c;
 }
 function menu(etichetta, valore, voci, suCambio, id) {
   const s = el("select", { "data-campo": id }, ...voci.map(([v, t]) => el("option", { value: v }, t)));
@@ -89,19 +103,26 @@ function spunta(etichetta, valore, suCambio, id) {
   return el("label", { class: "chk" }, c, etichetta);
 }
 /** Spezzata come testo «distanza; quota», una riga per punto. */
-function campoPunti(etichetta, leggi, scrivi, id) {
+function campoPunti(etichetta, obj, k, id) {
   const t = el("textarea", { rows: 5, spellcheck: "false", "data-campo": id }), e = el("span", { class: "err" });
-  t.value = scriviPunti(leggi());
+  t.value = grezzo(obj, k) ?? scriviPunti(obj[k]);
+  const esamina = () => { const r = leggiPunti(t.value); t.classList.toggle("errato", r.errori.length > 0); e.textContent = r.errori.slice(0, 3).join(" · "); return r; };
+  if (grezzo(obj, k) !== undefined) esamina();
   t.addEventListener("input", () => {
-    const r = leggiPunti(t.value);
-    t.classList.toggle("errato", r.errori.length > 0); e.textContent = r.errori.slice(0, 3).join(" · ");
-    if (!r.errori.length) scrivi(r.punti);
+    const r = esamina();
+    ricorda(obj, k, r.errori.length ? t.value : null);
+    if (!r.errori.length) obj[k] = r.punti;
     modificato();
   });
   return el("label", { class: "ampio" }, etichetta, t, e);
 }
 const griglia = (...f) => el("div", { class: "griglia" }, ...f);
-const ridisegna = (f) => (v) => { f(v); disegnaForm(); modificato(); };
+const ridisegna = (f) => (v) => {
+  // il fuoco torna sul campo che ha provocato il ridisegno
+  const a = document.activeElement, id = a?.dataset?.campo, terreno = a?.closest?.("[data-terreno]")?.dataset.terreno;
+  f(v); disegnaForm(); modificato(); modifiche = true;
+  if (id) document.querySelector((terreno !== undefined ? `[data-terreno="${terreno}"] ` : "") + `[data-campo="${id}"]`)?.focus();
+};
 
 // ---------- modulo ----------
 function disegnaForm() {
@@ -114,7 +135,7 @@ function disegnaForm() {
   if (!p.opera) return;
   const s = p.sezione;
   $("profilo").replaceChildren(griglia(
-    campoPunti("Profilo del terreno: distanza; quota (m)", () => s.profilo, (v) => (s.profilo = v), "profilo"),
+    campoPunti("Profilo del terreno: distanza; quota (m)", s, "profilo", "profilo"),
     menu("Verso di scivolamento", s.verso, [["", "Automatico (dall'estremo alto al basso)"], ["destra", "Verso destra"], ["sinistra", "Verso sinistra"]], (v) => { s.verso = v; modificato(); }, "verso")));
   disegnaTerreni(); disegnaAcqua(); disegnaSisma(); disegnaMargini(); disegnaSuperficie(); disegnaDestinazioni(); disegnaAltro(); disegnaSensibilita();
 }
@@ -139,22 +160,24 @@ function disegnaTerreni() {
         campo("γ (kN/m³)", t, "gamma", { id: "gamma" }), campo("γsat (kN/m³)", t, "gammaSat", { id: "gammaSat" }),
         ...(tot ? [campo("c_u (kPa)", t, "cu", { id: "cu" })] : t.resistenza ? [campo("c′ (kPa)", t, "c", { id: "c" }), campo("φ′ (°)", t, "phi", { id: "phi" })] : []),
         ...(s.falda.tipo === "ru" && !tot ? [campo("r_u (0–1)", t, "ru", { id: "ru" })] : []),
-        ...(i < s.strati.length - 1 ? [campoPunti("Linea di base: distanza; quota (m), su tutta la larghezza", () => t.base, (v) => (t.base = v), "base")] : [])));
+        ...(i < s.strati.length - 1 ? [campoPunti("Linea di base: distanza; quota (m), su tutta la larghezza", t, "base", "base")] : [])));
   }));
 }
 
 function disegnaAcqua() {
   const s = p.sezione, f = s.falda;
-  const carichi = el("table", { class: "carichi" }, el("thead", {}, el("tr", {}, ...["Nome", "da x (m)", "a x (m)", "q (kPa)", "Tipo", "ψ₂", ""].map((h) => el("th", {}, h)))),
+  const carichi = el("table", { class: "carichi" }, el("thead", {}, el("tr", {}, ...["Nome", "da x (m)", "a x (m)", "q (kPa)", "Tipo", "Categoria (per ψ₂)", "ψ₂", ""].map((h) => el("th", {}, h)))),
     el("tbody", {}, ...s.sovraccarichi.map((q, i) => {
       const cella = (k, opz = {}) => { const l = campo("", q, k, { ...opz, id: k }); l.firstElementChild.setAttribute("aria-label", "Sovraccarico " + (i + 1) + ", " + k); return el("td", {}, l); };
       const via = el("button", { type: "button", class: "x", "aria-label": "Elimina il sovraccarico" }, "×"); via.addEventListener("click", ridisegna(() => s.sovraccarichi.splice(i, 1)));
       return el("tr", {}, cella("nome", { testo: true }), cella("x1"), cella("x2"), cella("q"),
         el("td", {}, menu("", q.tipo, [["", "—"], ["G1", "G1"], ["G2", "G2"], ["Q", "Q"]], ridisegna((v) => (q.tipo = v)), "tipo")),
-        q.tipo === "Q" ? cella("psi2", { vuoto: "per il sisma" }) : el("td", {}, "—"), el("td", {}, via));
+        q.tipo === "Q" ? el("td", {}, menu("", q.categoria, [["", "— a mano —"], ...Object.entries(CATEGORIE_Q).map(([k, c]) => [k, c.nome + (c.psi2 === null ? "" : `: ${testo(c.psi2)}`)])],
+          ridisegna((v) => { q.categoria = v || null; if (v) { q.psi2 = CATEGORIE_Q[v].psi2; ricorda(q, "psi2", null); } }), "categoria-q")) : el("td", {}, "—"),
+        q.tipo === "Q" ? cella("psi2", { vuoto: "da scegliere" }) : el("td", {}, "—"), el("td", {}, via));
     })));
   const agg = el("button", { type: "button", id: "agg-carico" }, "Aggiungi sovraccarico");
-  agg.addEventListener("click", ridisegna(() => s.sovraccarichi.push({ nome: "", x1: null, x2: null, q: null, tipo: null, psi2: null })));
+  agg.addEventListener("click", ridisegna(() => s.sovraccarichi.push({ nome: "", x1: null, x2: null, q: null, tipo: null, categoria: null, psi2: null })));
   $("acqua").replaceChildren(
     griglia(
       menu("Pressioni interstiziali", f.tipo, [["assente", "Falda assente"], ["linea", "Linea piezometrica"], ["ru", "Coefficiente r_u per terreno"]], ridisegna((v) => (f.tipo = v)), "falda-tipo"),
@@ -163,15 +186,15 @@ function disegnaAcqua() {
       spunta("Fessura di trazione", !!s.fessura, ridisegna((v) => (s.fessura = v ? { profondita: null, acqua: false } : null)), "fessura"),
       ...(s.fessura ? [campo("Profondità della fessura (m)", s.fessura, "profondita", { id: "fessura-z" }),
         spunta("Fessura piena d'acqua", s.fessura.acqua, (v) => { s.fessura.acqua = v; modificato(); }, "fessura-acqua")] : []),
-      ...(f.tipo === "linea" ? [campoPunti("Linea piezometrica: distanza; quota (m), su tutta la larghezza", () => f.linea, (v) => (f.linea = v), "falda")] : [])),
+      ...(f.tipo === "linea" ? [campoPunti("Linea piezometrica: distanza; quota (m), su tutta la larghezza", f, "linea", "falda")] : [])),
     el("h3", {}, "Sovraccarichi"), ...(s.sovraccarichi.length ? [el("div", { class: "scorre" }, carichi)] : []), el("div", { class: "azioni" }, agg));
 }
 
 function disegnaSisma() {
   const s = p.sisma, nat = p.opera === "naturale";
   const stato = (k) => [el("h3", {}, "Stato limite " + k), griglia(
-    campo("a_g/g", s[k], "ag", { id: k + "-ag" }), campo("S_S", s[k], "SS", { id: k + "-SS" }),
-    campo("a_max/g da risposta sismica locale (facoltativa)", s[k], "amaxRSL", { id: k + "-amax" }),
+    accelerazione("a_g in g (non in m/s²)", s[k], "ag", k + "-ag"), campo("S_S", s[k], "SS", { id: k + "-SS" }),
+    accelerazione("a_max in g, da risposta sismica locale (facoltativa)", s[k], "amaxRSL", k + "-amax"),
     ...(nat ? [campo(k === "SLV" ? "β_s (solo se a_g > 0,4 g)" : "β_s (tra il valore SLV e 1)", s[k], "beta", { id: k + "-beta" }),
       campo("Motivazione di β_s", s[k], "motivazioneBeta", { testo: true, id: k + "-mot" })] : []))];
   $("sisma").replaceChildren(
@@ -184,13 +207,13 @@ function disegnaSisma() {
 }
 
 function disegnaMargini() {
-  const cc = Object.keys(CONDIZIONI).filter((c) => p.opera === "naturale" || c === "postSisma");
+  const naturale = p.opera === "naturale", cc = naturale ? Object.keys(CONDIZIONI) : [];
   $("margini").replaceChildren(
     el("p", { class: "guida" }, "Condizione post-sisma (statica): Δu uniforme sulla superficie oppure riduzione di c_u, inseriti e motivati."),
     griglia(campo("Δu (kPa)", p.postSisma, "deltaU", { id: "deltaU" }), campo("Riduzione di c_u (0–1)", p.postSisma, "riduzioneCu", { id: "riduzioneCu" }),
       campo("Motivazione", p.postSisma, "motivazione", { testo: true, id: "ps-mot" })),
-    el("h3", {}, "FS minimo scelto dal progettista"),
-    el("p", { class: "guida" }, p.opera === "naturale" ? "Senza valore (almeno 1) e motivazione l'app mostra il FS ma nessun esito." : "Statica e sismica: γ_R fissato dalla norma (1,1 e 1,2). Per il post-sisma la soglia è del progettista."),
+    el("h3", {}, naturale ? "FS minimo scelto dal progettista" : "FS richiesto dalla norma"),
+    el("p", { class: "guida" }, naturale ? "Senza valore (almeno 1) e motivazione l'app mostra il FS ma nessun esito." : "Statica: A2+M2+R2, γ_R = 1,1 (NTC 2018, §6.8.2, Tab. 6.8.I). Sismica SLV e SLD e post-sisma: coefficienti unitari su azioni e parametri geotecnici, γ_R = 1,2 (§7.11.1 e §7.11.4)."),
     ...cc.map((c) => griglia(campo("FS minimo – " + CONDIZIONI[c], p.fsMinimo[c], "valore", { id: "fs-" + c }), campo("Motivazione – " + CONDIZIONI[c], p.fsMinimo[c], "motivazione", { testo: true, id: "fsm-" + c }))));
 }
 
@@ -199,13 +222,14 @@ function disegnaSuperficie() {
     campo(`Numero di conci (${CONCI.min}–${CONCI.max})`, p.calcolo, "nConci", { id: "conci" })];
   if (s.tipo === "cerchio") corpo.push(campo("Centro x (m)", s, "xc", { id: "xc" }), campo("Centro quota (m)", s, "yc", { id: "yc" }), campo("Raggio (m)", s, "R", { id: "R" }),
     menu("Metodo di riferimento", s.metodo, [["bishop", "Bishop semplificato"], ["spencer", "Spencer"]], (v) => { s.metodo = v; modificato(); }, "metodo"));
-  if (s.tipo === "poligonale") corpo.push(campoPunti("Punti della superficie: distanza; quota (m); gli estremi sul profilo o sopra", () => s.punti, (v) => (s.punti = v), "poligonale"));
+  if (s.tipo === "poligonale") corpo.push(campoPunti("Punti della superficie: distanza; quota (m); gli estremi sul profilo o sopra", s, "punti", "poligonale"));
   if (s.tipo === "ricerca") {
     // un campo vuoto toglie il vincolo: il motore applica allora il valore dichiarato
     const vincolo = (etichetta, k, sub) => {
-      const i = el("input", { type: "text", inputmode: "decimal", "data-campo": k + (sub ? "-" + sub : ""), value: testo(sub ? o[k]?.[sub] : o[k]), placeholder: k === "spessoreMin" ? String(SPESSORE_MIN_M) : "facoltativo" });
+      const i = el("input", { type: "text", inputmode: "decimal", "data-campo": k + (sub ? "-" + sub : ""), value: grezzo(o, k + (sub ?? "")) ?? testo(sub ? o[k]?.[sub] : o[k]), placeholder: k === "spessoreMin" ? String(SPESSORE_MIN_M) : "facoltativo" });
+      i.classList.toggle("errato", errato(sub ? o[k]?.[sub] : o[k]));
       i.addEventListener("input", () => {
-        const v = leggiNum(i.value); i.classList.toggle("errato", Number.isNaN(v));
+        const v = leggiNum(i.value); i.classList.toggle("errato", errato(v)); ricorda(o, k + (sub ?? ""), errato(v) ? i.value : null);
         if (sub) { o[k] = { ...o[k], [sub]: v }; if (Object.values(o[k]).every((x) => x === null || x === undefined)) delete o[k]; }
         else if (v === null) delete o[k]; else o[k] = v;
         modificato();
@@ -302,7 +326,7 @@ function disegnaVista() {
   const v = $("vista"), r = condizioneVista();
   v.hidden = !ris; if (!ris) return v.replaceChildren();
   const ridis = () => { scelta = null; vista.concio = null; disegnaRisultati(); };
-  const ultimo = menu("Condizione", vista.condizione, ris.quadro.map((x) => [x.condizione, `${x.nome} – FS ${x.fs === null ? "non calcolato" : num(x.fs, 3)}`]), (x) => { vista.condizione = x; vista.filtro = null; ridis(); }, "vista-cond");
+  const ultimo = menu("Condizione", vista.condizione, ris.quadro.map((x) => [x.condizione, `${x.nome} – FS ${x.fs === null ? "non calcolato" : numFS(x.fs)}`]), (x) => { vista.condizione = x; vista.filtro = null; ridis(); }, "vista-cond");
   v.replaceChildren(ultimo);
   if (r?.successive?.length) v.append(spunta("10 successive", vista.successive, (x) => { vista.successive = x; disegnaSezioneVideo(); }, "vista-successive"));
   if (r?.prove?.length) {
@@ -320,7 +344,7 @@ function disegnaDettaglio() {
   $("s-dettaglio").hidden = !ris;
   if (!ris) return $("dettaglio").replaceChildren();
   const corpo = [el("h3", {}, (scelta ? "Superficie scelta – " : "Superficie di riferimento – ") + r.nome),
-    el("p", {}, R.descriviSuperficie(r.superficie)), el("p", {}, el("strong", {}, `FS = ${num(r.fs, 3)}`), ` · ${R.esitoTesto(r)}${R.motivoEsito(r) ? ": " + R.motivoEsito(r) : ""}`),
+    el("p", {}, R.descriviSuperficie(r.superficie)), el("p", {}, el("strong", {}, `FS = ${numFS(r.fs)}`), ` · ${R.esitoTesto(r)}${R.motivoEsito(r) ? ": " + R.motivoEsito(r) : ""}`),
     ...(r.metodi ? [R.tabellaMetodi(r)] : []), ...R.messaggi(r)];
   const azioni = el("div", { class: "azioni" });
   const pulsante = (id, t, f) => { const b = el("button", { type: "button", id }, t); b.addEventListener("click", f); azioni.append(b); };
@@ -343,7 +367,7 @@ function disegnaDettaglio() {
   const base = condizioneVista();
   if (base.successive?.length) {
     const t = tabella("successive", ["n", "FS (Bishop)", "Superficie", ""], base.successive.map((e, i) =>
-      [String(i + 1), num(e.fs, 3), R.descriviSuperficie(e.superficie), el("button", { type: "button", "data-vedi": i }, "Vedi")]));
+      [String(i + 1), numFS(e.fs), R.descriviSuperficie(e.superficie), el("button", { type: "button", "data-vedi": i }, "Vedi")]));
     t.addEventListener("click", (e) => { const b = e.target.closest("button[data-vedi]"); if (b) scegli(base.successive[Number(b.dataset.vedi)]); });
     corpo.push(el("h3", {}, "Le superfici successive"), el("div", { class: "scorre" }, t));
   }
@@ -353,14 +377,14 @@ function disegnaDettaglio() {
 function scegliConcio(i) { vista.concio = i; vista.tabella = true; disegnaSezioneVideo(); disegnaDettaglio(); }
 async function scegli(e) {
   const s = e.superficie, cond = vista.condizione;
-  const r = await calcola("superficie", { condizione: cond, superficie: { tipo: "cerchio", xc: s.xc, yc: s.yc, R: s.R, metodo: "bishop" } });
+  const r = await calcola("superficie", { condizione: cond, superficie: { tipo: "cerchio", xc: s.xc, yc: s.yc, R: s.R, xIngresso: s.xIngresso, xUscita: s.xUscita, metodo: "bishop" } });
   scelta = r; vista.concio = null; disegnaSezioneVideo(); disegnaDettaglio();
 }
 
 function disegnaAltro() {
   const k = ris?.kc;
   $("kc").replaceChildren(el("h3", {}, "Coefficiente sismico critico (informativo)"), el("p", {}, !k ? "Si calcola con il pulsante «Calcola»."
-    : k.kc === null ? "Non determinato: " + (k.errori ?? []).join(" · ") : `k_c = ${num(k.kc, 4)} (FS = 1, k_v = 0, valori caratteristici). ${R.descriviSuperficie(k.superficie)}`),
+    : k.kc === null ? "Non determinato: " + (k.errori ?? []).join(" · ") : R.testoKc(k)),
     ...(k?.avvisi?.length ? [el("ul", { class: "avvisi" }, ...k.avvisi.map((t) => el("li", {}, t)))] : []));
   // retroanalisi
   const d = p.retroanalisi, va = el("button", { type: "button", id: "retro-calcola", disabled: p.superficie.tipo === "ricerca" }, "Calcola φ′");
@@ -385,15 +409,15 @@ function disegnaAltro() {
   const locale = (et, k, id) => campoLocale(et, { [k]: q[k] }, k, (v) => { pi()[k] = v; indef = null; }, id);
   $("indefinito").replaceChildren(el("h3", {}, "Pendio indefinito (superficie piana parallela al pendio)"),
     griglia(menu("Terreno", q.terreno, terreni(), (v) => { pi().terreno = v; indef = null; disegnaAltro(); }, "pi-terreno"),
-      locale("β (°)", "beta", "pi-beta"), locale("Profondità verticale z (m)", "z", "pi-z"), locale("Falda sopra la superficie h_w (m)", "hw", "pi-hw")),
+      locale("β (°)", "beta", "pi-beta"), locale("Profondità verticale z (m)", "z", "pi-z"), locale("Altezza verticale della falda sopra la superficie, h_w (m); 0 se assente", "hw", "pi-hw")),
     el("div", { class: "azioni" }, bi),
-    ...(indef ? [el("div", { class: "scorre superato" }, tabella("indefinito", ["Condizione", "FS", "FS richiesto", "Esito", "k_c", "Errori e avvisi"], indef.map((r) =>
-      [CONDIZIONI[r.condizione], num(r.fs, 3), r.soglia == null ? "non definito" : num(r.soglia, 2), R.esitoTesto(r) + (r.fs !== null && R.motivoEsito(r) ? ": " + R.motivoEsito(r) : ""), num(r.kc, 4), [...(r.errori ?? []), ...(r.avvisi ?? [])].join(" · ")])))] : []));
+    ...(indef ? [el("div", { class: "scorre superato" }, R.tabellaIndefinito(indef)), el("p", { class: "superato" }, R.kcIndefinito(indef) ?? "")] : []));
 }
 /** Campo di un'elaborazione a parte: non cancella il quadro. */
 function campoLocale(etichetta, obj, k, dopo, id) {
   const i = el("input", { type: "text", inputmode: "decimal", value: testo(obj[k]), "data-campo": id });
-  i.addEventListener("input", () => { const v = leggiNum(i.value); i.classList.toggle("errato", Number.isNaN(v)); obj[k] = v; dopo(v); controlli();
+  i.classList.toggle("errato", errato(obj[k]));
+  i.addEventListener("input", () => { const v = leggiNum(i.value); i.classList.toggle("errato", errato(v)); obj[k] = v; dopo(v); controlli();
     i.closest("#retro, #indefinito, #sensibilita")?.querySelectorAll(".superato").forEach((x) => x.remove()); // risultato non più coerente con il dato
   });
   return el("label", {}, etichetta, i);
@@ -417,7 +441,7 @@ function disegnaSensibilita() {
     griglia(el("label", {}, "Condizione", s), campoLocale("Passo di c′ e c_u (%)", p.passi, "c", () => (sens = null), "passo-c"),
       campoLocale("Passo di φ′ (°)", p.passi, "phi", () => (sens = null), "passo-phi"), campoLocale("Passo della falda (m); con r_u il passo è 0,05", p.passi, "falda", () => (sens = null), "passo-falda")),
     el("div", { class: "azioni" }, va),
-    ...(sens ? [el("p", { class: "guida superato" }, sens.nota), el("div", { class: "scorre superato" }, R.tabellaSensibilita(sens))] : []));
+    ...(sens ? [el("h3", { class: "superato" }, "Condizione: " + CONDIZIONI[sens.condizione]), el("p", { class: "guida superato" }, sens.nota), el("div", { class: "scorre superato" }, R.tabellaSensibilita(sens))] : []));
 }
 
 function disegnaRisultati() {
@@ -485,7 +509,7 @@ $("r-genera").addEventListener("click", () => {
     const g = avvioRapido({ H: n("r-H"), inclinazione: n("r-incl"), profondita: basi, faldaMonte: n("r-fm"), faldaValle: n("r-fv") });
     const s = p.sezione;
     if (s.profilo.length && !confirm("La sezione generata sostituisce profilo, linee di base e falda. Continuare?")) return;
-    s.profilo = g.profilo; s.verso = null;
+    grezzi = new WeakMap(); s.profilo = g.profilo; s.verso = null;
     // i terreni già inseriti si conservano; si aggiungono o si tolgono quelli che mancano o avanzano
     const tanti = g.basi.length + 1;
     if (s.strati.length > tanti && !confirm(`I terreni passano da ${s.strati.length} a ${tanti}: gli ultimi saranno eliminati. Continuare?`)) return;
@@ -510,6 +534,7 @@ $("imp-file").addEventListener("change", async () => {
 $("imp-annulla").addEventListener("click", svuotaImport);
 $("imp-conferma").addEventListener("click", () => {
   const punti = JSON.parse($("imp-conferma").dataset.punti), d = $("imp-dest").value, s = p.sezione;
+  grezzi = new WeakMap();
   if (d === "profilo") s.profilo = punti;
   else if (d === "falda") s.falda = { tipo: "linea", linea: punti };
   else if (d === "poligonale") Object.assign(p.superficie, { tipo: "poligonale", punti });

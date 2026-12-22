@@ -10,6 +10,7 @@ const tre = [st(2, 32, 18, 20, [[0, 17], [30, 14], [60, 8]], { id: "1", ru: 0.1 
 const falda = { tipo: "linea", linea: P([[0, 17], [25, 14], [40, 10], [60, 9.5]]) };
 const valle = { tipo: "linea", linea: P([[0, 17], [30, 14], [34, 13], [60, 13]]) };
 const carichi = [{ x1: 5, x2: 18, q: 20, tipo: "G1" }, { x1: 45, x2: 50, q: 10, tipo: "G1" }];
+const carichiQ = [{ x1: 5, x2: 18, q: 50, tipo: "Q", psi2: 0.6 }, { x1: 45, x2: 50, q: 30, tipo: "Q", psi2: 0.3 }];
 const c1 = { tipo: "cerchio", xc: 33, yc: 31, R: 23 }, c2 = { tipo: "cerchio", xc: 36, yc: 34, R: 24.5 };
 const pol = { tipo: "poligonale", punti: P([[8, 24], [12, 17], [20, 11], [32, 8], [42, 8.5], [48, 14]]) };
 const casi = [
@@ -25,6 +26,9 @@ const casi = [
   ["fessura con acqua", { profilo: profili[0], strati: omog, falda, fessura: { profondita: 2, acqua: true } }, c1, {}],
   ["acqua libera a valle", { profilo: profili[0], strati: omog, falda: valle, acquaLibera: { quota: 13 } }, c1, {}],
   ["poligonale", { profilo: profili[0], strati: omog, falda }, pol, {}],
+  ["carichi ψ₂·Q, k_h e −k_v", { profilo: profili[1], strati: tre, falda, sovraccarichi: carichiQ }, c2, { kh: 0.08, kv: -0.04, carichi: [0.6, 0.3] }],
+  ["poligonale, ψ₂·Q, k_h e +k_v", { profilo: profili[1], strati: tre, falda, sovraccarichi: carichiQ }, pol, { kh: 0.07, kv: 0.035, carichi: [0.6, 0] }],
+  ["poligonale, ψ₂·Q, post-sisma", { profilo: profili[1], strati: tre, falda, sovraccarichi: carichiQ }, pol, { deltaU: 8, riduzioneCu: 0.2, carichi: [0.6, 0] }],
   ["poligonale, tre strati, k_h", { profilo: profili[1], strati: tre, falda, sovraccarichi: carichi }, pol, { kh: 0.07, kv: 0.035 }],
 ];
 const out = casi.map(([nome, sezione, superficie, azione]) => {

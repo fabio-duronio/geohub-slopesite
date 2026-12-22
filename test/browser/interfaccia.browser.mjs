@@ -7,6 +7,7 @@ import { createServer } from "node:http";
 import { join, normalize, extname, resolve } from "node:path";
 import { tmpdir } from "node:os";
 import { chromium } from "playwright-core";
+import { ESEMPI } from "../../app/esempi.js";
 
 const radice = resolve(process.argv[2] ?? "."), exe = process.argv[3] ?? "/usr/bin/google-chrome";
 const TIPI = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css" };
@@ -177,6 +178,70 @@ await page.click("#calcola"); await page.click("#interrompi");
 ok((await testo("#messaggio")).includes("interrotto") && await page.isHidden("#s-quadro"), "calcolo interrotto");
 await calcola(); ok(true, "dopo l'interruzione si ricalcola");
 
+// 11. Regressioni dell'audit: un testo non valido resta visibile e blocca il calcolo anche quando il modulo si ridisegna
+await page.selectOption("#esempi", "scavo");
+await campo("SLV-amax", "0,35x"); await page.check('[data-campo="fessura"]'); await page.uncheck('[data-campo="fessura"]');
+ok((await page.inputValue('[data-campo="SLV-amax"]')) === "0,35x" && await page.isDisabled("#calcola"), "numero non valido: resta e blocca dopo il ridisegno");
+await campo("SLV-amax", "0,35"); ok(await page.isEnabled("#calcola"), "numero corretto: calcolo sbloccato");
+const buono = await page.inputValue('[data-campo="profilo"]');
+await campo("profilo", buono + "\n70; dieci"); await page.click("#agg-carico");
+ok((await page.inputValue('[data-campo="profilo"]')).includes("dieci") && await page.isDisabled("#calcola"), "riga errata del profilo: resta e blocca");
+await campo("profilo", buono);
+ok(await page.evaluate(() => { const s = document.querySelector('[data-campo="opera"]'); s.focus(); s.dispatchEvent(new Event("change")); return document.activeElement.dataset.campo; }) === "opera", "fuoco conservato dopo il ridisegno");
+await page.click("#nuovo"); await page.selectOption('[data-campo="opera"]', "scavo_rilevato"); await page.selectOption('[data-campo="sup-tipo"]', "poligonale");
+await page.selectOption("#esempi", "scavo"); await page.fill(nel(0, "gamma"), "18,755");
+await calcola(); await page.evaluate(() => window.print());
+ok((await testo("#stampa")).includes("18,755") && (await testo("#stampa")).includes("elaborazione del") && (await testo("#stampa")).includes("CC BY 4.0"), "stampa: ingressi non arrotondati, data, fonte dei retini");
+// 12. Ingressi sismici: equivalente in m/s², unità errata, valori scambiati
+await page.selectOption("#esempi", "scavo");
+ok((await testo('[data-equivale="SLV-ag"]')).includes("= 1,766 m/s²"), "equivalente in m/s²");
+await campo("SLV-ag", "1,766"); ok((await testo("#errori")).includes("m/s²") && await page.isDisabled("#calcola"), "a_g in m/s²: calcolo bloccato");
+await campo("SLV-ag", "0,05"); ok((await testo("#errori")).includes("scambiati"), "SLV e SLD scambiati: errore");
+await campo("SLV-ag", "0,18"); await campo("altezza", "20"); ok((await testo("#avvisi")).includes("dislivello nel profilo"), "altezza non coerente col profilo: avviso");
+// 13. Post-sisma di fronti di scavo e rilevati: γ_R = 1,2 dalla norma, nessuna soglia da inserire
+await page.selectOption("#esempi", "scavo");
+ok(await page.locator('[data-campo="fs-postSisma"]').count() === 0 && (await testo("#margini")).includes("§7.11.4"), "scavi: soglia post-sisma non modificabile");
+await campo("deltaU", "3"); await campo("ps-mot", "simulata"); await calcola();
+ok((await cella("postSisma", "FS richiesto")) === "1,20" && (await cella("postSisma", "Riferimento")).includes("§7.11.4") && (await cella("postSisma", "Esito")).startsWith("verifica "), "scavi: post-sisma con γ_R = 1,2");
+// 14. ψ₂ dalla categoria di carico
+await page.selectOption("#esempi", "scavo"); await page.selectOption('[data-campo="categoria-q"]', "F");
+ok(await page.inputValue('.carichi [data-campo="psi2"]') === "0,6" && !(await testo("#avvisi")).includes("ψ₂"), "categoria F: ψ₂ = 0,6 compilato");
+await page.fill('.carichi [data-campo="psi2"]', "0,5"); ok((await testo("#avvisi")).includes("ψ₂ = 0,5 inserito a mano"), "ψ₂ a mano: avviso");
+// 15. Carico stradale: ψ₂ vuoto finché non scelto; valore e avviso in stampa
+await page.selectOption("#esempi", "scavo"); await page.selectOption('[data-campo="categoria-q"]', "strada");
+ok(await page.inputValue('.carichi [data-campo="psi2"]') === "" && (await testo("#avvisi")).includes("ψ₂ da scegliere"), "strada: ψ₂ vuoto, segnalato nei Controlli");
+await page.fill('.carichi [data-campo="x1"]', "12"); await page.fill('.carichi [data-campo="x2"]', "20"); await campo("deltaU", "5"); await campo("ps-mot", "simulata");
+await calcola(); ok((await cella("SLV", "FS")) === "—" && (await cella("postSisma", "FS")) === "—" && (await cella("statica", "FS")) !== "—", "strada senza ψ₂: ferme le verifiche che lo usano");
+for (const [v, fs, es] of [["0", "1,22", "verifica soddisfatta"], ["0,2", "1,2", "verifica"]]) {
+  await page.fill('.carichi [data-campo="psi2"]', v); await calcola();
+  ok((await cella("postSisma", "FS")).startsWith(fs) && (await cella("postSisma", "Esito")).startsWith(es) && (await cella("postSisma", "Errori e avvisi")).includes("§5.1.3.12"), "strada, ψ₂ = " + v + ": FS, esito e avviso a video");
+  await page.evaluate(() => window.print());
+  const riga = await page.locator("#stampa table.carichi-st tbody tr").first().locator("td").allTextContents();
+  ok(riga.at(-1) === v && riga.at(-2).includes("§5.1.3.12") && (await testo("#stampa")).includes("scritti per i ponti"), "stampa: ψ₂ = " + v + ", fonte e avviso dei ponti " + riga);
+}
+// stampa: numeri dei carichi interi anche con nomi lunghi; ψ₂ mancante con avviso dei ponti
+await page.fill('.carichi [data-campo="nome"]', "Rilevato stradale provinciale con corsia di emergenza e banchina laterale"); await page.fill('.carichi [data-campo="q"]', "10,25"); await page.fill('.carichi [data-campo="psi2"]', "0,35"); await calcola(); await page.evaluate(() => window.print());
+await page.emulateMedia({ media: "print" }); await page.setViewportSize({ width: 690, height: 1000 });
+ok(await page.evaluate(() => [...document.querySelectorAll("#stampa table.carichi-st tbody td")].filter((_, i) => ![0, 5].includes(i % 7)).every((c) => { const r = document.createRange(); r.selectNodeContents(c); return new Set([...r.getClientRects()].map((x) => Math.round(x.top))).size === 1; })), "stampa: numeri dei carichi su una riga");
+await page.emulateMedia({ media: "screen" }); await page.setViewportSize({ width: 1300, height: 900 });
+ok(!/\b(null|undefined|NaN)\b/.test(await testo("#stampa")), "stampa: nessun valore mancante nei testi");
+await page.fill('.carichi [data-campo="psi2"]', ""); await calcola(); await page.evaluate(() => window.print());
+ok((await testo("#stampa")).includes("per i ponti"), "stampa senza ψ₂: regola dei ponti richiamata");
+// 16. G2 per intero: dichiarato a video e in stampa
+await page.selectOption("#esempi", "scavo"); await page.selectOption('.carichi [data-campo="tipo"]', "G2"); await calcola(); await page.evaluate(() => window.print());
+ok((await cella("SLV", "Errori e avvisi")).includes("non è cautelativo") && (await testo("#stampa")).includes("non è cautelativo"), "G2: avviso a video e in stampa");
+// 17. Strato debole sottile con la ricerca e G2 su terreno tenero: avvisi a video e in stampa
+{
+  const p = ESEMPI.scavo.crea(), l = (y) => [{ x: 0, y }, { x: 52, y }], t = p.sezione.strati[0];
+  p.sezione.strati = [{ ...t, id: "1", c: 10, phi: 28, base: l(12) }, { ...t, id: "2", nome: "Livello argilloso", c: 1, phi: 13, base: l(11.6) }, { ...t, id: "3", nome: "Argilla", resistenza: "totali", c: null, phi: null, cu: 45, base: null }];
+  p.sezione.sovraccarichi = [{ nome: "Banca", x1: 33, x2: 40, q: 20, tipo: "G2", categoria: null, psi2: null }]; p.superficie = { tipo: "ricerca", opzioni: {}, punti: [] };
+  const f = join(tmpdir(), "avvisi.slopesite.json"); writeFileSync(f, JSON.stringify(p));
+  await page.setInputFiles("#file", f); await calcola(); await page.evaluate(() => window.print());
+  const st = await testo("#stampa"), slv = await cella("SLV", "Errori e avvisi");
+  ok(slv.includes("Strato debole sottile") && slv.includes("poligonale assegnata"), "strato debole sottile: avviso a video");
+  ok(slv.includes("Carico G2 Banca a valle su terreno tenero") && slv.includes("ripetere il calcolo senza"), "G2 su terreno tenero: avviso a video");
+  ok(st.includes("Strato debole sottile") && st.includes("Carico G2 Banca a valle su terreno tenero"), "i due avvisi in stampa");
+}
 ok(!errori.length, "errori del browser: " + errori.join(" | "));
 await browser.close(); server.close();
 console.log("ok interfaccia nel browser:", n, "controlli");

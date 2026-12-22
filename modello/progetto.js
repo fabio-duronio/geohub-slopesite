@@ -1,6 +1,8 @@
 // GeoHub-SlopeSite — modello dei dati di un progetto e controlli sugli ingressi (nessun valore geotecnico proposto).
 // Copyright (C) 2026 Fabio Duronio — AGPL-3.0 con i termini aggiuntivi del file NOTICE.
-import { GAMMA_W, CONCI, EPS, numero as num } from "../moduli/costanti.js";
+import { GAMMA_W, CONCI, EPS, MAX_CARICHI_COMBINATI, SPESSORE_MIN_AMMESSO, numero as num } from "../moduli/costanti.js";
+import { avvisiPsi2 } from "../moduli/carichi.js";
+import { controlliSisma } from "../moduli/sisma.js";
 import { versoAutomatico, yAt } from "../moduli/geometria.js";
 
 export const VERSIONE_FORMATO = 1;
@@ -13,7 +15,7 @@ export function nuovoProgetto() {
   return {
     formato: "slopesite", versione: VERSIONE_FORMATO, nome: "", opera: null, statoPendio: null, // prima_rottura | quiescente | attiva
     sezione: { profilo: [], strati: [], verso: null, falda: { tipo: "assente", linea: [] }, acquaLibera: null, sovraccarichi: [], fessura: null },
-    superficie: { tipo: "ricerca", opzioni: {} },
+    superficie: { tipo: "ricerca", opzioni: {}, punti: [] },
     sisma: { categoria: null, ST: null, motivazioneST: "", inclinazione: null, altezza: null, SLV: sl(), SLD: sl() },
     postSisma: { deltaU: null, riduzioneCu: null, motivazione: "" },
     fsMinimo: { statica: min(), SLV: min(), SLD: min(), postSisma: min() },
@@ -79,6 +81,8 @@ export function validaProgetto(p) {
     if (!num(q)) errori.push("Acqua libera a valle: quota da inserire");
     else {
       if (f.tipo !== "linea") errori.push("Acqua libera a valle: serve la linea piezometrica");
+      else if (okP && Array.isArray(f.linea) && [...f.linea, ...s.profilo].some((v) => { const y = yAt(s.profilo, v.x), w = f.linea.length > 1 ? yAt(f.linea, v.x) : null; return y !== null && w !== null && y < q - 1e-6 && w > q + 0.01; }))
+        avvisi.push("Linea piezometrica più alta dell'acqua libera sul tratto sommerso: lì le pressioni si calcolano dalla quota dell'acqua libera e la parte in più non è considerata (FS può risultare più alto)");
       if (okP) for (let i = 1; i < s.profilo.length; i++) if (s.profilo[i].x - s.profilo[i - 1].x <= EPS && Math.min(s.profilo[i].y, s.profilo[i - 1].y) < q) { errori.push("Acqua libera a valle: i tratti sommersi del profilo non possono essere verticali"); break; }
     }
   }
@@ -95,6 +99,12 @@ export function validaProgetto(p) {
   if (u.tipo === "cerchio") { if (![u.xc, u.yc, u.R].every(num) || !(u.R > 0)) errori.push("Superficie assegnata: centro e raggio da inserire"); }
   else if (u.tipo === "poligonale") spezzata(u.punti, "Superficie poligonale", 2, errori);
   else if (u.tipo !== "ricerca") errori.push("Superficie: scegliere ricerca, cerchio assegnato o poligonale");
-  if (u.tipo === "ricerca" && u.opzioni?.spessoreMin != null && !(u.opzioni.spessoreMin > 0)) errori.push("Spessore minimo della superficie: valore positivo");
-  return { errori, avvisi };
+  if (u.tipo === "ricerca" && u.opzioni?.spessoreMin != null && !(num(u.opzioni.spessoreMin) && u.opzioni.spessoreMin >= SPESSORE_MIN_AMMESSO)) errori.push("Spessore minimo della superficie: almeno 0,10 m");
+  if (u.tipo === "ricerca" && okP) for (const [nome, zona] of [["ingresso", u.opzioni?.zonaIngresso], ["uscita", u.opzioni?.zonaUscita]])
+    if (zona && num(zona.x1) && num(zona.x2) && (Math.max(zona.x1, zona.x2) < s.profilo[0].x || Math.min(zona.x1, zona.x2) > s.profilo.at(-1).x)) errori.push("Zona di " + nome + " fuori dalla sezione");
+  const combinati = (s.sovraccarichi ?? []).filter((q) => q.tipo === "Q" || (q.tipo === "G2" && p.opera === "scavo_rilevato")).length;
+  if (combinati > MAX_CARICHI_COMBINATI) errori.push("Troppi sovraccarichi G2 e Q da combinare (massimo " + MAX_CARICHI_COMBINATI + "): raggrupparli");
+  const cs = okP ? controlliSisma(p.sisma, s) : { errori: [], avvisi: [] };
+  errori.push(...cs.errori);
+  return { errori, avvisi, avvisiSisma: cs.avvisi, avvisiPsi2: avvisiPsi2(s.sovraccarichi) };
 }

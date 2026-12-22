@@ -14,7 +14,7 @@ export const ESEMPI = {
     p.sezione.strati = [strato(1, { nome: "Limo sabbioso", natura: "limo sabbioso", genesi: "fluviale", gamma: 18.5, gammaSat: 19.5, c: 8, phi: 27, base: P([[0, 15], [52, 14]]) }),
       strato(2, { nome: "Ghiaia sabbiosa", natura: "ghiaia sabbiosa", genesi: "fluviale", gamma: 19.5, gammaSat: 21, c: 2, phi: 36 })];
     p.sezione.falda = { tipo: "linea", linea: P([[0, 14], [20, 13], [32, 11.5], [52, 11]]) };
-    p.sezione.sovraccarichi = [{ nome: "Piazzale", x1: 10, x2: 18, q: 20, tipo: "Q", psi2: 0.3 }];
+    p.sezione.sovraccarichi = [{ nome: "Piazzale", x1: 10, x2: 18, q: 20, tipo: "Q", categoria: "G", psi2: 0.3 }];
     sisma(p); p.sisma.inclinazione = 34; p.sisma.altezza = 8;
     return p;
   } },

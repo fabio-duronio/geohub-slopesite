@@ -39,6 +39,20 @@ export function versoAutomatico(profilo) {
   return Math.abs(d) < 1e-6 ? null : d > 0 ? "destra" : "sinistra";
 }
 
+/** Scarpata principale del profilo, dal ciglio al piede: dislivello e inclinazione media tra il 5 % e il 95 % del
+ *  dislivello (esclude i tratti quasi piani in testa e al piede). Null se il profilo non scende. */
+export function scarpata(profilo, verso) {
+  const v = ["destra", "sinistra"].includes(verso) ? verso : versoAutomatico(profilo);
+  if (!v) return null;
+  const p = v === "sinistra" ? specchia(profilo) : profilo;
+  let c = 0; p.forEach((q, i) => { if (q.y >= p[c].y) c = i; });
+  let b = c; for (let i = c; i < p.length; i++) if (p[i].y < p[b].y) b = i;
+  const H = p[c].y - p[b].y;
+  if (!(H > EPS)) return null;
+  const xa = (y) => { for (let i = c + 1; i <= b; i++) if (p[i].y <= y) return p[i - 1].x + (p[i].x - p[i - 1].x) * (p[i - 1].y - y) / (p[i - 1].y - p[i].y); return p[b].x; };
+  return { altezza: H, inclinazione: Math.atan2(0.9 * H, Math.max(0, xa(p[c].y - 0.95 * H) - xa(p[c].y - 0.05 * H))) * 180 / Math.PI };
+}
+
 const specchia = (pp) => pp.map((p) => ({ x: -p.x, y: p.y })).reverse();
 
 /** Sezione pronta per il calcolo, in coordinate interne. Non modifica i dati dell'utente. */
@@ -121,6 +135,11 @@ export function tagliaSuperficie(z, assegnata) {
     for (let i = 1; i < pp.length; i++) if (pp[i].x - pp[i - 1].x <= EPS) return { motivo: "i punti della poligonale devono avere ascisse distinte e ordinate" };
     sup = { tipo: "poligonale", punti: pp };
     xs = incontri(pp, p);
+    // incontri esatti su un vertice della poligonale o del profilo
+    for (const q of [...pp, ...p]) for (const lato of [-1, 1]) {
+      const a = yAt(pp, q.x), b = yAt(p, q.x, lato);
+      if (a !== null && b !== null && Math.abs(a - b) <= 1e-9) xs.push(q.x);
+    }
     for (const e of [pp[0], pp.at(-1)]) {
       const y1 = yAt(p, e.x, -1), y2 = yAt(p, e.x, 1);
       if (y1 === null || y2 === null) return { motivo: "superficie fuori dalla sezione" };
@@ -132,7 +151,10 @@ export function tagliaSuperficie(z, assegnata) {
   xs = [...new Set(xs.map((x) => +x.toFixed(9)))].sort((a, b) => a - b);
   // Più tratti interrati: si calcola quello di area maggiore e lo si segnala (tratti > 1), perché ognuno ha il suo FS
   let best = null, tratti = 0;
+  const voluti = Number.isFinite(assegnata.xIngresso) && Number.isFinite(assegnata.xUscita) ? [z.k * assegnata.xIngresso, z.k * assegnata.xUscita] : null;
   for (let i = 0; i < xs.length - 1; i++) {
+    // superficie elencata dalla ricerca: si ricalcola il volume con gli stessi estremi, non quello di area maggiore
+    if (voluti && !(Math.abs(xs[i] - voluti[0]) < 1e-4 && Math.abs(xs[i + 1] - voluti[1]) < 1e-4)) continue;
     const L = xs[i + 1] - xs[i], h = (x) => yAt(p, x) - ySup(sup, x);
     if (!(L > 1e-6) || !(h(xs[i] + L / 2) > EPS)) continue;
     let area = 0;
@@ -142,5 +164,7 @@ export function tagliaSuperficie(z, assegnata) {
   }
   if (!best) return { motivo: "la superficie non delimita un volume entro la sezione" };
   sup.xe = best.a; sup.xu = best.b;
-  return { sup, tratti };
+  // un cerchio che a un bordo della sezione è ancora sotto il profilo delimita un volume non calcolato
+  const oltre = !voluti && sup.tipo === "cerchio" && p.length > 1 && [p[0], p.at(-1)].some((q) => Math.abs(q.x - sup.xc) < sup.R && ySup(sup, q.x) < q.y - 1e-6);
+  return { sup, tratti, oltre };
 }

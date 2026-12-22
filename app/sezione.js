@@ -99,7 +99,7 @@ export function disegnaSezione(p, opz = {}) {
   const ymin = Math.min(...yy);
   const fondo = ymin - Math.max(0.12 * (ymax - ymin), 0.04 * L), alto = ymax + 0.09 * L;
   const u = L / 260, corpo = L / 70;
-  const x0 = xmin - 0.08 * L, larghezza = L * 1.1, altezza = alto - fondo + 2.5 * corpo;
+  const x0 = xmin - 0.08 * L, larghezza = L * 1.1, altezza = alto - fondo + 3.1 * corpo;
   const radice = svg("svg", { viewBox: `${x0} ${-alto} ${larghezza} ${altezza}`, class: "sezione", role: "img", "aria-label": opz.titolo ?? "Sezione del pendio" });
   const defs = svg("defs"), linea = (d, a) => svg("path", { d, fill: "none", "vector-effect": "non-scaling-stroke", ...a });
   const poli = (pp) => "M" + pp.map(([x, y]) => `${x} ${-y}`).join("L");

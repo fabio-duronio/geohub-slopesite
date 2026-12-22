@@ -14,7 +14,7 @@ eq(betaPendio("C", 0.41), null, "oltre 0,4 g nessun valore");
 assert.throws(() => betaPendio("S1", 0.1)); n++;
 eq({ ...BETA_SCAVO }, { SLV: 0.38, SLD: 0.47 });
 eq({ ...A2M2 }, { gPhi: 1.25, gC: 1.25, gCu: 1.4, G1: 1, G2sfav: 1.3, G2fav: 0.8, Qsfav: 1.3, Qfav: 0 });
-eq({ ...GAMMA_R }, { statica: 1.1, SLV: 1.2, SLD: 1.2 });
+eq({ ...GAMMA_R }, { statica: 1.1, SLV: 1.2, SLD: 1.2, postSisma: 1.2 });
 ok(!stRichiesto(15, 40) && !stRichiesto(20, 30) && stRichiesto(15.1, 30.1), "S_T: inclinazione > 15° e altezza > 30 m");
 
 const sis = (o = {}) => ({ categoria: "C", ST: null, motivazioneST: "", inclinazione: 12, altezza: 10, SLV: { ag: 0.18, SS: 1.45 }, SLD: { ag: 0.07, SS: 1.5 }, ...o });
@@ -66,5 +66,8 @@ ok(azioniCondizione(p, "postSisma").errori.length === 1, "post-sisma: motivazion
 p.postSisma.motivazione = "prove cicliche";
 c = azioniCondizione(p, "postSisma");
 ok(!c.errori.length && c.azioni[0].deltaU === 10 && !c.azioni[0].kh && c.soglia === null, "post-sisma: condizione statica con Δu");
-ok(azioniCondizione({ ...progettoBase(), postSisma: p.postSisma }, "postSisma").soglia === null, "post-sisma di scavi: soglia del progettista");
+const ps = azioniCondizione({ ...progettoBase(), postSisma: p.postSisma }, "postSisma");
+ok(ps.soglia === 1.2 && /γ_R \(NTC 2018, §7\.11\.1 e §7\.11\.4\)/.test(ps.motivoSoglia), "post-sisma di scavi e rilevati: γ_R = 1,2 (NTC 2018, §7.11.4)");
+ok(ps.azioni.every((a) => [a.gPhi, a.gC, a.gCu].every((g) => g === undefined || g === 1) && !a.kh && !a.kv), "post-sisma di scavi e rilevati: parametri geotecnici con coefficienti unitari, k_h = 0");
+ok(azioniCondizione({ ...progettoBase("naturale"), postSisma: p.postSisma }, "postSisma").soglia === null, "post-sisma di pendii naturali: margine del progettista (§7.11.3.5.2)");
 console.log("ok norme:", n, "controlli");

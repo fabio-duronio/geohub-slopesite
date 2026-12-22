@@ -7,7 +7,8 @@
   "scripts": {
     "test": "node test/esegui.mjs",
     "test:senza-browser": "node test/esegui.mjs --senza-browser",
-    "validazione": "node test/validazione/esegui.mjs --scrivi"
+    "validazione": "node test/validazione/esegui.mjs --scrivi",
+    "criterio-spencer": "node test/validazione/criterio-spencer.mjs --scrivi"
   },
   "devDependencies": {
     "playwright-core": "1.65.2"

@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 import { dirname, resolve } from "node:path";
 const radice = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const args = process.argv.slice(2), senzaBrowser = args.includes("--senza-browser"), chrome = args.find((a) => !a.startsWith("--"));
-const NODE = ["forme-chiuse", "pubblicati", "norme", "verifica", "interfaccia"], PYTHON = ["verifica_motore.py"];
+const NODE = ["forme-chiuse", "pubblicati", "norme", "verifica", "interfaccia", "audit"], PYTHON = ["verifica_motore.py"];
 const passi = [...NODE.map((t) => ["node", `test/${t}.test.mjs`]), ["node", "test/validazione/esegui.mjs"], ...PYTHON.map((t) => ["python3", `test/${t}`]),
   ...(senzaBrowser ? [] : [["node", "test/browser/interfaccia.browser.mjs", radice, ...(chrome ? [chrome] : [])]])];
 for (const [cmd, f, ...altri] of passi) {
