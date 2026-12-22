@@ -87,6 +87,7 @@ footer a{color:var(--acc)}
   #stampa thead{display:table-header-group}#stampa tr{break-inside:avoid}
   #stampa table.quadro{min-width:0}#stampa table.quadro .fs{font-size:12pt}#stampa table.quadro ul{font-size:7pt;padding-left:3mm}
   #stampa table.conci th,#stampa table.conci td{font-size:6pt;padding:.3mm .5mm;text-align:right;white-space:normal;overflow-wrap:normal}
+  #stampa table.carichi-st td:not(:nth-child(1)):not(:nth-child(6)),#stampa table.carichi-st th{white-space:nowrap;overflow-wrap:normal}
   #stampa table.conteggi{width:auto}#stampa table.quadro,#stampa .scartate{break-inside:avoid}#stampa .motivo{font-size:7pt}
   #stampa table.indefinito th,#stampa table.indefinito td{overflow-wrap:normal}#stampa table.indefinito td:nth-child(4){min-width:22mm}#stampa table.indefinito td:nth-child(-n+3),#stampa table.indefinito td:nth-child(5),#stampa table.indefinito td:nth-child(6){white-space:nowrap;overflow-wrap:normal}
   #stampa figure{margin:2mm 0;break-inside:avoid}#stampa figcaption{font-size:7.5pt;color:#333}

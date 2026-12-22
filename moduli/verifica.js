@@ -7,7 +7,7 @@ import { fellenius, bishop, kCriticoBishop } from "./circolari.js";
 import { spencer } from "./spencer.js";
 import { pendioIndefinito, kCriticoIndefinito } from "./pendio-indefinito.js";
 import { cercaCritica } from "./ricerca.js";
-import { avvisiG2, psi2Valido } from "./carichi.js";
+import { avvisiG2, senzaPsi2 } from "./carichi.js";
 import { azioniCondizione, combinazioniCarichi, esito, CONDIZIONI } from "./norma.js";
 import { validaProgetto } from "../modello/progetto.js";
 import { CONCI, M_ALFA_MIN, D_SPENCER_AVVISO, numero } from "./costanti.js";
@@ -142,7 +142,7 @@ export function coefficienteCritico(p, opz = {}) {
   const errori = [...val.errori];
   if (p.sezione?.acquaLibera) errori.push("Acqua libera a valle: verifica sismica non prevista nella versione 1.0");
   const carichi = p.sezione?.sovraccarichi ?? [];
-  if (carichi.some((q) => q.tipo === "Q" && !psi2Valido(q))) errori.push("ψ₂ non inserito per un sovraccarico variabile (0–1)");
+  errori.push(...senzaPsi2(carichi, p.opera));
   if (errori.length) return { kc: null, errori };
   const z = preparaSezione(p.sezione), nConci = p.calcolo?.nConci ?? CONCI.predefinito;
   const comb = combinazioniCarichi(carichi, p.opera, "SLV");

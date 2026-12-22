@@ -216,8 +216,16 @@ for (const [v, fs, es] of [["0", "1,22", "verifica soddisfatta"], ["0,2", "1,2",
   ok((await cella("postSisma", "FS")).startsWith(fs) && (await cella("postSisma", "Esito")).startsWith(es) && (await cella("postSisma", "Errori e avvisi")).includes("§5.1.3.12"), "strada, ψ₂ = " + v + ": FS, esito e avviso a video");
   await page.evaluate(() => window.print());
   const riga = await page.locator("#stampa table.carichi-st tbody tr").first().locator("td").allTextContents();
-  ok(riga.at(-1) === v && riga.at(-2).includes("§5.1.3.12") && (await testo("#stampa")).includes("scritto per i ponti"), "stampa: ψ₂ = " + v + ", fonte e avviso dei ponti " + riga);
+  ok(riga.at(-1) === v && riga.at(-2).includes("§5.1.3.12") && (await testo("#stampa")).includes("scritti per i ponti"), "stampa: ψ₂ = " + v + ", fonte e avviso dei ponti " + riga);
 }
+// stampa: numeri dei carichi interi anche con nomi lunghi; ψ₂ mancante con avviso dei ponti
+await page.fill('.carichi [data-campo="nome"]', "Rilevato stradale provinciale con corsia di emergenza e banchina laterale"); await page.fill('.carichi [data-campo="q"]', "10,25"); await page.fill('.carichi [data-campo="psi2"]', "0,35"); await calcola(); await page.evaluate(() => window.print());
+await page.emulateMedia({ media: "print" }); await page.setViewportSize({ width: 690, height: 1000 });
+ok(await page.evaluate(() => [...document.querySelectorAll("#stampa table.carichi-st tbody td")].filter((_, i) => ![0, 5].includes(i % 7)).every((c) => { const r = document.createRange(); r.selectNodeContents(c); return new Set([...r.getClientRects()].map((x) => Math.round(x.top))).size === 1; })), "stampa: numeri dei carichi su una riga");
+await page.emulateMedia({ media: "screen" }); await page.setViewportSize({ width: 1300, height: 900 });
+ok(!/\b(null|undefined|NaN)\b/.test(await testo("#stampa")), "stampa: nessun valore mancante nei testi");
+await page.fill('.carichi [data-campo="psi2"]', ""); await calcola(); await page.evaluate(() => window.print());
+ok((await testo("#stampa")).includes("per i ponti"), "stampa senza ψ₂: regola dei ponti richiamata");
 // 16. G2 per intero: dichiarato a video e in stampa
 await page.selectOption("#esempi", "scavo"); await page.selectOption('.carichi [data-campo="tipo"]', "G2"); await calcola(); await page.evaluate(() => window.print());
 ok((await cella("SLV", "Errori e avvisi")).includes("non è cautelativo") && (await testo("#stampa")).includes("non è cautelativo"), "G2: avviso a video e in stampa");

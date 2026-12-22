@@ -3,7 +3,10 @@ import assert from "node:assert/strict";
 import { calcolaCondizione, calcolaIndefinito, coefficienteCritico, retroanalisi } from "../moduli/verifica.js";
 import { validaProgetto, nuovoProgetto } from "../modello/progetto.js";
 import { normalizza } from "../modello/file.js";
-import { CATEGORIE_Q } from "../moduli/carichi.js";
+import { CATEGORIE_Q, senzaPsi2 } from "../moduli/carichi.js";
+import { forze } from "../moduli/azioni.js";
+import { creaConci } from "../moduli/conci.js";
+import { tagliaSuperficie } from "../moduli/geometria.js";
 import { ESEMPI } from "../app/esempi.js";
 import { azioneSismica } from "../moduli/sisma.js";
 import { cercaCritica } from "../moduli/ricerca.js";
@@ -20,6 +23,8 @@ const naturale = (strati, profilo = VERSANTE) => {
   for (const c of Object.keys(p.fsMinimo)) p.fsMinimo[c] = { valore: 1.2, motivazione: "simulata" };
   return p;
 };
+/** Somma delle forze orizzontali sui conci con k_h = 0,1. */
+const forzeH = (p, coeff) => { const z = preparaSezione(p.sezione), g = creaConci(z, tagliaSuperficie(z, { tipo: "cerchio", xc: 31, yc: 20, R: 13.5 }).sup, 50); return forze(z, g, { kh: 0.1, carichi: p.sezione.sovraccarichi.map(() => coeff) }).H.reduce((a, b) => a + b, 0); };
 const avvisa = (r, re) => (r.avvisi ?? []).some((t) => re.test(t));
 
 prova("carico variabile al piede", () => {
@@ -210,8 +215,15 @@ prova("carichi variabili: ψ₂ di tabella e combinazione sismica", () => {
   ok(avvisa(f([Q({ psi2: 0.5 })]), /ψ₂ = 0,5 inserito a mano.*0,6/), "ψ₂ diverso dalla tabella: avviso");
   ok(avvisa(f([Q({ categoria: null, psi2: 0.6 })]), /ψ₂ = 0,6 inserito a mano/), "ψ₂ senza categoria: avviso");
   for (const psi2 of [0, 0.2, 0.5]) ok(avvisa(f([Q({ categoria: "strada", psi2 })]), /§5\.1\.3\.12.*ponti/), "traffico stradale: avviso sulla regola dei ponti, ψ₂ " + psi2);
+  for (const psi2 of [0.2, 0.5]) { const r = f([Q({ categoria: "strada", psi2 })]); ok(r.avvisi.filter((t) => /ψ₂/.test(t)).length === 1 && !r.avvisi.some((t) => /\b(null|undefined|NaN)\b/.test(t)), "strada, un solo avviso e ben formato: " + r.avvisi); ok(avvisa(r, /Tab\. 5\.1\.VI/), "strada: citata anche la Tab. 5.1.VI"); }
+  for (const psi2 of [-0.1, 1.01]) ok(f([Q({ psi2 })]).fs === null && /tra 0 e 1/.test(f([Q({ psi2 })]).errori[0]) && /tra 0 e 1/.test(senzaPsi2([Q({ psi2 })], "scavo_rilevato")[0]), "ψ₂ fuori da 0–1: errore, " + psi2);
+  ok(monte.note.some((t) => /interpretazione dell'app/.test(t)), "post-sisma: l'interpretazione è dichiarata accanto al risultato e in stampa");
+  { // inerzia sulla sola quota ψ₂·Q: stesso FS del permanente equivalente in SLV
+    const s = (c) => { const p = con(c); Object.assign(p.sisma, { categoria: "C", inclinazione: 34, altezza: 5 }); Object.assign(p.sisma.SLV, { ag: 0.2, SS: 1.4 }); return p; };
+    const a = calcolaCondizione(s([Q()]), "SLV"), b = calcolaCondizione(s([Q({ tipo: "G1", q: 24 })]), "SLV"); ok(Math.abs(a.fs / b.fs - 1) < 1e-12 && a.azione.kh > 0.1, `SLV, inerzia su ψ₂·Q: ${a.fs} contro ${b.fs}`);
+    const i = forzeH(s([Q()]), 0.6), t = forzeH(s([]), 0); ok(Math.abs(i - t - 0.1 * 0.6 * 40 * 3.5) < 2e-3 /* i limiti di concio del carico cambiano di poco il peso */, `somma delle forze d'inerzia: ${i - t}, atteso k_h·ψ₂·Q = 8,4 kN/m`); }
   for (const cond of ["SLV", "SLD", "postSisma"]) { const p = con([Q({ categoria: "strada", psi2: null })]); Object.assign(p.sisma, { categoria: "C", inclinazione: 34, altezza: 5 }); Object.assign(p.sisma.SLV, { ag: 0.15, SS: 1.46 }); Object.assign(p.sisma.SLD, { ag: 0.06, SS: 1.5 });
-    const r = calcolaCondizione(p, cond); ok(r.fs === null && r.esito === null && r.errori.length === 1 && /ψ₂/.test(r.errori[0]), "strada senza ψ₂: nessun FS in " + cond); }
+    const r = calcolaCondizione(p, cond); ok(r.fs === null && r.esito === null && r.errori.length === 1 && /ψ₂.*scritti per i ponti/.test(r.errori[0]), "strada senza ψ₂: nessun FS in " + cond); }
   ok(coefficienteCritico(con([Q({ categoria: "strada", psi2: null })])).kc === null, "strada senza ψ₂: nessun k_c");
   ok(!avvisa(calcolaCondizione(con([Q({ psi2: 0.5 })]), "statica"), /ψ₂/), "in statica ψ₂ non serve: nessun avviso");
   // pendii naturali: fuori dalla proposta, Q per intero nel post-sisma
@@ -236,7 +248,7 @@ prova("G2 favorevoli: contati per intero e dichiarati", () => {
   for (const opera of ["scavo_rilevato", "naturale"]) for (const cond of ["SLV", "SLD", "postSisma"]) {
     const g2 = calcolaCondizione(con(piede("G2"), opera), cond), g1 = calcolaCondizione(con(piede("G1"), opera), cond), senza = calcolaCondizione(con([], opera), cond);
     ok(g2.fs === g1.fs && g2.fs > senza.fs * 1.05, `${opera}, ${cond}: G2 per intero anche se favorevole, FS ${g2.fs} contro ${senza.fs} senza`);
-    ok(avvisa(g2, /G2.*per intero.*non è cautelativ/) && !avvisa(g1, /G2/), `${opera}, ${cond}: avviso solo con G2`);
+    ok(avvisa(g2, /G2.*per intero.*non è cautelativ/) && avvisa(g2, /C2\.5/) && !avvisa(g1, /G2/), `${opera}, ${cond}: avviso solo con G2`);
   }
   ok(!avvisa(calcolaCondizione(con(piede("G2")), "statica"), /non è cautelativ/), "statica A2: G2 favorevole × 0,8, nessun avviso");
   ok(avvisa(coefficienteCritico(con(piede("G2"))), /G2.*per intero/), "k_c: avviso con G2");

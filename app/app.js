@@ -1,6 +1,6 @@
 // GeoHub-SlopeSite — interfaccia: inserimento dei dati, importazioni, calcolo nel Web Worker, risultati.
 // Copyright (C) 2026 Fabio Duronio — AGPL-3.0 con i termini aggiuntivi del file NOTICE.
-import { CATEGORIE_Q, senzaPsi2 } from "../moduli/carichi.js";
+import { avvisiG2, CATEGORIE_Q, senzaPsi2 } from "../moduli/carichi.js";
 import { el, num, numFS, testo, tabella } from "./dom.js";
 import { nuovoDocumento, nuovoStrato, normalizza, serializza, deserializza, nomeFile } from "../modello/file.js";
 import { validaProgetto, PARAMETRI } from "../modello/progetto.js";
@@ -56,7 +56,7 @@ function erroriInterfaccia() {
 function controlli() {
   const v = validaProgetto(normalizza(p)), errori = [...erroriInterfaccia(), ...v.errori];
   $("errori").replaceChildren(...(errori.length ? errori.map((t) => el("li", {}, t)) : [el("li", { class: "ok" }, "Nessun errore nei dati. Le singole condizioni possono richiedere altri dati: vedi il quadro.")]));
-  $("avvisi").replaceChildren(...v.avvisi.concat(v.avvisiSisma, v.avvisiPsi2, senzaPsi2(p.sezione.sovraccarichi)).map((t) => el("li", {}, t)));
+  $("avvisi").replaceChildren(...v.avvisi.concat(v.avvisiSisma, v.avvisiPsi2, senzaPsi2(p.sezione.sovraccarichi, p.opera), avvisiG2(p.sezione.sovraccarichi)).map((t) => el("li", {}, t)));
   $("calcola").disabled = errori.length > 0;
   return errori;
 }

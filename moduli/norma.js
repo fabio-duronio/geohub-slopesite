@@ -9,7 +9,7 @@
 import { azioneSismica } from "./sisma.js";
 import { scarpata } from "./geometria.js";
 import { MAX_CARICHI_COMBINATI, numero } from "./costanti.js";
-import { avvisiG2, conPsi2, psi2Valido } from "./carichi.js";
+import { avvisiG2, conPsi2, senzaPsi2 } from "./carichi.js";
 
 export const CONDIZIONI = Object.freeze({ statica: "Statica", SLV: "Sismica SLV", SLD: "Sismica SLD", postSisma: "Post-sisma" });
 export const A2M2 = Object.freeze({ gPhi: 1.25, gC: 1.25, gCu: 1.4, G1: 1, G2sfav: 1.3, G2fav: 0.8, Qsfav: 1.3, Qfav: 0 });
@@ -54,8 +54,8 @@ export function azioniCondizione(p, cond) {
     base = { kh: sisma.kh }; segni = [sisma.kv, -sisma.kv];
   }
   const psi2 = conPsi2(p.opera, cond), variabili = carichi.filter((q) => q.tipo === "Q");
-  if (psi2 && variabili.some((q) => !psi2Valido(q))) errori.push("ψ₂ non inserito per un sovraccarico variabile (0–1)");
-  if (psi2 && variabili.length) note.push("Carichi variabili: ψ₂·Q, omessi se favorevoli (NTC 2018, §2.5.3, combinazione sismica [2.5.5]" + (cond === "postSisma" ? " con E = 0 nell'analisi statica successiva al sisma" : "; masse [2.5.7]") + ")");
+  if (psi2) errori.push(...senzaPsi2(carichi, p.opera));
+  if (psi2 && variabili.length) note.push("Carichi variabili: ψ₂·Q, omessi se favorevoli (NTC 2018, §2.5.3, combinazione sismica [2.5.5]" + (cond === "postSisma" ? " con E = 0). È un'interpretazione dell'app: nessun passo delle norme indica la combinazione per l'analisi statica successiva al sisma" : "; masse [2.5.7])"));
   if (cond === "postSisma") {
     const d = p.postSisma ?? {};
     const du = d.deltaU ?? 0, r = d.riduzioneCu ?? 0;
