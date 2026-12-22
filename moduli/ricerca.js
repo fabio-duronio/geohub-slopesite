@@ -71,6 +71,8 @@ export function cercaCritica(z, valuta, opz = {}) {
     if (o.quotaMinima != null && yMin < o.quotaMinima - 1e-9) return no("vincoli");
     // arco (convesso) sotto il profilo: basta il controllo ai vertici
     for (const v of p) if (v.x > s.xe + 1e-6 && v.x < s.xu - 1e-6 && v.y < ySup(s, v.x) - 1e-9) return no("fuori sezione");
+    // ingresso o uscita su una parete verticale sopra il suo piede: l'arco passerebbe nell'aria
+    if (yAt(p, s.xe, 1) < I.y - 1e-6 || yAt(p, s.xu, -1) < U.y - 1e-6) return no("fuori sezione");
     const m = (s.xe + s.xu) / 2;
     if (yAt(p, m) <= ySup(s, m)) return no("fuori sezione");
     const g = creaConci(z, s, o.nConci);

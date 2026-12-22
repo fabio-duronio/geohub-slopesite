@@ -4,6 +4,7 @@ import { calcolaCondizione, calcolaIndefinito, coefficienteCritico, retroanalisi
 import { validaProgetto, nuovoProgetto } from "../modello/progetto.js";
 import { normalizza } from "../modello/file.js";
 import { azioneSismica } from "../moduli/sisma.js";
+import { yAt } from "../moduli/geometria.js";
 import { terreno, progettoBase } from "./supporto/aiuti.mjs";
 let n = 0; const falliti = [];
 const ok = (c, m) => { n++; if (!c) falliti.push(m); };
@@ -94,6 +95,14 @@ prova("ricerca", () => {
   p.superficie.opzioni = { spessoreMin: 0.1 }; ok(avvisa(calcolaCondizione(p, "statica"), /corticale/), "superficie corticale: avviso");
   p = naturale([terreno({ c: 12, phi: 30, gamma: 19, base: P([[0, 14], [75, 5]]) }), terreno({ id: "2", c: 1, phi: 10, gamma: 19, base: P([[0, 13.8], [75, 4.8]]) }), terreno({ id: "3", c: 40, phi: 35, gamma: 19 })], prof);
   r = calcolaCondizione(p, "statica"); ok(r.fs < 1.656 * 1.01, `strato debole sottile inclinato: FS ${r.fs}, riferimento indipendente 1,656`);
+});
+prova("pareti verticali", () => {
+  const profili = { parete: [[0, 20], [22, 20], [22, 16], [34, 10], [60, 10]], gradoni: [[0, 22], [15, 22], [15, 18], [22, 18], [22, 14], [30, 14], [30, 10], [60, 10]], trincea: [[0, 20], [20, 20], [20, 12], [30, 12], [30, 15], [60, 15]] };
+  for (const [nome, prof] of Object.entries(profili)) {
+    const p = naturale([terreno({ c: 10, phi: 25, gamma: 19 })], P(prof)), r = calcolaCondizione(p, "statica");
+    const aria = r.prove.filter(({ superficie: c }) => Array.from({ length: 199 }, (_, i) => c.xIngresso + (c.xUscita - c.xIngresso) * (i + 1) / 200).some((x) => c.yc - Math.sqrt(Math.max(0, c.R ** 2 - (x - c.xc) ** 2)) > yAt(p.sezione.profilo, x) + 1e-6));
+    ok(r.fs > 0 && aria.length === 0, `${nome}: ${aria.length} superfici nell'aria su ${r.prove.length}`);
+  }
 });
 prova("ingressi", () => {
   ok(normalizza({ superficie: { tipo: "cerchio", metodo: "fellenius" } }).superficie.metodo === "bishop", "Fellenius da file non decide l'esito");
