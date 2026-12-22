@@ -39,7 +39,10 @@ export function azioniCondizione(p, cond) {
   if (!["naturale", "scavo_rilevato"].includes(p.opera)) errori.push("Tipo di opera non scelto");
   const carichi = p.sezione?.sovraccarichi ?? [];
   let base = {}, segni = [0], sisma = null;
-  if (cond === "statica" && !naturale) base = { gPhi: A2M2.gPhi, gC: A2M2.gC, gCu: A2M2.gCu };
+  if (cond === "statica" && !naturale) {
+    base = { gPhi: A2M2.gPhi, gC: A2M2.gC, gCu: A2M2.gCu };
+    note.push("FS con i coefficienti A2+M2 (NTC 2018, §6.8.2): tanφ′ e c′ divisi per 1,25, c_u per 1,4; G2 × 1,3 o 0,8; Q × 1,3 o 0");
+  } else note.push("FS con valori caratteristici: coefficienti A e M unitari");
   if (cond === "SLV" || cond === "SLD") {
     sisma = azioneSismica(p.sisma, p.opera, cond);
     errori.push(...sisma.errori); note.push(...sisma.note);
@@ -53,6 +56,10 @@ export function azioniCondizione(p, cond) {
     if (!numero(du) || !numero(r) || du < 0 || r < 0 || r >= 1) errori.push("Post-sisma: Δu ≥ 0 e riduzione di c_u tra 0 e 1");
     else if (du === 0 && r === 0) errori.push("Post-sisma: inserire Δu oppure la riduzione di c_u");
     if (!motivato(d.motivazione)) errori.push("Post-sisma: motivazione obbligatoria di Δu o della riduzione di c_u");
+    // un dato che non agisce su alcun terreno lascerebbe FS uguale a quello statico
+    const tipi = new Set((p.sezione?.strati ?? []).map((t) => t.resistenza));
+    if (du > 0 && !tipi.has("efficaci")) errori.push("Post-sisma: Δu non ha effetto, nessun terreno in tensioni efficaci");
+    if (r > 0 && !tipi.has("totali")) errori.push("Post-sisma: la riduzione di c_u non ha effetto, nessun terreno in tensioni totali");
     base = { deltaU: du, riduzioneCu: r };
   }
   let azioni = [];

@@ -39,7 +39,7 @@ export function bishop(sup, g, f, { tol = 1e-8, max = 200, mMin = M_ALFA_MIN } =
     let R = 0; mm = Infinity; trazione = 0;
     for (let i = 0; i < n; i++) {
       const c = g.conci[i], m = c.cos + c.sin * f.t[i] / F;
-      if (m < mm) mm = m;
+      if (f.t[i] > 0 && m < mm) mm = m; // con φ = 0 N′ non dà resistenza: m_α non conta
       N[i] = (f.V[i] - f.ul[i] * c.cos - f.cl[i] * c.sin / F) / m;
       const attrito = m > 0 && N[i] > 0 ? N[i] * f.t[i] : 0;
       if (N[i] < 0 && f.t[i] > 0) trazione++;
@@ -58,16 +58,17 @@ export function bishop(sup, g, f, { tol = 1e-8, max = 200, mMin = M_ALFA_MIN } =
 /** Coefficiente sismico critico su un cerchio (Bishop, FS = 1, k_v = 0): con F = 1 l'equazione è esplicita in k_h.
  *  f va calcolato con kh = 0 e valori caratteristici. Negativo se FS statico < 1. */
 export function kCriticoBishop(z, sup, g, f, coeff) {
-  let R = 0, S = 0, mm = Infinity;
+  let R = 0, S = 0, mm = Infinity, trazione = 0;
   g.conci.forEach((c, i) => {
     const m = c.cos + c.sin * f.t[i];
-    mm = Math.min(mm, m);
+    if (f.t[i] > 0) mm = Math.min(mm, m);
     const N = (f.V[i] - f.ul[i] * c.cos - f.cl[i] * c.sin) / m;
+    if (N < 0 && f.t[i] > 0) trazione++;
     R += (f.cl[i] + (N > 0 ? N * f.t[i] : 0)) * braccio(sup, c);
     let q = 0; c.carico.forEach((v, j) => { q += v * (coeff ? coeff[j] : 1); });
     S += c.W * (sup.yc - c.yG) + q * (sup.yc - c.top);
   });
   if (mm < M_ALFA_MIN) return { kc: null, motivo: "m_alfa" };
   if (!(S > 0)) return { kc: null, motivo: "braccio d'inerzia non positivo" };
-  return { kc: (R - momentoMotore(sup, g, f)) / S };
+  return { kc: (R - momentoMotore(sup, g, f)) / S, trazione };
 }

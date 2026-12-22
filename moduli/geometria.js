@@ -121,6 +121,11 @@ export function tagliaSuperficie(z, assegnata) {
     for (let i = 1; i < pp.length; i++) if (pp[i].x - pp[i - 1].x <= EPS) return { motivo: "i punti della poligonale devono avere ascisse distinte e ordinate" };
     sup = { tipo: "poligonale", punti: pp };
     xs = incontri(pp, p);
+    // incontri esatti su un vertice della poligonale o del profilo
+    for (const q of [...pp, ...p]) for (const lato of [-1, 1]) {
+      const a = yAt(pp, q.x), b = yAt(p, q.x, lato);
+      if (a !== null && b !== null && Math.abs(a - b) <= 1e-9) xs.push(q.x);
+    }
     for (const e of [pp[0], pp.at(-1)]) {
       const y1 = yAt(p, e.x, -1), y2 = yAt(p, e.x, 1);
       if (y1 === null || y2 === null) return { motivo: "superficie fuori dalla sezione" };
@@ -142,5 +147,7 @@ export function tagliaSuperficie(z, assegnata) {
   }
   if (!best) return { motivo: "la superficie non delimita un volume entro la sezione" };
   sup.xe = best.a; sup.xu = best.b;
-  return { sup, tratti };
+  // un cerchio che a un bordo della sezione è ancora sotto il profilo delimita un volume non calcolato
+  const oltre = sup.tipo === "cerchio" && p.length > 1 && [p[0], p.at(-1)].some((q) => Math.abs(q.x - sup.xc) < sup.R && ySup(sup, q.x) < q.y - 1e-6);
+  return { sup, tratti, oltre };
 }

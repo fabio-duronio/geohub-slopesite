@@ -47,7 +47,7 @@ export function normalizza(d) {
   };
   p.superficie = {
     tipo: scelta(sf.tipo, ["ricerca", "cerchio", "poligonale"]) ?? "ricerca",
-    xc: n(sf.xc), yc: n(sf.yc), R: n(sf.R), metodo: scelta(sf.metodo, ["bishop", "fellenius", "spencer"]) ?? "bishop", punti: punti(sf.punti),
+    xc: n(sf.xc), yc: n(sf.yc), R: n(sf.R), metodo: scelta(sf.metodo, ["bishop", "spencer"]) ?? "bishop", punti: punti(sf.punti),
     opzioni: senzaVuoti({ spessoreMin: n(op.spessoreMin), quotaMinima: n(op.quotaMinima), zonaIngresso: coppia(op.zonaIngresso, ["x1", "x2"]),
       zonaUscita: coppia(op.zonaUscita, ["x1", "x2"]), passaggio: coppia(op.passaggio, ["x", "y"]) }),
   };

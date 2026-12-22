@@ -51,7 +51,7 @@ export function cercaCritica(z, valuta, opz = {}) {
     return lato < 0 ? sv.at(-1) : 0;
   };
   const si = [sDi(zi[0], -1), sDi(zi[1], 1)], su = [sDi(zu[0], -1), sDi(zu[1], 1)];
-  if (!(si[1] >= si[0]) || !(su[1] >= su[0])) throw new Error("Zona di ingresso o di uscita fuori dalla sezione");
+  if (zi[0] > zi[1] || zu[0] > zu[1] || !(si[1] >= si[0]) || !(su[1] >= su[0])) throw new Error("Zona di ingresso o di uscita fuori dalla sezione");
 
   const prova = (a, b, t) => {
     const I = puntoProfilo(z, a), U = puntoProfilo(z, b);
@@ -112,12 +112,14 @@ export function cercaCritica(z, valuta, opz = {}) {
   prove.sort((x, y) => x.fs - y.fs);
   const critica = prove[0] ?? null, avvisi = [];
   if (critica) {
-    const bordo = (v, [a, b], passo) => v - a < 0.02 * passo || b - v < 0.02 * passo;
+    const bordo = (v, [a, b], passo) => v - a <= 0.02 * passo || b - v <= 0.02 * passo;
     if (bordo(critica.a, si, passi[0])) avvisi.push("Superficie critica al bordo della zona di ingresso: ampliare la zona di ricerca o la sezione");
     if (bordo(critica.b, su, passi[1])) avvisi.push("Superficie critica al bordo della zona di uscita: ampliare la zona di ricerca o la sezione");
     if (o.quotaMinima != null && critica.yMin - o.quotaMinima < 0.05) avvisi.push("Superficie critica alla quota minima raggiungibile");
     if (critica.spessore < o.spessoreMin * 1.02) avvisi.push("Superficie critica allo spessore minimo: superficie corticale, il valore dipende dallo spessore minimo dichiarato");
   }
+  for (const [nome, zona] of [["ingresso", o.zonaIngresso], ["uscita", o.zonaUscita]])
+    if (zona && (Math.min(Z * zona.x1, Z * zona.x2) < z.xmin - 1e-6 || Math.max(Z * zona.x1, Z * zona.x2) > z.xmax + 1e-6)) avvisi.push("Zona di " + nome + " ristretta alla parte dentro la sezione");
   const scartate = Object.values(conta).reduce((x, y) => x + y, 0);
   return { critica, successive: distinti(prove, N_SUCCESSIVE + 1, 0.5).slice(1), prove, avvisi,
     conteggi: { provate: prove.length + scartate, valide: prove.length, griglia: nGriglia, scartate, perMotivo: conta } };

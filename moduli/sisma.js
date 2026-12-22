@@ -29,8 +29,10 @@ export function azioneSismica(s, opera, sl) {
   if (d.amaxRSL != null) {
     if (!(d.amaxRSL > 0)) { errori.push("a_max da risposta sismica locale non valida"); return fine(); }
     amax = d.amaxRSL; note.push("a_max " + sl + " da analisi di risposta sismica locale");
+    if (stRichiesto(s.inclinazione, s.altezza)) note.push("Inclinazione > 15° e altezza > 30 m: a_max deve venire da un'analisi bidimensionale o comprendere l'amplificazione topografica (NTC 2018, §7.11.3.5.1)");
   } else {
-    if (!(d.SS >= 1)) errori.push("S_S " + sl + " non inserito o minore di 1");
+    const ssMin = s.categoria === "D" ? 0.9 : 1; // NTC 2018, Tab. 3.2.IV
+    if (!(d.SS >= ssMin)) errori.push("S_S " + sl + " non inserito o minore di " + String(ssMin).replace(".", ",") + " (NTC 2018, Tab. 3.2.IV)");
     if (!numero(s.inclinazione) || !numero(s.altezza) || s.inclinazione < 0 || s.altezza < 0) errori.push("Inclinazione e altezza del pendio non inserite: servono per S_T");
     const serve = stRichiesto(s.inclinazione, s.altezza);
     if (serve && !(s.ST >= 1)) errori.push("S_T richiesto: inclinazione > 15° e altezza > 30 m (NTC 2018, §7.11.3.5.1)");

@@ -68,7 +68,7 @@ export function creaConci(z, sup, n) {
   xs.sort((a, b) => a - b);
   const u1 = xs.filter((x, i) => i === 0 || x - xs[i - 1] > 1e-6);
   const xx = limiti(u1, n), conci = [];
-  let spessore = 0, fuori = false;
+  let spessore = 0, fuori = false, contatto = null;
   for (let i = 0; i < xx.length - 1; i++) {
     const xl = xx[i], xr = xx[i + 1], b = xr - xl, xm = (xl + xr) / 2;
     const tl = yAt(z.profilo, xl, 1), tr = yAt(z.profilo, xr, -1), bl = ySup(sup, xl), br = ySup(sup, xr);
@@ -78,6 +78,8 @@ export function creaConci(z, sup, n) {
     const sommerso = z.quotaAcqua !== null && top < z.quotaAcqua;
     let yw = z.falda ? yAt(z.falda, xm) : null;
     if (sommerso) yw = z.quotaAcqua;
+    // terreno alla base: sul cerchio si legge sull'arco, non sulla corda (che può coincidere con il contatto)
+    const yBase = sup.tipo === "cerchio" ? ySup(sup, xm) : yb;
     let W = 0, S = 0, tetto = top, base = -1;
     for (let j = 0; j < z.strati.length; j++) {
       const t = z.strati[j], q = t.base ? yAt(t.base, xm) : -Infinity;
@@ -89,7 +91,11 @@ export function creaConci(z, sup, n) {
         W += w1 + w2; S += w1 * (tetto + w) / 2 + w2 * (w + fondo) / 2;
         tetto = fondo;
       }
-      if (base < 0 && q <= yb + 1e-7) { base = j; break; }
+      if (base < 0 && q <= yBase + 1e-7) {
+        base = j;
+        if (sup.tipo !== "cerchio" && j < z.strati.length - 1 && Math.abs(q - yb) <= 1e-3) contatto ??= [j, j + 1];
+        break;
+      }
     }
     if (fuori || base < 0) return { motivo: "fuori sezione" };
     const t = z.strati[base], h = top - yb;
@@ -105,5 +111,5 @@ export function creaConci(z, sup, n) {
       carico: z.carichi.map((q) => (xm > q.x1 && xm < q.x2 ? q.q * b : 0)),
     });
   }
-  return { conci, spessore, fessura: fess };
+  return { conci, spessore, fessura: fess, contatto };
 }
