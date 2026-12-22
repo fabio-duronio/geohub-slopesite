@@ -152,6 +152,7 @@ Il FS critico è un **minimo numerico**, il più basso tra le superfici provate:
 |---|---|---|---|
 | Primo, 8 tipi di sezione | 240 | 0 | 0,7 % |
 | Secondo, altro seme | 160 | 1 | **1,8 %** (strato debole sottile inclinato: 1,2429 contro 1,2208) |
+| SLD con ψ₂·Q, 4 tipi di sezione | 60 | 3 | 1,6 % (tutte tra le 15 con uno strato debole di 0,4 m) |
 
 L'app non riconosce questi casi e non li segnala uno per uno. Con strati deboli sottili o inclinati ripetere la ricerca con zone di ingresso e uscita o con il punto obbligato, oppure assegnare una poligonale nello strato.
 

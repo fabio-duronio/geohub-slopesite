@@ -27,4 +27,5 @@
   - controlli su unità delle accelerazioni, scambio SLV–SLD, massimi di S_S e S_T; S_T richiesto anche in base al profilo;
   - Spencer: criterio del denominatore documentato e riproducibile (`npm run criterio-spencer`), avviso tra 0,2 e 0,4;
   - dichiarati accanto al risultato il minimo numerico e, nella documentazione, i limiti della validazione;
+  - Spencer con ψ₂, k_c e ricerca in SLD riscontrati con un ricalcolo separato (`test/validazione/psi2/`); limiti residui in `docs/LIMITI-1.0.0.md`;
   - stampa: ingressi come inseriti, data, fonte dei retini, coefficienti A2+M2.

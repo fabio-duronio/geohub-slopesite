@@ -45,7 +45,7 @@ Per ogni concio: base l inclinata di α (positiva se scende verso valle), V forz
 - **Valori di ψ₂.** Dalla categoria scelta: Tab. 2.5.I (A e B 0,3; C e D 0,6; E 0,8; F 0,6; G 0,3; H 0; I e K caso per caso; neve 0 fino a 1000 m di quota, 0,2 oltre). La tabella è per gli edifici; il traffico su strada non vi compare: ψ₂ resta vuoto finché il progettista non lo sceglie. Le NTC 2018 lo danno nel §5.1.3.12 (0 di regola; 0,2 «ove necessario») e nella Tab. 5.1.VI (0,0), scritti per i ponti: l'avviso compare a video e in stampa. Avviso anche se ψ₂ è inserito a mano. Senza ψ₂, o con un valore fuori da 0–1, le verifiche che lo usano non si calcolano; la verifica statica prosegue.
 - Fessura di trazione: la superficie si interrompe dove raggiunge la profondità assegnata; piena d'acqua dà la spinta ½·γw·z_c² a z_c/3 dal fondo.
 - Acqua libera a valle: peso e spinta sul profilo sommerso; richiede la linea piezometrica; sotto l'acqua u si calcola dalla quota dell'acqua libera (avviso se la linea è più alta); in sismica la verifica è bloccata.
-- Ricerca: punti di ingresso e di uscita sul profilo e freccia dell'arco; griglia di 48 × 48 × 20 più i vertici del profilo, poi affinamento attorno a 24 minimi distinti; accanto alle pareti verticali la griglia è più fitta; le superfici che entrano o escono su una parete sopra il suo piede si scartano; ogni superficie si conta una volta. **Il minimo è numerico, non un minimo matematico garantito**, e l'app lo dichiara accanto al risultato: nel confronto dell'audit con una ricerca indipendente FS è più alto al massimo dello 0,7 % su 240 sezioni casuali e, su altre 160, di oltre l'1 % in un caso (1,8 %, strato debole sottile inclinato), senza avviso; con strati sottili controllare con zone o punto obbligato. Spessore minimo non inferiore a 0,10 m (scelta dell'app). Vincoli facoltativi: zone, quota minima, punto obbligato; una zona fuori dalla sezione è un errore. Scarti contati per motivo. Avviso se la critica è al bordo o allo spessore minimo.
+- Ricerca: punti di ingresso e di uscita sul profilo e freccia dell'arco; griglia di 48 × 48 × 20 più i vertici del profilo, poi affinamento attorno a 24 minimi distinti; accanto alle pareti verticali la griglia è più fitta; le superfici che entrano o escono su una parete sopra il suo piede si scartano; ogni superficie si conta una volta. **Il minimo è numerico, non un minimo matematico garantito**, e l'app lo dichiara accanto al risultato: nel confronto dell'audit con una ricerca indipendente FS è più alto al massimo dello 0,7 % su 240 sezioni casuali e, su altre 160, di oltre l'1 % in un caso (1,8 %, strato debole sottile inclinato), senza avviso; in SLD con ψ₂·Q, su 60 sezioni, di oltre l'1 % in tre (massimo 1,6 %), tutte con uno strato debole di 0,4 m, dove anche k_c risulta più alto del 5–6 %; con strati sottili controllare con zone o punto obbligato. Spessore minimo non inferiore a 0,10 m (scelta dell'app). Vincoli facoltativi: zone, quota minima, punto obbligato; una zona fuori dalla sezione è un errore. Scarti contati per motivo. Avviso se la critica è al bordo o allo spessore minimo.
 
 ## 5. Validazione
 **La validazione non è completa:** tre casi pubblicati (Fredlund e Krahn 2, 4 e 6) non sono conclusivi, gli altri sono noti da fonte secondaria e non è incluso alcun esempio risolto di manuale.
@@ -57,7 +57,7 @@ Tabella completa con valori attesi, scarti e fonti: [docs/VALIDAZIONE.md](docs/V
 | ACADS 1(a), 1(c), 1(d): FS 1,00; 1,39; 1,00 | 2 % | superato: Bishop 0,985; 1,403; 1,013 |
 | Fredlund e Krahn (1977), casi 1, 3 e 5, tre metodi | 2 % | superato, scarto massimo 0,21 % |
 | Fredlund e Krahn (1977), casi 2, 4 e 6, strato debole | — | **non concludente** |
-| Ricalcolo indipendente in Python, 13 casi | 0,5 % | superato |
+| Ricalcolo indipendente in Python, 16 casi | 0,5 % | superato |
 | 50 contro 200 conci; griglia raddoppiata | 1 %; 0,5 % | superato |
 | Identità: φ = 0, traslazione, specchiatura, rotazione, equilibrio dei conci | 10⁻⁶; 0,1 % (rotazione) | superato |
 | Sensibilità monotona a c′, φ′, falda, k_h | — | superato |
@@ -67,6 +67,7 @@ Tabella completa con valori attesi, scarti e fonti: [docs/VALIDAZIONE.md](docs/V
 Casi 2, 4 e 6: le fonti disponibili non indicano lo spessore dello strato debole e il FS ne dipende per circa il 5 %. I valori pubblicati cadono tra quelli calcolati con spessore 0,1 e 1 ft, ma questo non equivale a una validazione. I casi ACADS e di Fredlund e Krahn sono citazioni indirette: originali non consultati.
 
 ## 6. Limiti
+Pagina unica con effetti misurati e rimedi: [docs/LIMITI-1.0.0.md](docs/LIMITI-1.0.0.md).
 - Sezione 2D, terreni; nessuna opera di sostegno, filtrazione, roccia o ricerca automatica di superfici non circolari.
 - Superficie formata da un solo piano, con sisma e c′ = 0: Spencer non ha soluzione (la coppia delle forze d'inerzia non è equilibrabile) e risulta «non convergente».
 - FS vicini a N′ < 0 diffuso o a spinte d'interconcio di trazione: valutare una fessura di trazione.

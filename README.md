@@ -28,7 +28,7 @@ Avviare un server locale nella cartella (`python3 -m http.server`) e aprire `htt
 - `docs/VALIDAZIONE.md`: tabella di validazione dei calcoli, generata da `npm run validazione`.
 - `test/`: forme chiuse, casi pubblicati, regole normative, casi limite, regressioni dell'audit, ricalcolo indipendente in Python, interfaccia nel browser. Tolleranze in `test/tolleranze.mjs`.
 
-Metodi, convenzioni, validazione e limiti: [METODI.md](METODI.md). Verifiche: `npm test` (Node.js 22, Python 3, Chrome; `npm install` per il test nel browser). Senza browser: `npm run test:senza-browser`, senza dipendenze.
+Metodi, convenzioni e validazione: [METODI.md](METODI.md). Limiti residui, in una pagina: [docs/LIMITI-1.0.0.md](docs/LIMITI-1.0.0.md). Verifiche: `npm test` (Node.js 22, Python 3, Chrome; `npm install` per il test nel browser). Senza browser: `npm run test:senza-browser`, senza dipendenze.
 
 ## Attribuzione
 Basato su SlopeSite di Fabio Duronio, geologo: https://github.com/fabio-duronio/geohub-slopesite. Retini: Simbologia / Dati cartografici ISPRA – Servizio Geologico d'Italia, Progetto CARG (CC BY 4.0).
