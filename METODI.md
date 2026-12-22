@@ -10,16 +10,16 @@ Unità: m, kN, kPa, gradi; accelerazioni in g. Il calcolo è fatto con monte a s
 | Sismica SLD | β_s dell'utente, tra il valore SLV e 1, motivato (C7.11.3.5) | β_s = 0,47; γ_R = 1,2 (§7.11.4) |
 | Post-sisma | coefficienti unitari; soglia del progettista, motivata | come pendio naturale: soglia del progettista, motivata |
 
-Senza soglia motivata si mostra FS ma nessun esito. Per frane quiescenti o attive l'esito richiede parametri residui in tutti i terreni attraversati (§7.11.3.5.2).
+Senza soglia motivata si mostra FS ma nessun esito. Per frane quiescenti o attive l'esito richiede parametri residui in tutti i terreni attraversati (statica: §6.3.4 e C6.3.4; sismica: §7.11.3.5.2 e C7.11.3.5); con la ricerca automatica un avviso ricorda che la verifica va fatta sulle superfici riconosciute con le indagini. Nel post-sisma nessun esito se Δu (terreni efficaci) o la riduzione di c_u non agisce su alcun terreno attraversato.
 
 ## 2. Azione sismica
-k_h = β_s·a_max/g [7.11.3]; k_v = ±0,5·k_h [7.11.4]; a_max = S_S·S_T·a_g [7.11.5] oppure da risposta sismica locale. **k_v > 0 è verso il basso.** Si calcolano entrambi i segni e vale il FS minore; con la ricerca, i due FS mostrati per segno si riferiscono alla stessa superficie critica della condizione. L'inerzia agisce sul peso totale, nel baricentro del concio, e sui sovraccarichi alla quota del piano campagna; non modifica le pressioni interstiziali.
+k_h = β_s·a_max/g [7.11.3]; k_v = ±0,5·k_h [7.11.4]; a_max = S_S·S_T·a_g [7.11.5] oppure da risposta sismica locale. S_S almeno 1, in categoria D almeno 0,90 (Tab. 3.2.IV). **k_v > 0 è verso il basso.** Si calcolano entrambi i segni e vale il FS minore; con la ricerca, i due FS mostrati per segno si riferiscono alla stessa superficie critica della condizione. L'inerzia agisce sul peso totale, nel baricentro del concio, e sui sovraccarichi alla quota del piano campagna; non modifica le pressioni interstiziali.
 
 ## 3. Equazioni
 Per ogni concio: base l inclinata di α (positiva se scende verso valle), V forze verticali, H forze orizzontali verso valle, u pressione interstiziale, T = [c′·l + (N − u·l)·tanφ′]/F. Con c_u: φ = 0 e u = 0.
 
-- **Pendio indefinito.** W = γ·(z − h_w) + γsat·h_w; u = γw·h_w·cos²β; σ = W·[(1 + k_v)·cosβ − k_h·sinβ]·cosβ; τ = W·[(1 + k_v)·sinβ + k_h·cosβ]·cosβ; FS = [c′ + (σ − u)·tanφ′]/τ, oppure c_u/τ.
-- **Fellenius (1936)**, solo confronto. N′ = V·cosα − H·sinα − u·l; FS = Σ(c′·l + N′·tanφ′)·r / M.
+- **Pendio indefinito.** W = γ·(z − h_w) + γsat·h_w; u = γw·h_w·cos²β; σ = W·[(1 + k_v)·cosβ − k_h·sinβ]·cosβ; τ = W·[(1 + k_v)·sinβ + k_h·cosβ]·cosβ; FS = [c′ + (σ − u)·tanφ′]/τ, oppure c_u/τ. z e h_w sono verticali; h_w va sempre inserito (0 se la falda è assente). Un solo terreno per tutta la colonna; linea piezometrica della sezione non usata (avviso); con sovraccarichi o r_u nella sezione nessun esito, perché la formula non li considera.
+- **Fellenius (1936)**, solo confronto. N′ = V·cosα − H·sinα − u·l; FS = Σ(c′·l + N′·tanφ′)·r / M. La spinta dell'acqua in fessura entra solo nel momento.
 - **Bishop semplificato (1955).** N′ = [V − u·l·cosα − c′·l·sinα/F]/m_α, m_α = cosα + sinα·tanφ′/F; FS = Σ(c′·l + N′·tanφ′)·r / M. M è il momento motore attorno al centro di V, H e dell'acqua nella fessura; r è la distanza tra centro e punto medio della base. Le forze orizzontali entrano solo nel momento.
 - **Spencer (1967).** Forze d'interconcio X = λ·E. Con t = tanφ′/F e A = (c′ − u·tanφ′)·l/F:
   N = [V − A·sinα − λ·(H − A·cosα)] / [cosα + t·sinα + λ·(sinα − t·cosα)]; ΔE = H + N·sinα − T·cosα.
@@ -30,12 +30,13 @@ Per ogni concio: base l inclinata di α (positiva se scende verso valle), V forz
 ## 4. Convenzioni
 - 50 conci (20–200), con limiti obbligati a cambi di pendenza e di strato, incontri con la falda ed estremi dei sovraccarichi. La base è la corda dell'arco.
 - Falda: u = γw·h verticale sotto la linea piezometrica (γw = 9,81 kN/m³), oppure u = r_u × peso del terreno sovrastante per unità di area; nessuna suzione. Con r_u si usa γ, non γsat.
-- Superficie assegnata che delimita più volumi: si calcola solo quello di area maggiore, con avviso e ascisse degli estremi.
-- N′ < 0: attrito nullo e avviso. m_α < 0,2: superficie scartata e contata (Bishop).
-- Sovraccarichi verticali, ciascuno presente per intero o assente: si provano tutte le combinazioni di quote favorevoli e sfavorevoli (al massimo 6 carichi G2 o Q combinati). Un carico che copre sia zone favorevoli sia sfavorevoli va suddiviso. In sismica Q·ψ₂.
+- Superficie assegnata che delimita più volumi: si calcola solo quello di area maggiore, con avviso e ascisse degli estremi. Avviso anche se il cerchio prosegue oltre la sezione.
+- Poligonale esattamente sul contatto tra due terreni: vale la resistenza di quello superiore, con avviso. Su un cerchio il terreno alla base si legge sull'arco, nel punto medio del concio.
+- N′ < 0: attrito nullo e avviso. m_α < 0,2 in un concio con φ′ > 0: superficie scartata e contata (Bishop).
+- Sovraccarichi verticali, ciascuno presente per intero o assente: si provano tutte le combinazioni di quote favorevoli e sfavorevoli (al massimo 6 carichi G2 o Q combinati). Una combinazione con momento motore ≤ 0 non tende a far scivolare la superficie e si salta. Un carico che copre sia zone favorevoli sia sfavorevoli va suddiviso. In sismica Q·ψ₂.
 - Fessura di trazione: la superficie si interrompe dove raggiunge la profondità assegnata; piena d'acqua dà la spinta ½·γw·z_c² a z_c/3 dal fondo.
-- Acqua libera a valle: peso e spinta sul profilo sommerso; richiede la linea piezometrica; in sismica la verifica è bloccata.
-- Ricerca: punti di ingresso e di uscita sul profilo e freccia dell'arco; griglia di 24 × 24 × 10 più i vertici del profilo, poi affinamento attorno a 8 minimi distinti. Vincoli facoltativi: zone, quota minima, punto obbligato. Scarti contati per motivo. Avviso se la critica è al bordo o allo spessore minimo.
+- Acqua libera a valle: peso e spinta sul profilo sommerso; richiede la linea piezometrica; sotto l'acqua u si calcola dalla quota dell'acqua libera (avviso se la linea è più alta); in sismica la verifica è bloccata.
+- Ricerca: punti di ingresso e di uscita sul profilo e freccia dell'arco; griglia di 24 × 24 × 10 più i vertici del profilo, poi affinamento attorno a 8 minimi distinti. Vincoli facoltativi: zone, quota minima, punto obbligato; una zona fuori dalla sezione è un errore. Scarti contati per motivo. Avviso se la critica è al bordo o allo spessore minimo.
 
 ## 5. Validazione
 Tabella completa con valori attesi, scarti e fonti: [docs/VALIDAZIONE.md](docs/VALIDAZIONE.md) (`npm run validazione`). Tolleranze fissate prima dei confronti (`test/tolleranze.mjs`, `test/validazione/tolleranze.mjs`). Riepilogo dei test di `npm test`:
@@ -64,4 +65,5 @@ Casi 2, 4 e 6: le fonti disponibili non indicano lo spessore dello strato debole
 - **Superfici provate:** una per ogni tentativo valido della ricerca; scegliendone una si ricalcola come cerchio assegnato (Bishop di riferimento). Se il cerchio delimita più volumi vale il maggiore, con avviso.
 - **Sensibilità:** un parametro alla volta, su tutti i terreni, a −2, −1, 0, +1, +2 passi: c′ e c_u in percentuale, φ′ in gradi, falda traslata in verticale (limitata al piano campagna) oppure r_u a passi di 0,05. Con la ricerca, la critica si cerca di nuovo per ogni variante.
 - **Importazione:** separatore «;», tabulazione, spazio o virgola (con punto decimale). DXF solo testuale: LINE concatenate per layer, LWPOLYLINE, POLYLINE; gli archi diventano corde, con nota.
+- **Cifre:** FS troncato, non arrotondato, alla terza cifra; gli ingressi sono stampati come inseriti.
 - **File `.slopesite.json`:** soli ingressi.

@@ -8,3 +8,12 @@
 - Avviso per le soluzioni di Spencer numericamente instabili.
 - Interfaccia: inserimento dati con avvio rapido e importazione (testo, CSV, DXF), calcolo in Web Worker, quadro delle condizioni, sezione con retini CARG e superfici colorate per FS, conci e forze, retroanalisi, pendio indefinito, sensibilità, file `.slopesite.json`, CSV dei conci, stampa A4.
 - Test dell'interfaccia in Node.js e nel browser.
+- Audit indipendente per metodo, per norme e per interfaccia e stampa. Formule invariate. Corretti, con test di regressione (`test/audit.test.mjs`):
+  - superfici scartate per un carico variabile favorevole, con FS critico troppo alto;
+  - zone di ricerca fuori dalla sezione accettate senza avviso;
+  - esito post-sisma con un dato che non agisce sui terreni attraversati;
+  - numeri non validi ignorati al ridisegno del modulo;
+  - h_w vuoto letto come zero; r_u e sovraccarichi ignorati nel pendio indefinito;
+  - avvisi mancanti: k_c, contatto tra terreni, cerchio oltre la sezione, frane, risposta sismica locale;
+  - strato debole attraversato da un solo concio; poligonale su un vertice del profilo;
+  - stampa: ingressi come inseriti, data, fonte dei retini, coefficienti A2+M2.
