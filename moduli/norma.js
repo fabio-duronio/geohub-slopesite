@@ -5,6 +5,7 @@
 // Fronti di scavo e rilevati: §6.8.2, Combinazione 2 (A2+M2+R2), Tab. 6.2.I, 6.2.II e 6.8.I; in sismica §7.11.4:
 // coefficienti A e M unitari, γ_R = 1,2. Post-sisma: coefficienti unitari e soglia del progettista per ogni opera.
 import { azioneSismica } from "./sisma.js";
+import { scarpata } from "./geometria.js";
 import { MAX_CARICHI_COMBINATI, numero } from "./costanti.js";
 
 export const CONDIZIONI = Object.freeze({ statica: "Statica", SLV: "Sismica SLV", SLD: "Sismica SLD", postSisma: "Post-sisma" });
@@ -44,7 +45,7 @@ export function azioniCondizione(p, cond) {
     note.push("FS con i coefficienti A2+M2 (NTC 2018, §6.8.2): tanφ′ e c′ divisi per 1,25, c_u per 1,4; G2 × 1,3 o 0,8; Q × 1,3 o 0");
   } else note.push("FS con valori caratteristici: coefficienti A e M unitari");
   if (cond === "SLV" || cond === "SLD") {
-    sisma = azioneSismica(p.sisma, p.opera, cond);
+    sisma = azioneSismica(p.sisma, p.opera, cond, p.sezione?.profilo?.length > 1 ? scarpata(p.sezione.profilo, p.sezione.verso) : null);
     errori.push(...sisma.errori); note.push(...sisma.note);
     if (p.sezione?.acquaLibera) errori.push("Acqua libera a valle: verifica sismica non prevista nella versione 1.0");
     if (carichi.some((q) => q.tipo === "Q" && !(numero(q.psi2) && q.psi2 >= 0 && q.psi2 <= 1))) errori.push("ψ₂ non inserito per un sovraccarico variabile (0–1)");

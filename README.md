@@ -2,9 +2,14 @@
 
 Stabilità dei pendii in terra secondo le NTC 2018 e la Circolare 7/2019: pendio indefinito ed equilibrio limite, in condizioni statiche, sismiche pseudostatiche e post-sisma.
 
-**[Apri l'app](https://fabio-duronio.github.io/geohub-slopesite/)** · versione 1.0.0 · gratuita e open source
+**[Apri l'app](https://fabio-duronio.github.io/geohub-slopesite/)** · versione 1.0.0 (non ancora pubblicata) · gratuita e open source
 
-Applicazione nel browser senza server: i dati restano sul dispositivo dell'utente. È uno strumento di calcolo: ipotesi, dati e uso dei risultati restano responsabilità del professionista. Limiti e casi di validazione non conclusivi sono in [METODI.md](METODI.md) e [docs/VALIDAZIONE.md](docs/VALIDAZIONE.md).
+Applicazione nel browser senza server: i dati restano sul dispositivo dell'utente. È uno strumento di calcolo: ipotesi, dati e uso dei risultati restano responsabilità del professionista. 
+
+**Da sapere prima dell'uso:**
+- la superficie critica cercata è un minimo numerico, non garantito come minimo assoluto;
+- la validazione non è completa: tre casi pubblicati non conclusivi, fonti secondarie, nessun esempio risolto di manuale ([docs/VALIDAZIONE.md](docs/VALIDAZIONE.md));
+- le soglie scelte dall'app, non dalle norme, sono dichiarate in [METODI.md](METODI.md) e [docs/CRITERIO-SPENCER.md](docs/CRITERIO-SPENCER.md).
 
 ## Uso
 Avviare un server locale nella cartella (`python3 -m http.server`) e aprire `http://localhost:8000`.

@@ -191,6 +191,12 @@ await page.click("#nuovo"); await page.selectOption('[data-campo="opera"]', "sca
 await page.selectOption("#esempi", "scavo"); await page.fill(nel(0, "gamma"), "18,755");
 await calcola(); await page.evaluate(() => window.print());
 ok((await testo("#stampa")).includes("18,755") && (await testo("#stampa")).includes("elaborazione del") && (await testo("#stampa")).includes("CC BY 4.0"), "stampa: ingressi non arrotondati, data, fonte dei retini");
+// 12. Ingressi sismici: equivalente in m/s², unità errata, valori scambiati
+await page.selectOption("#esempi", "scavo");
+ok((await testo('[data-equivale="SLV-ag"]')).includes("= 1,766 m/s²"), "equivalente in m/s²");
+await campo("SLV-ag", "1,766"); ok((await testo("#errori")).includes("m/s²") && await page.isDisabled("#calcola"), "a_g in m/s²: calcolo bloccato");
+await campo("SLV-ag", "0,05"); ok((await testo("#errori")).includes("scambiati"), "SLV e SLD scambiati: errore");
+await campo("SLV-ag", "0,18"); await campo("altezza", "20"); ok((await testo("#avvisi")).includes("dislivello nel profilo"), "altezza non coerente col profilo: avviso");
 ok(!errori.length, "errori del browser: " + errori.join(" | "));
 await browser.close(); server.close();
 console.log("ok interfaccia nel browser:", n, "controlli");

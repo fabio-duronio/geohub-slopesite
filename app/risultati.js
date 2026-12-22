@@ -61,8 +61,8 @@ export const kcIndefinito = (rr) => { const r = rr.find((x) => x.fs !== null); r
 export const testoKc = (k) => `k_c = ${num(k.kc, 4)} (FS = 1, k_v = 0, valori caratteristici; carichi variabili con ψ₂). ${descriviSuperficie(k.superficie)}`;
 
 export function tabellaMetodi(r) {
-  return tabella("metodi", ["Metodo", "FS", "λ", "Note"], Object.entries(r.metodi ?? {}).map(([m, v]) =>
-    [METODI_NOMI[m] + (m === r.metodo ? " – di riferimento" : ""), v.fs === null ? "nessun FS" : numFS(v.fs), v.lambda === null ? "—" : num(v.lambda, 3), v.motivo ?? ""]));
+  return tabella("metodi", ["Metodo", "FS", "λ", "D minimo", "Note"], Object.entries(r.metodi ?? {}).map(([m, v]) =>
+    [METODI_NOMI[m] + (m === r.metodo ? " – di riferimento" : ""), v.fs === null ? "nessun FS" : numFS(v.fs), v.lambda === null ? "—" : num(v.lambda, 3), v.denominatoreMin == null ? "—" : num(v.denominatoreMin, 2), v.motivo ?? ""]));
 }
 
 export function tabellaScartate(c) {

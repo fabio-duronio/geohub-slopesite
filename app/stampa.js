@@ -3,6 +3,7 @@
 import { el, tabella, num, numFS, cifre, testo } from "./dom.js";
 import { disegnaSezione, legendaStrati } from "./sezione.js";
 import * as R from "./risultati.js";
+import { scarpata } from "../moduli/geometria.js";
 import { GENESI, ETICHETTE_GENESI } from "../modello/genesi.js";
 import { GAMMA_W, M_ALFA_MIN, SPESSORE_MIN_M } from "../moduli/costanti.js";
 
@@ -19,12 +20,12 @@ export const IPOTESI = Object.freeze([
 ]);
 export const LIMITI = Object.freeze([
   "Terreni; esclusi muri, paratie, opere di stabilizzazione, pendii in roccia, filtrazione e metodo degli spostamenti.",
-  "Ricerca automatica solo su superfici circolari; le poligonali si assegnano.",
+  "Ricerca automatica solo su superfici circolari; le poligonali si assegnano. Il minimo trovato è numerico e non garantito: con strati deboli sottili o inclinati ripetere la ricerca con zone o punto obbligato.",
   "Acqua libera a valle: solo condizioni non sismiche.",
   "Nessuna stima automatica di Δu o della riduzione di resistenza ciclica.",
   "Scavi a fronte verticale oltre 2 m con permanenza di personale e scavi vicini a manufatti: serve una struttura di sostegno (NTC 2018, §6.8.6.2), non trattata.",
   "Fasi costruttive, spostamenti in esercizio, influenza dello scavo o del rilevato sul versante e stabilità alla liquefazione: verifiche a parte.",
-  "Casi pubblicati di confronto citati in forma indiretta (originali non consultati); casi con strato debole di Fredlund e Krahn non conclusivi.",
+  "Validazione non completa: casi pubblicati citati in forma indiretta (originali non consultati), tre casi con strato debole di Fredlund e Krahn (1977) non conclusivi, nessun esempio risolto di manuale.",
 ]);
 
 const coppie = (righe) => el("table", { class: "kv" }, el("tbody", {}, ...righe.filter(Boolean).map(([k, v]) => el("tr", {}, el("th", {}, k), el("td", {}, v)))));
@@ -68,7 +69,7 @@ function sismaSt(p) {
   if (ps.deltaU !== null || ps.riduzioneCu !== null) mot.push([`Post-sisma: Δu = ${v(ps.deltaU)} kPa, riduzione di c_u = ${v(ps.riduzioneCu)}`, ps.motivazione || "non motivato"]);
   if (!righe.length && !mot.length) return null;
   return sez("Azione sismica, soglie e motivazioni",
-    righe.length ? [coppie([["Categoria di sottosuolo", s.categoria ?? "non scelta"], ["S_T", v(s.ST)], ["Inclinazione / altezza", `${v(s.inclinazione)}° / ${v(s.altezza)} m`]]),
+    righe.length ? [coppie([["Categoria di sottosuolo", s.categoria ?? "non scelta"], ["S_T", v(s.ST)], ["Inclinazione / altezza dichiarate", `${v(s.inclinazione)}° / ${v(s.altezza)} m`], ...(() => { const g = scarpata(p.sezione.profilo, p.sezione.verso); return g ? [["Dal profilo", `${num(g.inclinazione, 1)}° / ${num(g.altezza, 1)} m`]] : []; })()]),
       tabella("sisma-st", ["Stato limite", "a_g (g)", "S_S", "a_max da RSL (g)"], righe)] : null,
     mot.length ? coppie(mot) : null);
 }

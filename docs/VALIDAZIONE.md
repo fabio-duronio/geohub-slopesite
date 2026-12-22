@@ -4,6 +4,8 @@ Documento generato da `npm run validazione`. I valori attesi vengono da forme ch
 
 **Esito: 62 controlli, 59 superati, 0 falliti, 3 non concludenti.**
 
+**La validazione non è completa.** I casi 2, 4 e 6 di Fredlund e Krahn (1977) non sono conclusivi, i casi pubblicati sono noti da fonte secondaria e non è incluso alcun esempio risolto di manuale. Questi controlli non dimostrano la correttezza in ogni condizione d'uso.
+
 ## a) Soluzioni analitiche
 Il valore atteso è calcolato nel test con la forma chiusa indicata.
 
@@ -142,6 +144,16 @@ Tre controlli della prima versione della suite sono falliti. Formule del motore 
 | Lastra lunga 400 m, senza falda | 1,9264 | 1,9538 | 1,42 % | ±1 % | Effetto degli estremi, stimato troppo basso: lo scarto si dimezza a ogni raddoppio della lunghezza (2,82 – 1,42 – 0,72 – 0,36 – 0,18 % da 200 a 3200 m) | estrapolazione a lunghezza infinita, tolleranza ridotta a 0,1 % |
 | Lastra lunga 400 m, con falda | 1,5194 | 1,5472 | 1,83 % | ±1 % | come sopra (3,60 – 1,83 – 0,92 – 0,46 – 0,23 %) | come sopra |
 | Cuneo piano con k_h, c′ 9 kPa | 0,8727 | 0,8742 | 0,18 % | ±0,1 % | Convenzione C4: con λ = 0 otto conci sottili hanno N′ < 0 e attrito nullo, mentre la forma chiusa lo conta negativo; con c′ = 0 nessun concio ha N′ < 0 e lo scarto è nullo | c′ = 0 |
+
+## Ricerca della superficie critica: confronto indipendente (audit del 22/12/2026)
+Il FS critico è un **minimo numerico**, il più basso tra le superfici provate: non è garantito che sia il minimo assoluto. Confronto con una ricerca scritta a parte (altra parametrizzazione, altro codice), soglia 1 %, griglia 48 × 48 × 20. Questi confronti non fanno parte di `npm test`.
+
+| Campione simulato | Sezioni | FS dell'app più alto di oltre l'1 % | Scarto massimo |
+|---|---|---|---|
+| Primo, 8 tipi di sezione | 240 | 0 | 0,7 % |
+| Secondo, altro seme | 160 | 1 | **1,8 %** (strato debole sottile inclinato: 1,2429 contro 1,2208) |
+
+L'app non riconosce questi casi e non li segnala uno per uno. Con strati deboli sottili o inclinati ripetere la ricerca con zone di ingresso e uscita o con il punto obbligato, oppure assegnare una poligonale nello strato.
 
 ## Limiti della validazione
 - ACADS e Fredlund e Krahn: citazioni indirette. Pagine e dati vanno riscontrati sugli originali.

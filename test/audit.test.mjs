@@ -124,6 +124,51 @@ prova("critica vicina al limite m_α", () => {
   const p = naturale([terreno({ c: 2, phi: 35, gamma: 19 })], P([[0, 15], [25, 15], [32.5, 10], [67.5, 10]])); p.sezione.sovraccarichi = [{ nome: "", x1: 32.5, x2: 47.5, q: 250, tipo: "G1", psi2: null }];
   ok(avvisa(calcolaCondizione(p, "statica"), /m_α/), "avviso quando la critica è al limite degli scarti");
 });
+prova("controlli sugli ingressi sismici", () => {
+  const con = (slv, sld = {}, altro = {}) => { const p = naturale([terreno({ c: 10, phi: 28, gamma: 19 })]); p.superficie = { tipo: "cerchio", xc: 34, yc: 32, R: 23 };
+    Object.assign(p.sisma, { categoria: "C", inclinazione: 26, altezza: 10, ...altro }); Object.assign(p.sisma.SLV, slv); Object.assign(p.sisma.SLD, sld); return p; };
+  const v = (...a) => validaProgetto(con(...a)), err = (r, re) => r.errori.some((t) => re.test(t)), avv = (r, re) => r.avvisiSisma.some((t) => re.test(t));
+  ok(err(v({ ag: 1.766, SS: 1.4 }), /m\/s²/), "a_g SLV in m/s²: errore");
+  ok(err(v({ ag: 0.18, SS: 1.4 }, { ag: 0.69, SS: 1.5 }), /scambiat/), "a_g SLD in m/s² o scambiata con SLV: errore");
+  ok(err(v({ ag: 0.07, SS: 1.5 }, { ag: 0.18, SS: 1.4 }), /scambiat/), "SLV e SLD scambiati: errore");
+  ok(avv(v({ ag: 0.6, SS: 1 }), /unità/), "a_g SLV oltre 0,5 g: avviso");
+  ok(err(v({ ag: 0.18, amaxRSL: 2.6 }), /m\/s²/) && avv(v({ ag: 0.18, amaxRSL: 0.6 }), /a_max/), "a_max da RSL: errore oltre 2 g, avviso oltre 3 volte a_g");
+  ok(avv(v({ ag: 0.18, SS: 1.7 }), /Tab\. 3\.2\.IV/) && avv(v({ ag: 0.18, SS: 1.4 }, {}, { ST: 1.6 }), /Tab\. 3\.2\.V/), "S_S e S_T oltre i massimi di tabella: avviso");
+  const buono = v({ ag: 0.18, SS: 1.4 }, { ag: 0.07, SS: 1.5 }); ok(!buono.errori.length && !buono.avvisiSisma.length, "dati coerenti: nessun messaggio " + buono.errori + buono.avvisiSisma);
+  ok(avvisa(calcolaCondizione(con({ ag: 0.18, SS: 1.7 }), "SLV"), /3\.2\.IV/) && !avvisa(calcolaCondizione(con({ ag: 0.18, SS: 1.7 }), "statica"), /3\.2\.IV/), "avviso sismico solo nelle condizioni sismiche");
+});
+prova("coerenza di S_T con il profilo", () => {
+  const con = (inclinazione, altezza, ST = null, mot = "", verso = 1) => { const p = naturale([terreno({ c: 40, phi: 30, gamma: 19 })], P(verso > 0 ? [[0, 50], [20, 50], [80, 10], [110, 10]] : [[0, 10], [30, 10], [90, 50], [110, 50]]));
+    Object.assign(p.sisma, { categoria: "C", inclinazione, altezza, ST, motivazioneST: mot }); Object.assign(p.sisma.SLV, { ag: 0.18, SS: 1.4 }); return p; };
+  for (const v of [1, -1]) {
+    ok(calcolaCondizione(con(10, 10, null, "", v), "SLV").errori.some((t) => /S_T richiesto.*profilo/.test(t)), "profilo oltre 15° e 30 m, dati dichiarati sotto: S_T richiesto");
+    ok(validaProgetto(con(10, 10, 1.2, "", v)).avvisiSisma.filter((t) => /profilo/.test(t)).length === 2, "inclinazione e altezza diverse dal profilo: avvisi");
+    ok(!validaProgetto(con(33.7, 40, 1.2, "", v)).avvisiSisma.length, "dati coerenti con il profilo: nessun avviso");
+  }
+  ok(calcolaCondizione(con(10, 10, 1, "superficie profonda"), "SLV").fs > 0, "S_T = 1 motivato: ammesso");
+});
+prova("denominatore di Spencer", () => {
+  // forma chiusa: cosα + t·sinα + λ·(sinα − t·cosα) = cos(α − φ_m − θ)/(cosφ_m·cosθ), con t = tanφ_m e λ = tanθ
+  for (const [a, fm, th] of [[30, 20, 15], [-40, 25, 18], [-60, 15, 0], [10, 30, -8]].map((v) => v.map((x) => x * Math.PI / 180))) {
+    const t = Math.tan(fm), L = Math.tan(th);
+    ok(Math.abs(Math.cos(a) + t * Math.sin(a) + L * (Math.sin(a) - t * Math.cos(a)) - Math.cos(a - fm - th) / (Math.cos(fm) * Math.cos(th))) < 1e-12, "identità del denominatore");
+  }
+  const p = naturale([terreno({ c: 5, phi: 28, gamma: 19 })]); p.superficie = { tipo: "poligonale", punti: P([[12, 20], [20, 11], [34, 9], [42, 10]]) };
+  const r = calcolaCondizione(p, "statica"), m = r.metodi.spencer, L = m.lambda;
+  const D = Math.min(...r.conci.map((c) => { const a = c.alfa * Math.PI / 180, t = c.tanPhi / r.fs; return Math.cos(a) + t * Math.sin(a) + L * (Math.sin(a) - t * Math.cos(a)); }));
+  ok(Math.abs(D / m.denominatoreMin - 1) < 1e-6, `denominatore ricalcolabile dalla tabella dei conci: ${D} e ${m.denominatoreMin}`);
+});
+prova("Spencer, D tra 0,2 e 0,4", () => {
+  const p = naturale([terreno({ c: 5, phi: 28, gamma: 19 })]), viste = new Set();
+  for (const xu of [42.2, 42.6, 43, 43.5, 44, 45, 47, 51, 59]) { p.superficie = { tipo: "poligonale", punti: P([[12, 20], [22, 12], [41, 8], [xu, 10]]) };
+    const r = calcolaCondizione(p, "statica"), D = r.metodi.spencer?.denominatoreMin; if (r.fs === null) continue;
+    const classe = D < 0.2 ? "nessun esito" : D < 0.4 ? "avviso" : "libero"; viste.add(classe);
+    ok((r.esito === null) === (D < 0.2) && avvisa(r, /sovrastimato/) === (D < 0.4), `uscita a ${xu} m, D ${D}: ${classe}`); }
+  ok(viste.has("avviso") && viste.has("libero"), "classi provate: " + [...viste]);
+});
+prova("minimo numerico", () => {
+  const p = naturale([terreno({ c: 5, phi: 25, gamma: 19 })]); ok(calcolaCondizione(p, "statica").note.some((t) => /non.*garantit/.test(t)), "la ricerca dichiara che il minimo non è garantito");
+});
 prova("ingressi", () => {
   ok(normalizza({ superficie: { tipo: "cerchio", metodo: "fellenius" } }).superficie.metodo === "bishop", "Fellenius da file non decide l'esito");
   const f = progettoBase(); f.superficie.metodo = "fellenius"; ok(calcolaCondizione(f, "statica").metodo === "bishop", "Fellenius solo confronto anche nel motore");

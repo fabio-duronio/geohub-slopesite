@@ -1,6 +1,6 @@
 # Novità
 
-## 1.0.0 – 2026-12-22
+## 1.0.0 – in preparazione
 - Motore di calcolo: pendio indefinito, Fellenius, Bishop semplificato, Spencer; ricerca del cerchio critico; azione sismica e regole NTC 2018; k_c e retroanalisi.
 - Test: forme chiuse, casi pubblicati, norme, casi limite, ricalcolo indipendente in Python.
 - Validazione dei calcoli in quattro livelli (soluzioni analitiche, identità, casi pubblicati, sensibilità) con tabella in `docs/VALIDAZIONE.md`.
@@ -19,4 +19,7 @@
   - ricerca più fitta (minimo mancato fino al 6,7 % con strati sottili); superfici elencate ricalcolate sullo stesso volume;
   - k_c e retroanalisi: un salto di FS non è più accettato come soluzione;
   - Spencer: attrito azzerato per errore in conci compressi (57 casi su 1644 nel campione simulato);
+  - controlli su unità delle accelerazioni, scambio SLV–SLD, massimi di S_S e S_T; S_T richiesto anche in base al profilo;
+  - Spencer: criterio del denominatore documentato e riproducibile (`npm run criterio-spencer`), avviso tra 0,2 e 0,4;
+  - dichiarati accanto al risultato il minimo numerico e, nella documentazione, i limiti della validazione;
   - stampa: ingressi come inseriti, data, fonte dei retini, coefficienti A2+M2.

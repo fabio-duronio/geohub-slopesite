@@ -9,7 +9,7 @@ import { pendioIndefinito, kCriticoIndefinito } from "./pendio-indefinito.js";
 import { cercaCritica } from "./ricerca.js";
 import { azioniCondizione, combinazioniCarichi, esito, CONDIZIONI } from "./norma.js";
 import { validaProgetto } from "../modello/progetto.js";
-import { CONCI, M_ALFA_MIN, numero } from "./costanti.js";
+import { CONCI, M_ALFA_MIN, D_SPENCER_AVVISO, numero } from "./costanti.js";
 
 export const METODI = Object.freeze({ fellenius, bishop, spencer });
 
@@ -62,7 +62,7 @@ function tabellaConci(z, g, f, r) {
 
 /** Esegue una condizione. opz: { avanzamento }. Coordinate dei risultati: quelle dell'utente. */
 export function calcolaCondizione(p, cond, opz = {}) {
-  const val = validaProgetto(p), n = azioniCondizione(p, cond), errori = [...val.errori, ...n.errori], avvisi = [...val.avvisi];
+  const val = validaProgetto(p), n = azioniCondizione(p, cond), errori = [...val.errori, ...n.errori], avvisi = [...val.avvisi, ...(n.sisma ? val.avvisiSisma : [])];
   const base = { condizione: cond, nome: CONDIZIONI[cond], fs: null, soglia: n.soglia, motivoSoglia: n.motivoSoglia, esito: null, errori, avvisi, note: n.note, sisma: n.sisma };
   if (errori.length) return base;
   const z = preparaSezione(p.sezione), nConci = p.calcolo?.nConci ?? CONCI.predefinito, sf = p.superficie;
@@ -70,6 +70,7 @@ export function calcolaCondizione(p, cond, opz = {}) {
   if (sf.tipo === "ricerca") {
     ricerca = cercaCritica(z, (s, g) => minimo(z, s, g, n.azioni, "bishop"), { ...sf.opzioni, nConci, avanzamento: opz.avanzamento });
     if (!ricerca.critica) { errori.push("Nessuna superficie valida nella zona di ricerca"); return { ...base, conteggi: ricerca.conteggi }; }
+    base.note = [...n.note, "Minimo numerico: il più basso tra " + ricerca.conteggi.valide + " superfici circolari valide provate; non è garantito che sia il minimo assoluto"];
     sup = ricerca.critica.sup; principale = "bishop"; avvisi.push(...ricerca.avvisi);
   } else {
     const t = tagliaSuperficie(z, sf);
@@ -98,6 +99,7 @@ export function calcolaCondizione(p, cond, opz = {}) {
   avvisi.push(...avvisoContatto(z, g), ...C4(r.trazione), ...(principale === "spencer" ? avvisiSpencer(r) : []));
   const den = principale === "spencer" ? r.denominatoreMin : metodi.spencer.fs === null ? null : metodi.spencer.denominatoreMin;
   const instabile = den != null && den < M_ALFA_MIN;
+  if (principale === "spencer" && !instabile && den < D_SPENCER_AVVISO) avvisi.push("Spencer: denominatore di N = " + den.toFixed(2).replace(".", ",") + " (tra 0,2 e 0,4), FS può essere sovrastimato: provare uscite meno ripide e usare il FS minore");
   if (instabile && principale !== "spencer") avvisi.push("Spencer (solo confronto): denominatore di N minore di 0,2 in almeno un concio, FS di Spencer non affidabile; l'esito si riferisce a Bishop");
   // Acqua e sisma: avviso per i terreni saturi (a_max > 0,15 g)
   const acqua = g.conci.some((c) => c.u > 0) || p.sezione.falda?.tipo === "linea" && g.conci.some((c) => c.yb < zFalda(z, c.xm));
@@ -224,7 +226,7 @@ export function calcolaIndefinito(p, cond) {
   const t = p.sezione?.strati?.find((s) => s.id === d.terreno), errori = [...val.errori, ...n.errori];
   if (!t) errori.push("Pendio indefinito: scegliere il terreno");
   if (!(d.beta > 0 && d.beta < 90) || !(d.z > 0) || !(numero(d.hw) && d.hw >= 0 && d.hw <= d.z)) errori.push("Pendio indefinito: servono 0 < β < 90°, z > 0 e 0 ≤ h_w ≤ z (h_w = 0 se la falda è assente)");
-  const base = { condizione: cond, metodo: "indefinito", fs: null, esito: null, soglia: n.soglia, motivoSoglia: n.motivoSoglia, errori, avvisi: [...val.avvisi], note: n.note, sisma: n.sisma };
+  const base = { condizione: cond, metodo: "indefinito", fs: null, esito: null, soglia: n.soglia, motivoSoglia: n.motivoSoglia, errori, avvisi: [...val.avvisi, ...(n.sisma ? val.avvisiSisma : [])], note: n.note, sisma: n.sisma };
   if (errori.length) return base;
   const dati = { beta: d.beta, z: d.z, hw: d.hw, terreno: t };
   const rr = n.azioni.map((a) => ({ ...pendioIndefinito(dati, a), azione: a })), r = rr.reduce((a, b) => (b.fs < a.fs ? b : a));

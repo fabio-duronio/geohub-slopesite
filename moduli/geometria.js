@@ -39,6 +39,20 @@ export function versoAutomatico(profilo) {
   return Math.abs(d) < 1e-6 ? null : d > 0 ? "destra" : "sinistra";
 }
 
+/** Scarpata principale del profilo, dal ciglio al piede: dislivello e inclinazione media tra il 5 % e il 95 % del
+ *  dislivello (esclude i tratti quasi piani in testa e al piede). Null se il profilo non scende. */
+export function scarpata(profilo, verso) {
+  const v = ["destra", "sinistra"].includes(verso) ? verso : versoAutomatico(profilo);
+  if (!v) return null;
+  const p = v === "sinistra" ? specchia(profilo) : profilo;
+  let c = 0; p.forEach((q, i) => { if (q.y >= p[c].y) c = i; });
+  let b = c; for (let i = c; i < p.length; i++) if (p[i].y < p[b].y) b = i;
+  const H = p[c].y - p[b].y;
+  if (!(H > EPS)) return null;
+  const xa = (y) => { for (let i = c + 1; i <= b; i++) if (p[i].y <= y) return p[i - 1].x + (p[i].x - p[i - 1].x) * (p[i - 1].y - y) / (p[i - 1].y - p[i].y); return p[b].x; };
+  return { altezza: H, inclinazione: Math.atan2(0.9 * H, Math.max(0, xa(p[c].y - 0.95 * H) - xa(p[c].y - 0.05 * H))) * 180 / Math.PI };
+}
+
 const specchia = (pp) => pp.map((p) => ({ x: -p.x, y: p.y })).reverse();
 
 /** Sezione pronta per il calcolo, in coordinate interne. Non modifica i dati dell'utente. */

@@ -55,7 +55,7 @@ function erroriInterfaccia() {
 function controlli() {
   const v = validaProgetto(normalizza(p)), errori = [...erroriInterfaccia(), ...v.errori];
   $("errori").replaceChildren(...(errori.length ? errori.map((t) => el("li", {}, t)) : [el("li", { class: "ok" }, "Nessun errore nei dati. Le singole condizioni possono richiedere altri dati: vedi il quadro.")]));
-  $("avvisi").replaceChildren(...v.avvisi.map((t) => el("li", {}, t)));
+  $("avvisi").replaceChildren(...v.avvisi.concat(v.avvisiSisma).map((t) => el("li", {}, t)));
   $("calcola").disabled = errori.length > 0;
   return errori;
 }
@@ -82,6 +82,13 @@ function campo(etichetta, obj, k, opz = {}) {
     modificato();
   });
   return el("label", opz.cls ? { class: opz.cls } : {}, etichetta, i);
+}
+/** Accelerazione in g con l'equivalente in m/s² accanto al campo: rende visibile un errore di unità. */
+function accelerazione(etichetta, obj, k, id) {
+  const c = campo(etichetta, obj, k, { id }), e = el("span", { class: "guida equivalente", "data-equivale": id });
+  const scrivi = () => (e.textContent = obj[k] > 0 && Number.isFinite(obj[k]) ? `${testo(obj[k])} g = ${num(obj[k] * 9.81, 3)} m/s²` : "");
+  c.querySelector("input").addEventListener("input", scrivi); scrivi(); c.append(e);
+  return c;
 }
 function menu(etichetta, valore, voci, suCambio, id) {
   const s = el("select", { "data-campo": id }, ...voci.map(([v, t]) => el("option", { value: v }, t)));
@@ -183,8 +190,8 @@ function disegnaAcqua() {
 function disegnaSisma() {
   const s = p.sisma, nat = p.opera === "naturale";
   const stato = (k) => [el("h3", {}, "Stato limite " + k), griglia(
-    campo("a_g/g", s[k], "ag", { id: k + "-ag" }), campo("S_S", s[k], "SS", { id: k + "-SS" }),
-    campo("a_max/g da risposta sismica locale (facoltativa)", s[k], "amaxRSL", { id: k + "-amax" }),
+    accelerazione("a_g in g (non in m/s²)", s[k], "ag", k + "-ag"), campo("S_S", s[k], "SS", { id: k + "-SS" }),
+    accelerazione("a_max in g, da risposta sismica locale (facoltativa)", s[k], "amaxRSL", k + "-amax"),
     ...(nat ? [campo(k === "SLV" ? "β_s (solo se a_g > 0,4 g)" : "β_s (tra il valore SLV e 1)", s[k], "beta", { id: k + "-beta" }),
       campo("Motivazione di β_s", s[k], "motivazioneBeta", { testo: true, id: k + "-mot" })] : []))];
   $("sisma").replaceChildren(
