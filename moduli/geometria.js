@@ -137,7 +137,10 @@ export function tagliaSuperficie(z, assegnata) {
   xs = [...new Set(xs.map((x) => +x.toFixed(9)))].sort((a, b) => a - b);
   // Più tratti interrati: si calcola quello di area maggiore e lo si segnala (tratti > 1), perché ognuno ha il suo FS
   let best = null, tratti = 0;
+  const voluti = Number.isFinite(assegnata.xIngresso) && Number.isFinite(assegnata.xUscita) ? [z.k * assegnata.xIngresso, z.k * assegnata.xUscita] : null;
   for (let i = 0; i < xs.length - 1; i++) {
+    // superficie elencata dalla ricerca: si ricalcola il volume con gli stessi estremi, non quello di area maggiore
+    if (voluti && !(Math.abs(xs[i] - voluti[0]) < 1e-4 && Math.abs(xs[i + 1] - voluti[1]) < 1e-4)) continue;
     const L = xs[i + 1] - xs[i], h = (x) => yAt(p, x) - ySup(sup, x);
     if (!(L > 1e-6) || !(h(xs[i] + L / 2) > EPS)) continue;
     let area = 0;
@@ -148,6 +151,6 @@ export function tagliaSuperficie(z, assegnata) {
   if (!best) return { motivo: "la superficie non delimita un volume entro la sezione" };
   sup.xe = best.a; sup.xu = best.b;
   // un cerchio che a un bordo della sezione è ancora sotto il profilo delimita un volume non calcolato
-  const oltre = sup.tipo === "cerchio" && p.length > 1 && [p[0], p.at(-1)].some((q) => Math.abs(q.x - sup.xc) < sup.R && ySup(sup, q.x) < q.y - 1e-6);
+  const oltre = !voluti && sup.tipo === "cerchio" && p.length > 1 && [p[0], p.at(-1)].some((q) => Math.abs(q.x - sup.xc) < sup.R && ySup(sup, q.x) < q.y - 1e-6);
   return { sup, tratti, oltre };
 }

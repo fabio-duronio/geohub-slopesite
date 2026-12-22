@@ -86,6 +86,15 @@ prova("sisma e norme", () => {
   const p = progettoBase("naturale"); p.statoPendio = "quiescente"; p.sezione.strati[0].parametri = "residua"; p.superficie = { tipo: "ricerca", opzioni: {} };
   ok(avvisa(calcolaCondizione(p, "statica"), /superfic[^.]*riconosciut/), "frana con ricerca automatica: avviso");
 });
+prova("ricerca", () => {
+  const prof = P([[0, 20], [25, 20], [45, 10], [75, 10]]);
+  let p = naturale([terreno({ c: 0, phi: 32, gamma: 19 })], prof); let r = calcolaCondizione(p, "statica");
+  for (const e of [r, ...r.successive]) { const s = e.superficie, q = calcolaCondizione({ ...p, superficie: { tipo: "cerchio", xc: s.xc, yc: s.yc, R: s.R, xIngresso: s.xIngresso, xUscita: s.xUscita } }, "statica"); ok(Math.abs(q.fs / e.fs - 1) < 1e-6, `superficie elencata ricalcolata: ${q.fs} contro ${e.fs}`); }
+  p.superficie.opzioni = { spessoreMin: 0.001 }; ok(calcolaCondizione(p, "statica").fs === null, "spessore minimo sotto 0,10 m: errore");
+  p.superficie.opzioni = { spessoreMin: 0.1 }; ok(avvisa(calcolaCondizione(p, "statica"), /corticale/), "superficie corticale: avviso");
+  p = naturale([terreno({ c: 12, phi: 30, gamma: 19, base: P([[0, 14], [75, 5]]) }), terreno({ id: "2", c: 1, phi: 10, gamma: 19, base: P([[0, 13.8], [75, 4.8]]) }), terreno({ id: "3", c: 40, phi: 35, gamma: 19 })], prof);
+  r = calcolaCondizione(p, "statica"); ok(r.fs < 1.656 * 1.01, `strato debole sottile inclinato: FS ${r.fs}, riferimento indipendente 1,656`);
+});
 prova("ingressi", () => {
   ok(normalizza({ superficie: { tipo: "cerchio", metodo: "fellenius" } }).superficie.metodo === "bishop", "Fellenius da file non decide l'esito");
   const f = progettoBase(); f.superficie.metodo = "fellenius"; ok(calcolaCondizione(f, "statica").metodo === "bishop", "Fellenius solo confronto anche nel motore");

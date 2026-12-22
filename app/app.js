@@ -367,7 +367,7 @@ function disegnaDettaglio() {
 function scegliConcio(i) { vista.concio = i; vista.tabella = true; disegnaSezioneVideo(); disegnaDettaglio(); }
 async function scegli(e) {
   const s = e.superficie, cond = vista.condizione;
-  const r = await calcola("superficie", { condizione: cond, superficie: { tipo: "cerchio", xc: s.xc, yc: s.yc, R: s.R, metodo: "bishop" } });
+  const r = await calcola("superficie", { condizione: cond, superficie: { tipo: "cerchio", xc: s.xc, yc: s.yc, R: s.R, xIngresso: s.xIngresso, xUscita: s.xUscita, metodo: "bishop" } });
   scelta = r; vista.concio = null; disegnaSezioneVideo(); disegnaDettaglio();
 }
 

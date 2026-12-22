@@ -1,6 +1,6 @@
 // GeoHub-SlopeSite — modello dei dati di un progetto e controlli sugli ingressi (nessun valore geotecnico proposto).
 // Copyright (C) 2026 Fabio Duronio — AGPL-3.0 con i termini aggiuntivi del file NOTICE.
-import { GAMMA_W, CONCI, EPS, MAX_CARICHI_COMBINATI, numero as num } from "../moduli/costanti.js";
+import { GAMMA_W, CONCI, EPS, MAX_CARICHI_COMBINATI, SPESSORE_MIN_AMMESSO, numero as num } from "../moduli/costanti.js";
 import { versoAutomatico, yAt } from "../moduli/geometria.js";
 
 export const VERSIONE_FORMATO = 1;
@@ -97,7 +97,7 @@ export function validaProgetto(p) {
   if (u.tipo === "cerchio") { if (![u.xc, u.yc, u.R].every(num) || !(u.R > 0)) errori.push("Superficie assegnata: centro e raggio da inserire"); }
   else if (u.tipo === "poligonale") spezzata(u.punti, "Superficie poligonale", 2, errori);
   else if (u.tipo !== "ricerca") errori.push("Superficie: scegliere ricerca, cerchio assegnato o poligonale");
-  if (u.tipo === "ricerca" && u.opzioni?.spessoreMin != null && !(u.opzioni.spessoreMin > 0)) errori.push("Spessore minimo della superficie: valore positivo");
+  if (u.tipo === "ricerca" && u.opzioni?.spessoreMin != null && !(num(u.opzioni.spessoreMin) && u.opzioni.spessoreMin >= SPESSORE_MIN_AMMESSO)) errori.push("Spessore minimo della superficie: almeno 0,10 m");
   if (u.tipo === "ricerca" && okP) for (const [nome, zona] of [["ingresso", u.opzioni?.zonaIngresso], ["uscita", u.opzioni?.zonaUscita]])
     if (zona && num(zona.x1) && num(zona.x2) && (Math.max(zona.x1, zona.x2) < s.profilo[0].x || Math.min(zona.x1, zona.x2) > s.profilo.at(-1).x)) errori.push("Zona di " + nome + " fuori dalla sezione");
   const combinati = (s.sovraccarichi ?? []).filter((q) => q.tipo === "Q" || (q.tipo === "G2" && p.opera === "scavo_rilevato")).length;

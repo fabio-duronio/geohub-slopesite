@@ -163,7 +163,7 @@ export function coefficienteCritico(p, opz = {}) {
   if (t.sup.tipo === "cerchio") { const r = kc(t.sup, g); return r.fs === null ? { kc: null, errori: ["k_c: " + (r.motivo === "m_alfa" ? "m_α < 0,2 in almeno un concio" : r.motivo)] } : (completa(t.sup, g, r.trazione), chiudi(r.fs, t.sup, "bishop")); }
   const fs = (k) => minimo(z, t.sup, g, comb.map((c) => ({ kh: k, carichi: c })), "spencer").fs;
   const r = bisezione((k) => { const v = fs(k); return v === null ? null : v - 1; }, 0, 2);
-  if (r.x === null) return { kc: null, errori: [r.segno < 0 ? "FS statico minore di 1 con valori caratteristici: k_c non definito" : "k_c non determinato: Spencer non convergente o k_c > 2"] };
+  if (r.x === null) return { kc: null, errori: [r.segno < 0 ? "FS statico minore di 1 con valori caratteristici: k_c non definito" : "k_c non determinato: Spencer non convergente, FS discontinuo o k_c > 2"] };
   const s = minimo(z, t.sup, g, comb.map((c) => ({ kh: r.x, carichi: c })), "spencer");
   completa(t.sup, g, s.trazione); avvisi.push(...avvisiSpencer(s));
   return chiudi(r.x, t.sup, "spencer");
@@ -177,7 +177,9 @@ function bisezione(f, a, b, n = 40) {
     if (f0 !== null && f1 !== null && f0 * f1 <= 0) {
       let l = x0, h = x1, fl = f0;
       for (let k = 0; k < 60; k++) { const m = (l + h) / 2, fm = f(m); if (fm === null) return { x: null }; if (fm * fl > 0) { l = m; fl = fm; } else h = m; }
-      return { x: (l + h) / 2 };
+      // il segno può cambiare per un salto di FS: non è una soluzione
+      const xm = (l + h) / 2, r = f(xm);
+      return r !== null && Math.abs(r) < 1e-6 ? { x: xm } : { x: null };
     }
     x0 = x1; f0 = f1;
   }
@@ -205,7 +207,7 @@ export function retroanalisi(p, { terreno, c }) {
     return v === null ? null : v - 1;
   };
   const r = bisezione(f, 0.01, 60, 60);
-  if (r.x === null) return { phi: null, metodo, errori: [r.segno > 0 ? "FS > 1 anche con φ′ quasi nullo: ridurre c′" : "Nessun φ′ tra 0 e 60° dà FS = 1"] };
+  if (r.x === null) return { phi: null, metodo, errori: [r.segno > 0 ? "FS > 1 anche con φ′ quasi nullo: ridurre c′" : "Nessun φ′ tra 0 e 60° dà FS = 1 (oppure il FS non è calcolabile o è discontinuo)"] };
   return { phi: r.x, c, metodo, errori: [], avvisi: [...val.avvisi, ...avvisoTratti(z, t), ...avvisoContatto(z, g)] };
 }
 

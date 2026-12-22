@@ -14,11 +14,13 @@ function momentoMotore(sup, g, f) {
   g.conci.forEach((c, i) => { M += f.V[i] * (sup.xc - c.xm) + f.H[i] * sup.yc - f.Hy[i]; });
   return M;
 }
+/** Sotto questa soglia il momento motore è nullo a meno dell'arrotondamento (FS senza significato). */
+const momentoMinimo = (sup, f) => 1e-9 * sup.R * f.V.reduce((a, v) => a + Math.abs(v), 0);
 const braccio = (sup, c) => Math.hypot(sup.xc - c.xm, sup.yc - c.yb);
 
 export function fellenius(sup, g, f) {
   const M = momentoMotore(sup, g, f);
-  if (!(M > 0)) return { fs: null, motivo: "momento motore non positivo" };
+  if (!(M > momentoMinimo(sup, f))) return { fs: null, motivo: "momento motore non positivo" };
   let R = 0, trazione = 0;
   const N = [];
   g.conci.forEach((c, i) => {
@@ -32,7 +34,7 @@ export function fellenius(sup, g, f) {
 
 export function bishop(sup, g, f, { tol = 1e-8, max = 200, mMin = M_ALFA_MIN } = {}) {
   const M = momentoMotore(sup, g, f), n = g.conci.length;
-  if (!(M > 0)) return { fs: null, motivo: "momento motore non positivo" };
+  if (!(M > momentoMinimo(sup, f))) return { fs: null, motivo: "momento motore non positivo" };
   const r = g.conci.map((c) => braccio(sup, c)), N = new Float64Array(n);
   let F = 1, ok = false, mm = 0, trazione = 0, k = 0;
   for (; k < max && !ok; k++) {

@@ -16,4 +16,6 @@
   - h_w vuoto letto come zero; r_u e sovraccarichi ignorati nel pendio indefinito;
   - avvisi mancanti: k_c, contatto tra terreni, cerchio oltre la sezione, frane, risposta sismica locale;
   - strato debole attraversato da un solo concio; poligonale su un vertice del profilo;
+  - ricerca più fitta (minimo mancato fino al 6,7 % con strati sottili); superfici elencate ricalcolate sullo stesso volume;
+  - k_c e retroanalisi: un salto di FS non è più accettato come soluzione;
   - stampa: ingressi come inseriti, data, fonte dei retini, coefficienti A2+M2.

@@ -9,7 +9,7 @@ import { creaConci } from "./conci.js";
 import { SPESSORE_MIN_M, N_SUCCESSIVE, CONCI } from "./costanti.js";
 
 export const MOTIVI = Object.freeze(["spessore minimo", "m_alfa", "mancata convergenza", "momento motore non positivo", "fuori sezione", "vincoli", "fessura"]);
-export const GRIGLIA = Object.freeze({ punti: 24, frecce: 10, avvii: 8 });
+export const GRIGLIA = Object.freeze({ punti: 48, frecce: 20, avvii: 24 }); // audit 22/12/2026: scarto massimo dal riferimento 0,7 % su 240 sezioni;
 
 /** Cerchio per ingresso, uscita e freccia relativa t (0–1], oppure per il punto di passaggio obbligato. */
 export function cerchio(I, U, t, passaggio) {
@@ -53,7 +53,15 @@ export function cercaCritica(z, valuta, opz = {}) {
   const si = [sDi(zi[0], -1), sDi(zi[1], 1)], su = [sDi(zu[0], -1), sDi(zu[1], 1)];
   if (zi[0] > zi[1] || zu[0] > zu[1] || !(si[1] >= si[0]) || !(su[1] >= su[0])) throw new Error("Zona di ingresso o di uscita fuori dalla sezione");
 
+  if (!(o.spessoreMin > 0)) throw new Error("Spessore minimo della superficie: valore positivo");
+  // L'affinamento ripassa sugli stessi punti: ogni terna (ingresso, uscita, freccia) si calcola e si conta una volta
+  const viste = new Map();
   const prova = (a, b, t) => {
+    const k = a.toFixed(7) + "|" + b.toFixed(7) + "|" + t.toFixed(7);
+    if (!viste.has(k)) viste.set(k, calcolaProva(a, b, t));
+    return viste.get(k);
+  };
+  const calcolaProva = (a, b, t) => {
     const I = puntoProfilo(z, a), U = puntoProfilo(z, b);
     if (U.x - I.x < 1e-3 || I.y < U.y - 1e-9) return null; // coppia geometricamente impossibile: non è una superficie
     const s = cerchio(I, U, t, pass);
@@ -116,7 +124,7 @@ export function cercaCritica(z, valuta, opz = {}) {
     if (bordo(critica.a, si, passi[0])) avvisi.push("Superficie critica al bordo della zona di ingresso: ampliare la zona di ricerca o la sezione");
     if (bordo(critica.b, su, passi[1])) avvisi.push("Superficie critica al bordo della zona di uscita: ampliare la zona di ricerca o la sezione");
     if (o.quotaMinima != null && critica.yMin - o.quotaMinima < 0.05) avvisi.push("Superficie critica alla quota minima raggiungibile");
-    if (critica.spessore < o.spessoreMin * 1.02) avvisi.push("Superficie critica allo spessore minimo: superficie corticale, il valore dipende dallo spessore minimo dichiarato");
+    if (critica.spessore < o.spessoreMin * 1.02 + 0.01) avvisi.push("Superficie critica allo spessore minimo: superficie corticale, il valore dipende dallo spessore minimo dichiarato");
   }
   for (const [nome, zona] of [["ingresso", o.zonaIngresso], ["uscita", o.zonaUscita]])
     if (zona && (Math.min(Z * zona.x1, Z * zona.x2) < z.xmin - 1e-6 || Math.max(Z * zona.x1, Z * zona.x2) > z.xmax + 1e-6)) avvisi.push("Zona di " + nome + " ristretta alla parte dentro la sezione");
