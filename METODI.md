@@ -57,3 +57,11 @@ Casi 2, 4 e 6: le fonti disponibili non indicano lo spessore dello strato debole
 - Sezione 2D, terreni; nessuna opera di sostegno, filtrazione, roccia o ricerca automatica di superfici non circolari.
 - Superficie formata da un solo piano, con sisma e c′ = 0: Spencer non ha soluzione (la coppia delle forze d'inerzia non è equilibrabile) e risulta «non convergente».
 - FS vicini a N′ < 0 diffuso o a spinte d'interconcio di trazione: valutare una fessura di trazione.
+
+## 7. Convenzioni dell'interfaccia
+- **Nessun valore proposto** per i parametri geotecnici e sismici. Gli esempi usano dati simulati. Valori di lavoro predefiniti: 50 conci, spessore minimo 1 m, passi di sensibilità.
+- **Calcolo bloccato** con dati errati, testi non numerici o vincoli di ricerca inseriti a metà. Ogni modifica agli ingressi cancella i risultati.
+- **Superfici provate:** una per ogni tentativo valido della ricerca; scegliendone una si ricalcola come cerchio assegnato (Bishop di riferimento). Se il cerchio delimita più volumi vale il maggiore, con avviso.
+- **Sensibilità:** un parametro alla volta, su tutti i terreni, a −2, −1, 0, +1, +2 passi: c′ e c_u in percentuale, φ′ in gradi, falda traslata in verticale (limitata al piano campagna) oppure r_u a passi di 0,05. Con la ricerca, la critica si cerca di nuovo per ogni variante.
+- **Importazione:** separatore «;», tabulazione, spazio o virgola (con punto decimale). DXF solo testuale: LINE concatenate per layer, LWPOLYLINE, POLYLINE; gli archi diventano corde, con nota.
+- **File `.slopesite.json`:** soli ingressi.

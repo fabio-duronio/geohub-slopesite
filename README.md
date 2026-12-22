@@ -2,15 +2,29 @@
 
 Stabilità dei pendii in terra secondo le NTC 2018 e la Circolare 7/2019: pendio indefinito ed equilibrio limite, in condizioni statiche, sismiche pseudostatiche e post-sisma.
 
-**Stato: in sviluppo.** Ci sono il motore di calcolo e i test; l'interfaccia non è ancora stata scritta. Non usare per verifiche professionali.
+Applicazione nel browser senza server: i dati restano sul dispositivo dell'utente. **Versione 1.0.0 in sviluppo:** motore, interfaccia e test ci sono; mancano l'audit e la pubblicazione. Non usare per verifiche professionali.
+
+## Uso
+Avviare un server locale nella cartella (`python3 -m http.server`) e aprire `http://localhost:8000`.
+
+1. Scegliere il tipo di verifica: pendio naturale, oppure fronte di scavo o rilevato.
+2. Inserire il profilo: a mano, con l'avvio rapido, incollando due colonne (distanza e quota) o da DXF testuale (linee e polilinee), con anteprima.
+3. Inserire terreni, falda, carichi, fessura, acqua libera, azione sismica e soglie. L'app non propone valori geotecnici.
+4. «Calcola»: quadro delle condizioni, sezione con la superficie critica, le 10 successive e le superfici provate, conci, superfici scartate, k_c. A parte: retroanalisi, pendio indefinito, sensibilità.
+5. Salvare il file `.slopesite.json` (solo ingressi: all'apertura si ricalcola), esportare il CSV dei conci, stampare in A4.
 
 ## Struttura
+- `index.html`, `app/`: interfaccia; il calcolo gira in un Web Worker (`app/worker.js`).
+- `modello/`: dati, file, importazioni, CSV.
 - `moduli/`: calcolo puro, senza interfaccia. `verifica.js` è il punto d'ingresso: `calcolaCondizione`, `calcolaQuadro`, `coefficienteCritico`, `retroanalisi`, `calcolaIndefinito`.
 - `modello/progetto.js`: dati di un progetto (`nuovoProgetto`) e controlli sugli ingressi (`validaProgetto`).
 - `docs/VALIDAZIONE.md`: tabella di validazione dei calcoli, generata da `npm run validazione`.
-- `test/`: forme chiuse, casi pubblicati, regole normative, casi limite, ricalcolo indipendente in Python. Tolleranze in `test/tolleranze.mjs`.
+- `test/`: forme chiuse, casi pubblicati, regole normative, casi limite, ricalcolo indipendente in Python, interfaccia nel browser. Tolleranze in `test/tolleranze.mjs`.
 
-Metodi, convenzioni, validazione e limiti: [METODI.md](METODI.md). Verifiche: `npm test` (Node.js 22 e Python 3, nessuna dipendenza).
+Metodi, convenzioni, validazione e limiti: [METODI.md](METODI.md). Verifiche: `npm test` (Node.js 22, Python 3, Chrome; `npm install` per il test nel browser). Senza browser: `npm run test:senza-browser`, senza dipendenze.
+
+## Attribuzione
+Basato su SlopeSite di Fabio Duronio, geologo: https://github.com/fabio-duronio/geohub-slopesite. Retini: Simbologia / Dati cartografici ISPRA – Servizio Geologico d'Italia, Progetto CARG (CC BY 4.0).
 
 ## Licenza
 GNU AGPL v3 con termini aggiuntivi (attribuzione e nomi): vedi LICENSE e NOTICE.

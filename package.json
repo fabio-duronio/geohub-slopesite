@@ -1,11 +1,15 @@
 {
   "name": "geohub-slopesite",
   "private": true,
-  "description": "Stabilità dei pendii: script di verifica (il motore non richiede compilazione né dipendenze)",
+  "description": "Stabilità dei pendii: script di verifica (l'app non richiede compilazione né dipendenze)",
   "license": "AGPL-3.0-only",
   "type": "module",
   "scripts": {
     "test": "node test/esegui.mjs",
+    "test:senza-browser": "node test/esegui.mjs --senza-browser",
     "validazione": "node test/validazione/esegui.mjs --scrivi"
+  },
+  "devDependencies": {
+    "playwright-core": "1.65.2"
   }
 }

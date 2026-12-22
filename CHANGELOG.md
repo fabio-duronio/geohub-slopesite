@@ -6,3 +6,5 @@
 - Validazione dei calcoli in quattro livelli (soluzioni analitiche, identità, casi pubblicati, sensibilità) con tabella in `docs/VALIDAZIONE.md`.
 - Superficie assegnata che delimita più volumi: calcolato quello di area maggiore, con avviso (prima il più lungo, senza avviso).
 - Avviso per le soluzioni di Spencer numericamente instabili.
+- Interfaccia: inserimento dati con avvio rapido e importazione (testo, CSV, DXF), calcolo in Web Worker, quadro delle condizioni, sezione con retini CARG e superfici colorate per FS, conci e forze, retroanalisi, pendio indefinito, sensibilità, file `.slopesite.json`, CSV dei conci, stampa A4.
+- Test dell'interfaccia in Node.js e nel browser.

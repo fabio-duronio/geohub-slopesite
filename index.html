@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; worker-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<title>GeoHub-SlopeSite – Stabilità dei pendii</title>
+<link rel="stylesheet" href="app/stile.css">
+</head>
+<body>
+<header>
+  <h1>GeoHub-SlopeSite</h1>
+  <p class="sotto">Stabilità dei pendii in terra secondo le NTC 2018 · versione 1.0.0</p>
+  <div class="azioni">
+    <button id="nuovo" type="button">Nuovo</button>
+    <button id="apri" type="button">Apri file…</button>
+    <button id="salva" type="button">Salva file</button>
+    <input id="file" type="file" accept=".json,application/json" hidden>
+    <label class="in-testata">Esempi <select id="esempi"><option value="">— scegli —</option></select></label>
+    <label class="in-testata allegato">N. allegato <input id="allegato" type="text" size="4" placeholder="facoltativo"></label>
+    <label class="in-testata"><input id="stampa-conci" type="checkbox" checked> Conci in stampa</label>
+    <button id="stampa-avvia" type="button" disabled>Stampa A4…</button>
+  </div>
+  <p id="messaggio" class="avviso" role="status" hidden></p>
+</header>
+<main>
+  <section id="s-tipo"><h2>1. Tipo di verifica</h2>
+    <p class="guida">È la prima scelta: decide coefficienti, soglie e dati richiesti.</p>
+    <div id="tipo" class="griglia"></div></section>
+  <div id="dati" hidden>
+    <section id="s-geometria"><h2>2. Geometria</h2>
+      <details id="rapido"><summary>Avvio rapido: altezza, inclinazione, strati orizzontali, falda</summary><div class="riquadro">
+        <p class="guida">Genera solo la geometria (pendio che scende verso destra, piede a quota 0), poi modificabile. I parametri dei terreni restano da inserire.</p>
+        <div class="griglia">
+          <label>Altezza H (m)<input id="r-H" inputmode="decimal"></label>
+          <label>Inclinazione (°)<input id="r-incl" inputmode="decimal"></label>
+          <label>Profondità delle basi degli strati dalla cresta (m), separate da «;»<input id="r-basi" placeholder="vuoto = un solo terreno"></label>
+          <label>Profondità della falda a monte, dalla cresta (m)<input id="r-fm" inputmode="decimal" placeholder="vuoto = senza falda"></label>
+          <label>Profondità della falda a valle, dal piede (m)<input id="r-fv" inputmode="decimal"></label>
+        </div>
+        <div class="azioni"><button id="r-genera" type="button">Genera la sezione</button></div>
+        <p id="r-errore" class="err" hidden></p></div></details>
+      <details id="importa"><summary>Importa punti incollati (Excel, CSV) o da DXF</summary><div class="riquadro">
+        <p class="guida">Due colonne: distanza e quota, in metri (per esempio il profilo esportato da QGIS). Nulla cambia finché non confermi l'anteprima.</p>
+        <textarea id="imp-testo" rows="6" spellcheck="false" placeholder="Incolla qui le righe"></textarea>
+        <div class="azioni"><button id="imp-scegli" type="button">Scegli file CSV o DXF…</button>
+          <input id="imp-file" type="file" accept=".csv,.txt,.dxf" hidden></div>
+        <div id="imp-dxf"></div>
+        <label class="destinazione">Destinazione<select id="imp-dest"></select></label>
+        <div id="imp-anteprima" aria-live="polite"></div>
+        <div class="azioni"><button id="imp-conferma" type="button" disabled>Conferma l'importazione</button>
+          <button id="imp-annulla" type="button">Annulla</button></div></div></details>
+      <div id="profilo"></div>
+    </section>
+    <section id="s-terreni"><h2>3. Terreni (dall'alto verso il basso)</h2>
+      <p class="guida">La linea di base separa il terreno da quello sottostante; l'ultimo non ne ha. L'app non propone valori geotecnici.</p>
+      <div id="terreni"></div>
+      <div class="azioni"><button id="agg-terreno" type="button">Aggiungi terreno</button></div></section>
+    <section id="s-acqua"><h2>4. Falda, acqua, fessura e sovraccarichi</h2><div id="acqua"></div></section>
+    <section id="s-sisma"><h2>5. Azione sismica</h2><div id="sisma"></div></section>
+    <section id="s-margini"><h2>6. Post-sisma e FS minimi</h2><div id="margini"></div></section>
+    <section id="s-superficie"><h2>7. Superficie di scorrimento e ricerca</h2><div id="superficie"></div></section>
+    <section id="s-controlli"><h2>Controlli</h2><ul id="errori" class="errori"></ul><ul id="avvisi" class="avvisi"></ul></section>
+    <section id="s-sezione"><h2>8. Sezione</h2>
+      <div class="azioni calcolo"><button id="calcola" type="button" class="primario">Calcola</button>
+        <progress id="avanzamento" max="1" value="0" hidden></progress><span id="fase" role="status"></span>
+        <button id="interrompi" type="button" hidden>Interrompi</button></div>
+      <div id="vista" class="azioni" hidden></div>
+      <div id="sezione"></div>
+      <ul id="legenda" class="legenda"></ul>
+      <ul id="legenda-fs" class="legenda" hidden></ul>
+      <p class="guida">Stessa scala sui due assi. Retini: Simbologia / Dati cartografici ISPRA – Servizio Geologico d'Italia, Progetto CARG (CC BY 4.0).</p></section>
+    <section id="s-quadro" hidden><h2>9. Quadro delle condizioni</h2><div id="quadro" class="scorre"></div><p id="nota-segni" class="guida"></p></section>
+    <section id="s-dettaglio" hidden><h2>10. Dettaglio</h2><div id="dettaglio"></div></section>
+    <section id="s-altro"><h2>11. Coefficiente critico, retroanalisi, pendio indefinito</h2>
+      <div id="kc"></div><div id="retro"></div><div id="indefinito"></div></section>
+    <section id="s-sensibilita"><h2>12. Analisi di sensibilità</h2><div id="sensibilita"></div></section>
+  </div>
+</main>
+<footer>Dati sul dispositivo dell'utente: nessun server. Il file salvato contiene solo i dati inseriti.
+  SlopeSite di Fabio Duronio, geologo · <a href="https://github.com/fabio-duronio/geohub-slopesite">codice sorgente</a> · AGPL-3.0, vedi LICENSE e NOTICE.</footer>
+<div id="stampa" aria-hidden="true"></div>
+<script type="module" src="app/app.js"></script>
+</body>
+</html>
