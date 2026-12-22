@@ -3,7 +3,8 @@
 //
 // NTC 2018, Tab. 2.5.I (G.U. n. 42 del 20/02/2018, S.O. n. 8, pp. 38–39), valida per gli edifici civili e industriali.
 // Vento e variazioni termiche della tabella non sono sovraccarichi sul terreno e non sono elencati.
-// Transito dei mezzi: §5.1.3.12, scritto per i ponti stradali (di regola 0; 0,2 «ove necessario»).
+// Transito dei mezzi: §5.1.3.12, scritto per i ponti stradali (di regola 0; 0,2 «ove necessario»): nessun
+// valore predefinito, lo sceglie il progettista.
 import { numero } from "./costanti.js";
 
 const T = "Tab. 2.5.I", PONTI = "§5.1.3.12";
@@ -20,8 +21,7 @@ export const CATEGORIE_Q = Object.freeze({
   K: { nome: "Cat. K – coperture per usi speciali (caso per caso)", psi2: null, fonte: T },
   neve_fino_1000: { nome: "Neve, quota ≤ 1000 m", psi2: 0, fonte: T },
   neve_oltre_1000: { nome: "Neve, quota > 1000 m", psi2: 0.2, fonte: T },
-  strada: { nome: "Strada, transito dei mezzi (regola dei ponti)", psi2: 0, fonte: PONTI },
-  strada_urbana: { nome: "Strada urbana di intenso traffico (regola dei ponti)", psi2: 0.2, fonte: PONTI },
+  strada: { nome: "Strada, transito dei mezzi (ψ₂ da scegliere)", psi2: null, fonte: PONTI },
 });
 
 /** Condizioni in cui i carichi variabili entrano con ψ₂·Q: combinazione sismica [2.5.5]. */
@@ -35,9 +35,13 @@ export function avvisiPsi2(carichi = []) {
     if (q.tipo !== "Q" || !psi2Valido(q)) return;
     const n = "Sovraccarico " + (q.nome || i + 1), c = CATEGORIE_Q[q.categoria];
     if (!c) out.push(n + ": ψ₂ = " + it(q.psi2) + " inserito a mano, senza categoria di carico: motivarlo nella relazione");
-    else if (c.psi2 === null) out.push(n + ": ψ₂ = " + it(q.psi2) + " inserito a mano (" + c.nome + "): motivarlo nella relazione");
+    else if (c.psi2 === null && c.fonte !== PONTI) out.push(n + ": ψ₂ = " + it(q.psi2) + " inserito a mano (" + c.nome + "): motivarlo nella relazione");
     else if (Math.abs(q.psi2 - c.psi2) > 1e-9) out.push(n + ": ψ₂ = " + it(q.psi2) + " inserito a mano, diverso da " + it(c.psi2) + " (" + c.nome + ", NTC 2018, " + c.fonte + ")");
-    if (c?.fonte === PONTI) out.push(n + ": per il traffico stradale ψ₂ viene dal §5.1.3.12, scritto per i ponti; l'uso su scavi e rilevati è una scelta del progettista" + (q.psi2 === 0 ? ". Con ψ₂ = 0 il carico non è contato" : ""));
+    if (c?.fonte === PONTI) out.push(n + ": ψ₂ = " + it(q.psi2) + " scelto dal progettista. Le NTC 2018 danno ψ₂ per il traffico stradale solo nel §5.1.3.12 (0 di regola; 0,2 «ove necessario»), scritto per i ponti: motivarne l'uso fuori dai ponti" + (q.psi2 === 0 ? ". Con ψ₂ = 0 il carico non è contato" : ""));
   });
   return out;
 }
+
+/** Carichi variabili senza ψ₂, da segnalare prima del calcolo: le verifiche che lo usano non si eseguono. */
+export const senzaPsi2 = (carichi = []) => carichi.flatMap((q, i) => (q.tipo === "Q" && !psi2Valido(q)
+  ? ["Sovraccarico " + (q.nome || i + 1) + ": ψ₂ da scegliere; senza, SLV, SLD, post-sisma e k_c non si calcolano" + (CATEGORIE_Q[q.categoria]?.fonte === PONTI ? " (traffico stradale: nessun valore di tabella; il §5.1.3.12, scritto per i ponti, dà 0 di regola e 0,2 «ove necessario»)" : "")] : []));

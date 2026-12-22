@@ -4,6 +4,7 @@ import { calcolaCondizione, calcolaIndefinito, coefficienteCritico, retroanalisi
 import { validaProgetto, nuovoProgetto } from "../modello/progetto.js";
 import { normalizza } from "../modello/file.js";
 import { CATEGORIE_Q } from "../moduli/carichi.js";
+import { ESEMPI } from "../app/esempi.js";
 import { azioneSismica } from "../moduli/sisma.js";
 import { cercaCritica } from "../moduli/ricerca.js";
 import { minimo } from "../moduli/verifica.js";
@@ -193,7 +194,7 @@ prova("post-sisma di scavi e rilevati: FS ≥ 1,2 equivale a R_d/E_d ≥ 1 con �
 });
 prova("carichi variabili: ψ₂ di tabella e combinazione sismica", () => {
   // NTC 2018, Tab. 2.5.I, colonna ψ₂, trascritta a parte; §5.1.3.12 per il transito dei mezzi
-  const tab = { A: 0.3, B: 0.3, C: 0.6, D: 0.6, E: 0.8, F: 0.6, G: 0.3, H: 0, I: null, K: null, neve_fino_1000: 0, neve_oltre_1000: 0.2, strada: 0, strada_urbana: 0.2 };
+  const tab = { A: 0.3, B: 0.3, C: 0.6, D: 0.6, E: 0.8, F: 0.6, G: 0.3, H: 0, I: null, K: null, neve_fino_1000: 0, neve_oltre_1000: 0.2, strada: null };
   ok(JSON.stringify(Object.fromEntries(Object.entries(CATEGORIE_Q).map(([k, v]) => [k, v.psi2]))) === JSON.stringify(tab), "ψ₂ per categoria");
   const con = (carichi, ps = { deltaU: 6 }) => { const p = progettoBase(); p.sezione.profilo = P([[0, 15], [25, 15], [32.5, 10], [67.5, 10]]); p.sezione.strati = [terreno({ c: 8, phi: 25, gamma: 19 })]; p.sezione.sovraccarichi = carichi;
     p.superficie = { tipo: "cerchio", xc: 31, yc: 20, R: 10.6 }; p.postSisma = { deltaU: null, riduzioneCu: null, motivazione: "simulata", ...ps }; return p; };
@@ -208,12 +209,24 @@ prova("carichi variabili: ψ₂ di tabella e combinazione sismica", () => {
   ok(!avvisa(monte, /ψ₂/), "ψ₂ di tabella: nessun avviso");
   ok(avvisa(f([Q({ psi2: 0.5 })]), /ψ₂ = 0,5 inserito a mano.*0,6/), "ψ₂ diverso dalla tabella: avviso");
   ok(avvisa(f([Q({ categoria: null, psi2: 0.6 })]), /ψ₂ = 0,6 inserito a mano/), "ψ₂ senza categoria: avviso");
-  ok(avvisa(f([Q({ categoria: "strada", psi2: 0 })]), /§5\.1\.3\.12.*ponti/), "traffico stradale: valore dei ponti, avviso");
+  for (const psi2 of [0, 0.2, 0.5]) ok(avvisa(f([Q({ categoria: "strada", psi2 })]), /§5\.1\.3\.12.*ponti/), "traffico stradale: avviso sulla regola dei ponti, ψ₂ " + psi2);
+  for (const cond of ["SLV", "SLD", "postSisma"]) { const p = con([Q({ categoria: "strada", psi2: null })]); Object.assign(p.sisma, { categoria: "C", inclinazione: 34, altezza: 5 }); Object.assign(p.sisma.SLV, { ag: 0.15, SS: 1.46 }); Object.assign(p.sisma.SLD, { ag: 0.06, SS: 1.5 });
+    const r = calcolaCondizione(p, cond); ok(r.fs === null && r.esito === null && r.errori.length === 1 && /ψ₂/.test(r.errori[0]), "strada senza ψ₂: nessun FS in " + cond); }
+  ok(coefficienteCritico(con([Q({ categoria: "strada", psi2: null })])).kc === null, "strada senza ψ₂: nessun k_c");
   ok(!avvisa(calcolaCondizione(con([Q({ psi2: 0.5 })]), "statica"), /ψ₂/), "in statica ψ₂ non serve: nessun avviso");
   // pendii naturali: fuori dalla proposta, Q per intero nel post-sisma
   const n = con([Q()]); n.opera = "naturale"; n.statoPendio = "prima_rottura"; ok(String(calcolaCondizione(n, "postSisma").azione.carichi) === "1", "pendii naturali: invariati");
   const q = normalizza({ sezione: { sovraccarichi: [{ x1: 0, x2: 1, q: 5, tipo: "Q", psi2: 0.3, categoria: "<b>" }, { tipo: "Q", categoria: "G", psi2: 0.3 }] } }).sezione.sovraccarichi;
   ok(q[0].categoria === null && q[0].psi2 === 0.3 && q[1].categoria === "G", "categoria salvata e riaperta; sconosciuta scartata");
+});
+prova("carico stradale di 20 kPa: la scelta di ψ₂ cambia l'esito", () => {
+  // Regressione: 1,148 e 1,227 sono risultati precedenti dell'app, non valori di riferimento esterni
+  const con = (x) => { const p = ESEMPI.scavo.crea(); p.sezione.sovraccarichi = [{ nome: "Strada", x1: 12, x2: 20, q: 20, tipo: "Q", categoria: "strada", psi2: null, ...x }]; p.postSisma = { deltaU: 5, riduzioneCu: null, motivazione: "simulata" }; return calcolaCondizione(p, "postSisma"); };
+  const intero = con({ tipo: "G1" }), zero = con({ psi2: 0 }), urbano = con({ psi2: 0.2 });
+  ok(Math.abs(intero.fs - 1.148) < 0.001 && intero.esito === "non soddisfatta", `carico per intero: ${intero.fs} ${intero.esito}`);
+  ok(Math.abs(zero.fs - 1.227) < 0.001 && zero.esito === "soddisfatta", `ψ₂ = 0: ${zero.fs} ${zero.esito}`);
+  ok(urbano.fs > intero.fs && urbano.fs < zero.fs, `ψ₂ = 0,2: ${urbano.fs}`);
+  ok(con({}).fs === null, "ψ₂ non scelto: nessun FS");
 });
 prova("ingressi", () => {
   ok(normalizza({ superficie: { tipo: "cerchio", metodo: "fellenius" } }).superficie.metodo === "bishop", "Fellenius da file non decide l'esito");

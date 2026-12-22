@@ -206,6 +206,18 @@ ok((await cella("postSisma", "FS richiesto")) === "1,20" && (await cella("postSi
 await page.selectOption("#esempi", "scavo"); await page.selectOption('[data-campo="categoria-q"]', "F");
 ok(await page.inputValue('.carichi [data-campo="psi2"]') === "0,6" && !(await testo("#avvisi")).includes("ψ₂"), "categoria F: ψ₂ = 0,6 compilato");
 await page.fill('.carichi [data-campo="psi2"]', "0,5"); ok((await testo("#avvisi")).includes("ψ₂ = 0,5 inserito a mano"), "ψ₂ a mano: avviso");
+// 15. Carico stradale: ψ₂ vuoto finché non scelto; valore e avviso in stampa
+await page.selectOption("#esempi", "scavo"); await page.selectOption('[data-campo="categoria-q"]', "strada");
+ok(await page.inputValue('.carichi [data-campo="psi2"]') === "" && (await testo("#avvisi")).includes("ψ₂ da scegliere"), "strada: ψ₂ vuoto, segnalato nei Controlli");
+await page.fill('.carichi [data-campo="x1"]', "12"); await page.fill('.carichi [data-campo="x2"]', "20"); await campo("deltaU", "5"); await campo("ps-mot", "simulata");
+await calcola(); ok((await cella("SLV", "FS")) === "—" && (await cella("postSisma", "FS")) === "—" && (await cella("statica", "FS")) !== "—", "strada senza ψ₂: ferme le verifiche che lo usano");
+for (const [v, fs, es] of [["0", "1,22", "verifica soddisfatta"], ["0,2", "1,2", "verifica"]]) {
+  await page.fill('.carichi [data-campo="psi2"]', v); await calcola();
+  ok((await cella("postSisma", "FS")).startsWith(fs) && (await cella("postSisma", "Esito")).startsWith(es) && (await cella("postSisma", "Errori e avvisi")).includes("§5.1.3.12"), "strada, ψ₂ = " + v + ": FS, esito e avviso a video");
+  await page.evaluate(() => window.print());
+  const riga = await page.locator("#stampa table.carichi-st tbody tr").first().locator("td").allTextContents();
+  ok(riga.at(-1) === v && riga.at(-2).includes("§5.1.3.12") && (await testo("#stampa")).includes("scritto per i ponti"), "stampa: ψ₂ = " + v + ", fonte e avviso dei ponti " + riga);
+}
 ok(!errori.length, "errori del browser: " + errori.join(" | "));
 await browser.close(); server.close();
 console.log("ok interfaccia nel browser:", n, "controlli");

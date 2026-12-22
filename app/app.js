@@ -1,6 +1,6 @@
 // GeoHub-SlopeSite — interfaccia: inserimento dei dati, importazioni, calcolo nel Web Worker, risultati.
 // Copyright (C) 2026 Fabio Duronio — AGPL-3.0 con i termini aggiuntivi del file NOTICE.
-import { CATEGORIE_Q } from "../moduli/carichi.js";
+import { CATEGORIE_Q, senzaPsi2 } from "../moduli/carichi.js";
 import { el, num, numFS, testo, tabella } from "./dom.js";
 import { nuovoDocumento, nuovoStrato, normalizza, serializza, deserializza, nomeFile } from "../modello/file.js";
 import { validaProgetto, PARAMETRI } from "../modello/progetto.js";
@@ -56,7 +56,7 @@ function erroriInterfaccia() {
 function controlli() {
   const v = validaProgetto(normalizza(p)), errori = [...erroriInterfaccia(), ...v.errori];
   $("errori").replaceChildren(...(errori.length ? errori.map((t) => el("li", {}, t)) : [el("li", { class: "ok" }, "Nessun errore nei dati. Le singole condizioni possono richiedere altri dati: vedi il quadro.")]));
-  $("avvisi").replaceChildren(...v.avvisi.concat(v.avvisiSisma, v.avvisiPsi2).map((t) => el("li", {}, t)));
+  $("avvisi").replaceChildren(...v.avvisi.concat(v.avvisiSisma, v.avvisiPsi2, senzaPsi2(p.sezione.sovraccarichi)).map((t) => el("li", {}, t)));
   $("calcola").disabled = errori.length > 0;
   return errori;
 }
@@ -174,7 +174,7 @@ function disegnaAcqua() {
         el("td", {}, menu("", q.tipo, [["", "—"], ["G1", "G1"], ["G2", "G2"], ["Q", "Q"]], ridisegna((v) => (q.tipo = v)), "tipo")),
         q.tipo === "Q" ? el("td", {}, menu("", q.categoria, [["", "— a mano —"], ...Object.entries(CATEGORIE_Q).map(([k, c]) => [k, c.nome + (c.psi2 === null ? "" : `: ${testo(c.psi2)}`)])],
           ridisegna((v) => { q.categoria = v || null; if (v) { q.psi2 = CATEGORIE_Q[v].psi2; ricorda(q, "psi2", null); } }), "categoria-q")) : el("td", {}, "—"),
-        q.tipo === "Q" ? cella("psi2", { vuoto: "obbligatorio" }) : el("td", {}, "—"), el("td", {}, via));
+        q.tipo === "Q" ? cella("psi2", { vuoto: "da scegliere" }) : el("td", {}, "—"), el("td", {}, via));
     })));
   const agg = el("button", { type: "button", id: "agg-carico" }, "Aggiungi sovraccarico");
   agg.addEventListener("click", ridisegna(() => s.sovraccarichi.push({ nome: "", x1: null, x2: null, q: null, tipo: null, categoria: null, psi2: null })));
