@@ -94,6 +94,7 @@ export function calcolaCondizione(p, cond, opz = {}) {
   }) : null;
   if (r.fs === null) { errori.push(principale === "spencer" ? "Spencer: " + r.motivo : "Bishop: " + (r.motivo === "m_alfa" ? "m_α < 0,2 in almeno un concio" : r.motivo)); return { ...base, metodi, superficie: fuori(z, sup) }; }
   const f = forze(z, g, n.azioni[r.azione]);
+  if (ricerca && principale === "bishop" && r.mAlfaMin < M_ALFA_MIN * 1.1) avvisi.push("Superficie critica vicina al limite m_α = 0,2: superfici più ripide sono state scartate e potrebbero avere FS minore");
   avvisi.push(...avvisoContatto(z, g), ...C4(r.trazione), ...(principale === "spencer" ? avvisiSpencer(r) : []));
   const den = principale === "spencer" ? r.denominatoreMin : metodi.spencer.fs === null ? null : metodi.spencer.denominatoreMin;
   const instabile = den != null && den < M_ALFA_MIN;

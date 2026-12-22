@@ -125,6 +125,10 @@ prova("soglia post-sisma di scavi e rilevati", () => {
   const e = (valore) => { p.fsMinimo.postSisma = { valore, motivazione: "simulata" }; return calcolaCondizione(p, "postSisma").esito; };
   ok(e(1.1) === null && e(1.2) !== null, "soglia sotto 1,2: nessun esito");
 });
+prova("critica vicina al limite m_α", () => {
+  const p = naturale([terreno({ c: 2, phi: 35, gamma: 19 })], P([[0, 15], [25, 15], [32.5, 10], [67.5, 10]])); p.sezione.sovraccarichi = [{ nome: "", x1: 32.5, x2: 47.5, q: 250, tipo: "G1", psi2: null }];
+  ok(avvisa(calcolaCondizione(p, "statica"), /m_α/), "avviso quando la critica è al limite degli scarti");
+});
 prova("ingressi", () => {
   ok(normalizza({ superficie: { tipo: "cerchio", metodo: "fellenius" } }).superficie.metodo === "bishop", "Fellenius da file non decide l'esito");
   const f = progettoBase(); f.superficie.metodo = "fellenius"; ok(calcolaCondizione(f, "statica").metodo === "bishop", "Fellenius solo confronto anche nel motore");
