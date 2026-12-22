@@ -64,7 +64,7 @@ function sismaSt(p) {
   const righe = ["SLV", "SLD"].filter((k) => s[k].ag !== null).map((k) => [k, v(s[k].ag), s[k].SS === null && s[k].amaxRSL !== null ? "—" : v(s[k].SS), s[k].amaxRSL === null ? "—" : cifre(s[k].amaxRSL)]);
   if (s.motivazioneST) mot.push(["Motivazione di S_T", s.motivazioneST]);
   for (const k of ["SLV", "SLD"]) if (p.opera === "naturale" && (k === "SLD" || s.SLV.ag > 0.4) && s[k].motivazioneBeta && s[k].beta !== null) mot.push([`β_s ${k} = ${cifre(s[k].beta)}`, s[k].motivazioneBeta]);
-  for (const [k, m] of Object.entries(p.fsMinimo)) if (m.valore !== null && (p.opera === "naturale" || k === "postSisma")) mot.push([`FS minimo, ${k === "postSisma" ? "post-sisma" : k}: ${cifre(m.valore, 2)}`, m.motivazione || "non motivato"]);
+  for (const [k, m] of Object.entries(p.fsMinimo)) if (m.valore !== null && p.opera === "naturale") mot.push([`FS minimo, ${k === "postSisma" ? "post-sisma" : k}: ${cifre(m.valore, 2)}`, m.motivazione || "non motivato"]);
   const ps = p.postSisma;
   if (ps.deltaU !== null || ps.riduzioneCu !== null) mot.push([`Post-sisma: Δu = ${v(ps.deltaU)} kPa, riduzione di c_u = ${v(ps.riduzioneCu)}`, ps.motivazione || "non motivato"]);
   if (!righe.length && !mot.length) return null;

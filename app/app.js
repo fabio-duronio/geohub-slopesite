@@ -204,13 +204,13 @@ function disegnaSisma() {
 }
 
 function disegnaMargini() {
-  const cc = Object.keys(CONDIZIONI).filter((c) => p.opera === "naturale" || c === "postSisma");
+  const naturale = p.opera === "naturale", cc = naturale ? Object.keys(CONDIZIONI) : [];
   $("margini").replaceChildren(
     el("p", { class: "guida" }, "Condizione post-sisma (statica): Δu uniforme sulla superficie oppure riduzione di c_u, inseriti e motivati."),
     griglia(campo("Δu (kPa)", p.postSisma, "deltaU", { id: "deltaU" }), campo("Riduzione di c_u (0–1)", p.postSisma, "riduzioneCu", { id: "riduzioneCu" }),
       campo("Motivazione", p.postSisma, "motivazione", { testo: true, id: "ps-mot" })),
-    el("h3", {}, "FS minimo scelto dal progettista"),
-    el("p", { class: "guida" }, p.opera === "naturale" ? "Senza valore (almeno 1) e motivazione l'app mostra il FS ma nessun esito." : "Statica e sismica: γ_R fissato dalla norma (1,1 e 1,2). Per il post-sisma la soglia è del progettista." + " Statica: A2+M2+R2."),
+    el("h3", {}, naturale ? "FS minimo scelto dal progettista" : "FS richiesto dalla norma"),
+    el("p", { class: "guida" }, naturale ? "Senza valore (almeno 1) e motivazione l'app mostra il FS ma nessun esito." : "Statica: A2+M2+R2, γ_R = 1,1 (NTC 2018, §6.8.2, Tab. 6.8.I). Sismica SLV e SLD e post-sisma: coefficienti unitari su azioni e parametri geotecnici, γ_R = 1,2 (§7.11.1 e §7.11.4)."),
     ...cc.map((c) => griglia(campo("FS minimo – " + CONDIZIONI[c], p.fsMinimo[c], "valore", { id: "fs-" + c }), campo("Motivazione – " + CONDIZIONI[c], p.fsMinimo[c], "motivazione", { testo: true, id: "fsm-" + c }))));
 }
 

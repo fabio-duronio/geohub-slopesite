@@ -197,6 +197,11 @@ ok((await testo('[data-equivale="SLV-ag"]')).includes("= 1,766 m/s²"), "equival
 await campo("SLV-ag", "1,766"); ok((await testo("#errori")).includes("m/s²") && await page.isDisabled("#calcola"), "a_g in m/s²: calcolo bloccato");
 await campo("SLV-ag", "0,05"); ok((await testo("#errori")).includes("scambiati"), "SLV e SLD scambiati: errore");
 await campo("SLV-ag", "0,18"); await campo("altezza", "20"); ok((await testo("#avvisi")).includes("dislivello nel profilo"), "altezza non coerente col profilo: avviso");
+// 13. Post-sisma di fronti di scavo e rilevati: γ_R = 1,2 dalla norma, nessuna soglia da inserire
+await page.selectOption("#esempi", "scavo");
+ok(await page.locator('[data-campo="fs-postSisma"]').count() === 0 && (await testo("#margini")).includes("§7.11.4"), "scavi: soglia post-sisma non modificabile");
+await campo("deltaU", "3"); await campo("ps-mot", "simulata"); await calcola();
+ok((await cella("postSisma", "FS richiesto")) === "1,20" && (await cella("postSisma", "Riferimento")).includes("§7.11.4") && (await cella("postSisma", "Esito")).startsWith("verifica "), "scavi: post-sisma con γ_R = 1,2");
 ok(!errori.length, "errori del browser: " + errori.join(" | "));
 await browser.close(); server.close();
 console.log("ok interfaccia nel browser:", n, "controlli");

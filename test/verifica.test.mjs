@@ -14,7 +14,7 @@ let p = progettoBase(); p.sisma = sisma; p.postSisma = { deltaU: 5, riduzioneCu:
 const prima = JSON.stringify(p), q = calcolaQuadro(p);
 ok(JSON.stringify(p) === prima, "il calcolo non modifica il progetto");
 ok(q.length === 4 && q.every((r) => r.fs > 0 && !r.errori.length), "quattro condizioni: " + q.map((r) => r.errori));
-ok(q[0].esito === (q[0].fs >= 1.1 ? "soddisfatta" : "non soddisfatta") && q[3].esito === null, "esiti");
+ok(q[0].esito === (q[0].fs >= 1.1 ? "soddisfatta" : "non soddisfatta") && q[3].soglia === 1.2 && q[3].esito === (q[3].fs >= 1.2 ? "soddisfatta" : "non soddisfatta"), "esiti, post-sisma di scavi con γ_R = 1,2");
 ok(q[1].perSegno.length === 2 && Math.min(...q[1].perSegno.map((x) => x.fs)) === q[1].fs, "minimo tra +k_v e −k_v");
 ok(["fellenius", "bishop", "spencer"].every((m) => q[0].metodi[m].fs > 0) && q[0].conci.length === 50, "tre metodi e 50 conci");
 const T = q[0].conci.reduce((s, c) => s + c.Tresistente, 0);

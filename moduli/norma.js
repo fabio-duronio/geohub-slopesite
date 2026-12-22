@@ -3,14 +3,16 @@
 //
 // Pendii naturali: NTC 2018, §6.3.4 e §7.11.3.5.2: valori caratteristici, margine scelto e motivato dal progettista.
 // Fronti di scavo e rilevati: §6.8.2, Combinazione 2 (A2+M2+R2), Tab. 6.2.I, 6.2.II e 6.8.I; in sismica §7.11.4:
-// coefficienti A e M unitari, γ_R = 1,2. Post-sisma: coefficienti unitari e soglia del progettista per ogni opera.
+// coefficienti A e M unitari, γ_R = 1,2. Post-sisma (analisi statica successiva al
+// sisma, §7.11.3.5.2): coefficienti A e M unitari; pendii naturali: margine del progettista; fronti di scavo e rilevati:
+// γ_R = 1,2 (§7.11.1 e §7.11.4). FS riduce c′, tanφ′ e c_u dello stesso fattore: FS ≥ γ_R equivale a R_d/E_d ≥ 1.
 import { azioneSismica } from "./sisma.js";
 import { scarpata } from "./geometria.js";
 import { MAX_CARICHI_COMBINATI, numero } from "./costanti.js";
 
 export const CONDIZIONI = Object.freeze({ statica: "Statica", SLV: "Sismica SLV", SLD: "Sismica SLD", postSisma: "Post-sisma" });
 export const A2M2 = Object.freeze({ gPhi: 1.25, gC: 1.25, gCu: 1.4, G1: 1, G2sfav: 1.3, G2fav: 0.8, Qsfav: 1.3, Qfav: 0 });
-export const GAMMA_R = Object.freeze({ statica: 1.1, SLV: 1.2, SLD: 1.2 });
+export const GAMMA_R = Object.freeze({ statica: 1.1, SLV: 1.2, SLD: 1.2, postSisma: 1.2 });
 const motivato = (t) => typeof t === "string" && t.trim().length > 0;
 
 /** Coppie [sfavorevole, favorevole] del coefficiente di ogni sovraccarico nella condizione data. */
@@ -67,7 +69,7 @@ export function azioniCondizione(p, cond) {
   if (!errori.length) azioni = combinazioniCarichi(carichi, p.opera, cond).flatMap((c) => segni.map((kv) => ({ ...base, kv, carichi: c })));
   // Soglia: γ_R per scavi e rilevati; valore del progettista, motivato, negli altri casi
   let soglia = null, motivoSoglia = null;
-  if (!naturale && GAMMA_R[cond]) { soglia = GAMMA_R[cond]; motivoSoglia = "γ_R (NTC 2018, " + (cond === "statica" ? "Tab. 6.8.I" : "§7.11.4") + ")"; }
+  if (!naturale && GAMMA_R[cond]) { soglia = GAMMA_R[cond]; motivoSoglia = "γ_R (NTC 2018, " + ({ statica: "Tab. 6.8.I", postSisma: "§7.11.1 e §7.11.4" }[cond] ?? "§7.11.4") + ")"; }
   else {
     const m = p.fsMinimo?.[cond];
     if (m?.valore >= 1 && motivato(m.motivazione)) { soglia = m.valore; motivoSoglia = m.motivazione; }

@@ -19,6 +19,7 @@
   - ricerca più fitta (minimo mancato fino al 6,7 % con strati sottili); superfici elencate ricalcolate sullo stesso volume;
   - k_c e retroanalisi: un salto di FS non è più accettato come soluzione;
   - Spencer: attrito azzerato per errore in conci compressi (57 casi su 1644 nel campione simulato);
+  - post-sisma di fronti di scavo e rilevati: coefficienti unitari e γ_R = 1,2 (NTC 2018, §7.11.1 e §7.11.4), non più soglia del progettista;
   - controlli su unità delle accelerazioni, scambio SLV–SLD, massimi di S_S e S_T; S_T richiesto anche in base al profilo;
   - Spencer: criterio del denominatore documentato e riproducibile (`npm run criterio-spencer`), avviso tra 0,2 e 0,4;
   - dichiarati accanto al risultato il minimo numerico e, nella documentazione, i limiti della validazione;

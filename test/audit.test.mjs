@@ -177,6 +177,19 @@ prova("k_c e retroanalisi: un salto di FS non è una soluzione", () => {
 prova("minimo numerico", () => {
   const p = naturale([terreno({ c: 5, phi: 25, gamma: 19 })]); ok(calcolaCondizione(p, "statica").note.some((t) => /non.*garantit/.test(t)), "la ricerca dichiara che il minimo non è garantito");
 });
+prova("post-sisma di scavi e rilevati: FS ≥ 1,2 equivale a R_d/E_d ≥ 1 con γ_R = 1,2", () => {
+  // R_d = R/1,2: stessa verifica con c′, tanφ′ e c_u divisi per 1,2 e FS ≥ 1
+  const strati = [terreno({ c: 8, phi: 27, gamma: 19, base: P([[0, 12], [60, 12]]) }), terreno({ id: "2", resistenza: "totali", cu: 35, gamma: 19 })];
+  const cerchio = { tipo: "cerchio", xc: 34, yc: 32, R: 23 }, poli = { tipo: "poligonale", punti: P([[12, 20], [22, 12.5], [32, 10.5], [44, 10]]) };
+  for (const [sup, metodo] of [[cerchio, "bishop"], [poli, "spencer"]]) for (const deltaU of [0, 9, 25]) {
+    const p = progettoBase(); p.sezione.strati = strati; p.sezione.falda = { tipo: "linea", linea: P([[0, 17], [40, 9], [60, 9]]) }; p.superficie = sup;
+    p.postSisma = { deltaU, riduzioneCu: 0.15, motivazione: "simulata" };
+    const r = calcolaCondizione(p, "postSisma"), a = r.azione, g = 1.2, d = fs(p.sezione, sup, metodo, { ...a, gPhi: g, gC: g, gCu: g }).fs;
+    ok(Math.abs(d * g / r.fs - 1) < 1e-6 && r.soglia === 1.2 && r.esito === (d >= 1 ? "soddisfatta" : "non soddisfatta"), `${metodo}, Δu ${deltaU}: FS ${r.fs}, R_d/E_d ${d}, esito ${r.esito}`);
+  }
+  const p = progettoBase(); p.postSisma = { deltaU: 2, riduzioneCu: null, motivazione: "simulata" }; p.fsMinimo.postSisma = { valore: 1, motivazione: "altro" };
+  ok(calcolaCondizione(p, "postSisma").soglia === 1.2, "un valore del progettista nel file non sostituisce γ_R");
+});
 prova("ingressi", () => {
   ok(normalizza({ superficie: { tipo: "cerchio", metodo: "fellenius" } }).superficie.metodo === "bishop", "Fellenius da file non decide l'esito");
   const f = progettoBase(); f.superficie.metodo = "fellenius"; ok(calcolaCondizione(f, "statica").metodo === "bishop", "Fellenius solo confronto anche nel motore");
