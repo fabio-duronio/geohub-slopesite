@@ -21,6 +21,7 @@
   - Spencer: attrito azzerato per errore in conci compressi (57 casi su 1644 nel campione simulato);
   - post-sisma di fronti di scavo e rilevati: coefficienti unitari e γ_R = 1,2 (NTC 2018, §7.11.1 e §7.11.4), non più soglia del progettista;
   - post-sisma di fronti di scavo e rilevati: carichi variabili con ψ₂·Q (NTC 2018, §2.5.3, [2.5.5]), prima per intero. È un'interpretazione, coerente con γ_R = 1,2: nessun passo delle norme indica la combinazione per l'analisi statica dopo il sisma;
+  - post-sisma dei pendii naturali: ψ₂·Q con la stessa combinazione, sempre come interpretazione; C7.11.3.5 («valori caratteristici» delle azioni) è letta come riferita ai γ e non ai ψ;
   - ψ₂ dalla categoria di carico (Tab. 2.5.I), con avviso se inserito a mano; per il traffico stradale nessun valore predefinito e avviso sulla regola dei ponti (§5.1.3.12, Tab. 5.1.VI);
   - carichi G2 in sismica e post-sisma: calcolo invariato (per intero), dichiarato in METODI, negli avvisi e in stampa, con l'effetto non cautelativo se favorevoli;
   - controlli su unità delle accelerazioni, scambio SLV–SLD, massimi di S_S e S_T; S_T richiesto anche in base al profilo;

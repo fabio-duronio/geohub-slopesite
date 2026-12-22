@@ -226,8 +226,11 @@ prova("carichi variabili: ψ₂ di tabella e combinazione sismica", () => {
     const r = calcolaCondizione(p, cond); ok(r.fs === null && r.esito === null && r.errori.length === 1 && /ψ₂.*scritti per i ponti/.test(r.errori[0]), "strada senza ψ₂: nessun FS in " + cond); }
   ok(coefficienteCritico(con([Q({ categoria: "strada", psi2: null })])).kc === null, "strada senza ψ₂: nessun k_c");
   ok(!avvisa(calcolaCondizione(con([Q({ psi2: 0.5 })]), "statica"), /ψ₂/), "in statica ψ₂ non serve: nessun avviso");
-  // pendii naturali: fuori dalla proposta, Q per intero nel post-sisma
-  const n = con([Q()]); n.opera = "naturale"; n.statoPendio = "prima_rottura"; ok(String(calcolaCondizione(n, "postSisma").azione.carichi) === "1", "pendii naturali: invariati");
+  // pendii naturali: stessa combinazione
+  const nat = (c) => { const n = con(c); n.opera = "naturale"; n.statoPendio = "prima_rottura"; return calcolaCondizione(n, "postSisma"); };
+  ok(nat([Q()]).fs === monte.fs && String(nat([Q()]).azione.carichi) === "0.6", "pendii naturali: ψ₂·Q anche nel post-sisma");
+  ok(nat([Q({ psi2: null })]).fs === null && avvisa(nat([Q({ psi2: 0.5 })]), /ψ₂/), "pendii naturali: ψ₂ obbligatorio, avviso se a mano");
+  ok(String(calcolaCondizione({ ...con([Q()]), opera: "naturale", statoPendio: "prima_rottura" }, "statica").azione.carichi) === "1", "pendii naturali, statica: Q per intero");
   const q = normalizza({ sezione: { sovraccarichi: [{ x1: 0, x2: 1, q: 5, tipo: "Q", psi2: 0.3, categoria: "<b>" }, { tipo: "Q", categoria: "G", psi2: 0.3 }] } }).sezione.sovraccarichi;
   ok(q[0].categoria === null && q[0].psi2 === 0.3 && q[1].categoria === "G", "categoria salvata e riaperta; sconosciuta scartata");
 });
