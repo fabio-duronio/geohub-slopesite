@@ -17,13 +17,15 @@ export const METODI = Object.freeze({ fellenius, bishop, spencer });
 export function minimo(z, sup, g, azioni, metodo) {
   // Un carico favorevole può stabilizzare la superficie (momento motore ≤ 0): quella combinazione non è la più
   // sfavorevole e si salta; se vale per tutte, la superficie non tende a scivolare.
-  let m = null, stabile = null;
+  let m = null, stabile = null, den = Infinity; // den: il minore tra tutte le azioni, non solo quella critica
   for (let i = 0; i < azioni.length; i++) {
     const r = METODI[metodo](sup, g, forze(z, g, azioni[i]));
     if (r.fs === null && r.motivo === "momento motore non positivo") { stabile = { fs: null, motivo: r.motivo, azione: i }; continue; }
     if (r.fs === null) return { fs: null, motivo: r.motivo, azione: i };
+    den = Math.min(den, r.denominatoreMin ?? Infinity);
     if (!m || r.fs < m.fs) m = { ...r, azione: i };
   }
+  if (m && Number.isFinite(den)) m.denominatoreMin = den;
   return m ?? stabile;
 }
 
@@ -94,13 +96,14 @@ export function calcolaCondizione(p, cond, opz = {}) {
   const f = forze(z, g, n.azioni[r.azione]);
   avvisi.push(...avvisoContatto(z, g), ...C4(r.trazione), ...(principale === "spencer" ? avvisiSpencer(r) : []));
   const den = principale === "spencer" ? r.denominatoreMin : metodi.spencer.fs === null ? null : metodi.spencer.denominatoreMin;
-  if (den != null && den < M_ALFA_MIN) avvisi.push("Spencer: soluzione numericamente instabile (denominatore di N minore di 0,2 in almeno un concio), FS non affidabile");
+  const instabile = den != null && den < M_ALFA_MIN;
+  if (instabile && principale !== "spencer") avvisi.push("Spencer (solo confronto): denominatore di N minore di 0,2 in almeno un concio, FS di Spencer non affidabile; l'esito si riferisce a Bishop");
   // Acqua e sisma: avviso per i terreni saturi (a_max > 0,15 g)
   const acqua = g.conci.some((c) => c.u > 0) || p.sezione.falda?.tipo === "linea" && g.conci.some((c) => c.yb < zFalda(z, c.xm));
   if (n.sisma?.amax > 0.15 && (acqua || g.conci.some((c) => !c.efficaci))) avvisi.push(SATURI);
   // Pendii in frana: servono parametri a grandi deformazioni (§7.11.3.5.2)
   const attraversati = [...new Set(g.conci.map((c) => c.strato))].map((i) => z.strati[i]);
-  const motivoBlocco = frana(p, attraversati, cond) ?? (cond === "postSisma" ? postSismaSenzaEffetto(p, attraversati) : null);
+  const motivoBlocco = frana(p, attraversati, cond) ?? (instabile && principale === "spencer" ? SPENCER_INSTABILE : null) ?? (cond === "postSisma" ? postSismaSenzaEffetto(p, attraversati) : null);
   if (motivoBlocco) avvisi.push(motivoBlocco);
   if (cond === "postSisma" && !motivoBlocco) avvisi.push(...postSismaParziale(p, attraversati));
   if (p.opera === "naturale" && ["quiescente", "attiva"].includes(p.statoPendio)) {
@@ -114,6 +117,7 @@ export function calcolaCondizione(p, cond, opz = {}) {
     successive: ricerca ? ricerca.successive.map((e) => ({ fs: e.fs, superficie: fuori(z, e.sup) })) : [],
     prove: ricerca ? ricerca.prove.map((e) => ({ fs: e.fs, superficie: fuori(z, e.sup) })) : [] };
 }
+const SPENCER_INSTABILE = "Spencer: denominatore di N minore di 0,2 in almeno un concio, FS non affidabile e in genere sovrastimato, nessun esito; rendere meno ripido il tratto di uscita";
 const SATURI = "Terreni saturi con a_max > 0,15 g: la norma richiede di considerare, nell'analisi statica successiva al sisma, l'incremento di pressione interstiziale o la riduzione di resistenza (NTC 2018, §7.11.3.5.2): compilare la condizione post-sisma";
 /** Post-sisma: il dato inserito (Δu sui terreni efficaci, riduzione sui terreni in c_u) deve agire sui terreni attraversati. */
 const tocca = (p, t) => (t.resistenza === "efficaci" ? p.postSisma?.deltaU > 0 : p.postSisma?.riduzioneCu > 0);
@@ -166,6 +170,7 @@ export function coefficienteCritico(p, opz = {}) {
   if (r.x === null) return { kc: null, errori: [r.segno < 0 ? "FS statico minore di 1 con valori caratteristici: k_c non definito" : "k_c non determinato: Spencer non convergente, FS discontinuo o k_c > 2"] };
   const s = minimo(z, t.sup, g, comb.map((c) => ({ kh: r.x, carichi: c })), "spencer");
   completa(t.sup, g, s.trazione); avvisi.push(...avvisiSpencer(s));
+  if (s.denominatoreMin < M_ALFA_MIN) avvisi.push("Spencer: denominatore di N minore di 0,2 in almeno un concio, k_c non affidabile");
   return chiudi(r.x, t.sup, "spencer");
 }
 
@@ -208,7 +213,8 @@ export function retroanalisi(p, { terreno, c }) {
   };
   const r = bisezione(f, 0.01, 60, 60);
   if (r.x === null) return { phi: null, metodo, errori: [r.segno > 0 ? "FS > 1 anche con φ′ quasi nullo: ridurre c′" : "Nessun φ′ tra 0 e 60° dà FS = 1 (oppure il FS non è calcolabile o è discontinuo)"] };
-  return { phi: r.x, c, metodo, errori: [], avvisi: [...val.avvisi, ...avvisoTratti(z, t), ...avvisoContatto(z, g)] };
+  const s = (f(r.x), minimo(z, t.sup, g, comb, metodo)), ins = metodo === "spencer" && s.denominatoreMin < M_ALFA_MIN ? ["Spencer: denominatore di N minore di 0,2 in almeno un concio, φ′ non affidabile"] : [];
+  return { phi: r.x, c, metodo, errori: [], avvisi: [...val.avvisi, ...avvisoTratti(z, t), ...avvisoContatto(z, g), ...C4(s.trazione), ...ins] };
 }
 
 /** Pendio indefinito per una condizione del progetto: p.pendioIndefinito = { beta, z, hw, terreno: id }. */

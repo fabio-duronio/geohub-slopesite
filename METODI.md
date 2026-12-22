@@ -23,7 +23,7 @@ Per ogni concio: base l inclinata di α (positiva se scende verso valle), V forz
 - **Bishop semplificato (1955).** N′ = [V − u·l·cosα − c′·l·sinα/F]/m_α, m_α = cosα + sinα·tanφ′/F; FS = Σ(c′·l + N′·tanφ′)·r / M. M è il momento motore attorno al centro di V, H e dell'acqua nella fessura; r è la distanza tra centro e punto medio della base. Le forze orizzontali entrano solo nel momento.
 - **Spencer (1967).** Forze d'interconcio X = λ·E. Con t = tanφ′/F e A = (c′ − u·tanφ′)·l/F:
   N = [V − A·sinα − λ·(H − A·cosα)] / [cosα + t·sinα + λ·(sinα − t·cosα)]; ΔE = H + N·sinα − T·cosα.
-  Per ogni λ si trova F per cui ΣΔE = 0; la soluzione è il λ per cui anche la somma dei momenti è nulla, cioè per cui i due FS coincidono. λ si cerca tra 0 e 1,5, poi tra 0 e −1 (con avviso). Senza soluzione: «non convergente» con il motivo, nessun FS. Se il denominatore di N è minore di 0,2 in almeno un concio, avviso: soluzione numericamente instabile.
+  Per ogni λ si trova F per cui ΣΔE = 0; la soluzione è il λ per cui anche la somma dei momenti è nulla, cioè per cui i due FS coincidono. λ si cerca tra 0 e 1,5, poi tra 0 e −1 (con avviso). Senza soluzione: «non convergente» con il motivo, nessun FS. Se il denominatore di N è minore di 0,2 in almeno un concio il FS è in genere sovrastimato (uscita troppo ripida): se decide Spencer il FS si mostra senza esito; se è solo confronto resta l'esito di Bishop, con avviso.
 - **k_c.** FS = 1, k_v = 0, valori caratteristici. Su cerchio l'equazione di Bishop con F = 1 è esplicita in k_h; con la ricerca è il minimo tra i cerchi provati; su poligonale si risolve con Spencer.
 - **Retroanalisi.** φ′ del terreno scelto per cui FS = 1 sulla superficie assegnata, con c′ fissato, in condizioni statiche.
 

@@ -5,7 +5,7 @@
 - Test: forme chiuse, casi pubblicati, norme, casi limite, ricalcolo indipendente in Python.
 - Validazione dei calcoli in quattro livelli (soluzioni analitiche, identità, casi pubblicati, sensibilità) con tabella in `docs/VALIDAZIONE.md`.
 - Superficie assegnata che delimita più volumi: calcolato quello di area maggiore, con avviso (prima il più lungo, senza avviso).
-- Avviso per le soluzioni di Spencer numericamente instabili.
+- Spencer con denominatore di N minore di 0,2: FS mostrato ma nessun esito.
 - Interfaccia: inserimento dati con avvio rapido e importazione (testo, CSV, DXF), calcolo in Web Worker, quadro delle condizioni, sezione con retini CARG e superfici colorate per FS, conci e forze, retroanalisi, pendio indefinito, sensibilità, file `.slopesite.json`, CSV dei conci, stampa A4.
 - Test dell'interfaccia in Node.js e nel browser.
 - Audit indipendente per metodo, per norme e per interfaccia e stampa. Formule invariate. Corretti, con test di regressione (`test/audit.test.mjs`):
@@ -18,4 +18,5 @@
   - strato debole attraversato da un solo concio; poligonale su un vertice del profilo;
   - ricerca più fitta (minimo mancato fino al 6,7 % con strati sottili); superfici elencate ricalcolate sullo stesso volume;
   - k_c e retroanalisi: un salto di FS non è più accettato come soluzione;
+  - Spencer: attrito azzerato per errore in conci compressi (57 casi su 1644 nel campione simulato);
   - stampa: ingressi come inseriti, data, fonte dei retini, coefficienti A2+M2.

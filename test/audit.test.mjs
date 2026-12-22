@@ -104,6 +104,15 @@ prova("pareti verticali", () => {
     ok(r.fs > 0 && aria.length === 0, `${nome}: ${aria.length} superfici nell'aria su ${r.prove.length}`);
   }
 });
+prova("Spencer", () => {
+  const p = naturale([terreno({ c: 0, phi: 34, gamma: 20, gammaSat: 22 })], P([[0, 20.2], [50.3, 20.2], [71.6, 0], [121.9, 0]]));
+  p.superficie = { tipo: "poligonale", punti: P([[43.8, 20.2], [60.9, 2.2], [67.1, 1.3], [69.1, 2.7]]) };
+  const r = calcolaCondizione(p, "statica");
+  ok(Math.abs(r.fs / 1.815 - 1) < 0.005, `conci compressi con attrito: FS ${r.fs}, risolutore indipendente 1,815`);
+  ok(r.esito === null && avvisa(r, /non affidabile/), "denominatore < 0,2: FS senza esito");
+  ok(r.conci.every((c) => Math.abs(c.Nefficace) < 1e9), "conci coerenti");
+  const q = progettoBase(); ok(calcolaCondizione(q, "statica").esito !== null, "Bishop di riferimento: esito presente");
+});
 prova("ingressi", () => {
   ok(normalizza({ superficie: { tipo: "cerchio", metodo: "fellenius" } }).superficie.metodo === "bishop", "Fellenius da file non decide l'esito");
   const f = progettoBase(); f.superficie.metodo = "fellenius"; ok(calcolaCondizione(f, "statica").metodo === "bishop", "Fellenius solo confronto anche nel motore");
