@@ -177,6 +177,20 @@ await page.click("#calcola"); await page.click("#interrompi");
 ok((await testo("#messaggio")).includes("interrotto") && await page.isHidden("#s-quadro"), "calcolo interrotto");
 await calcola(); ok(true, "dopo l'interruzione si ricalcola");
 
+// 11. Regressioni dell'audit: un testo non valido resta visibile e blocca il calcolo anche quando il modulo si ridisegna
+await page.selectOption("#esempi", "scavo");
+await campo("SLV-amax", "0,35x"); await page.check('[data-campo="fessura"]'); await page.uncheck('[data-campo="fessura"]');
+ok((await page.inputValue('[data-campo="SLV-amax"]')) === "0,35x" && await page.isDisabled("#calcola"), "numero non valido: resta e blocca dopo il ridisegno");
+await campo("SLV-amax", "0,35"); ok(await page.isEnabled("#calcola"), "numero corretto: calcolo sbloccato");
+const buono = await page.inputValue('[data-campo="profilo"]');
+await campo("profilo", buono + "\n70; dieci"); await page.click("#agg-carico");
+ok((await page.inputValue('[data-campo="profilo"]')).includes("dieci") && await page.isDisabled("#calcola"), "riga errata del profilo: resta e blocca");
+await campo("profilo", buono);
+ok(await page.evaluate(() => { const s = document.querySelector('[data-campo="opera"]'); s.focus(); s.dispatchEvent(new Event("change")); return document.activeElement.dataset.campo; }) === "opera", "fuoco conservato dopo il ridisegno");
+await page.click("#nuovo"); await page.selectOption('[data-campo="opera"]', "scavo_rilevato"); await page.selectOption('[data-campo="sup-tipo"]', "poligonale");
+await page.selectOption("#esempi", "scavo"); await page.fill(nel(0, "gamma"), "18,755");
+await calcola(); await page.evaluate(() => window.print());
+ok((await testo("#stampa")).includes("18,755") && (await testo("#stampa")).includes("elaborazione del") && (await testo("#stampa")).includes("CC BY 4.0"), "stampa: ingressi non arrotondati, data, fonte dei retini");
 ok(!errori.length, "errori del browser: " + errori.join(" | "));
 await browser.close(); server.close();
 console.log("ok interfaccia nel browser:", n, "controlli");
