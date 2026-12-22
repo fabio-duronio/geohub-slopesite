@@ -8,6 +8,7 @@
 - Spencer con denominatore di N minore di 0,2: FS mostrato ma nessun esito.
 - Interfaccia: inserimento dati con avvio rapido e importazione (testo, CSV, DXF), calcolo in Web Worker, quadro delle condizioni, sezione con retini CARG e superfici colorate per FS, conci e forze, retroanalisi, pendio indefinito, sensibilità, file `.slopesite.json`, CSV dei conci, stampa A4.
 - Test dell'interfaccia in Node.js e nel browser.
+- Identità comune alle app GeoHub: logo, icone, immagine di anteprima, licenza e citazione nel README, moduli per le segnalazioni.
 - Audit indipendente per metodo, per norme e per interfaccia e stampa. Formule invariate. Corretti, con test di regressione (`test/audit.test.mjs`):
   - superfici scartate per un carico variabile favorevole, con FS critico troppo alto;
   - zone di ricerca fuori dalla sezione accettate senza avviso;

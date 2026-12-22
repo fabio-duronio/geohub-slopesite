@@ -1,0 +1,21 @@
+name: Richiesta di funzionalità
+description: Proponi una nuova funzione o un miglioramento di SlopeSite
+title: "[Funzionalità] "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: esigenza
+    attributes:
+      label: Quale problema professionale vuoi risolvere?
+    validations:
+      required: true
+  - type: textarea
+    id: proposta
+    attributes:
+      label: Soluzione proposta
+    validations:
+      required: true
+  - type: input
+    id: fonte
+    attributes:
+      label: Riferimento normativo o pubblicazione (se pertinente)

@@ -4,6 +4,8 @@ Stabilità dei pendii in terra secondo le NTC 2018 e la Circolare 7/2019: pendio
 
 **[Apri l'app](https://fabio-duronio.github.io/geohub-slopesite/)** · versione 1.0.0 · gratuita e open source
 
+![SlopeSite](assets/og-image.png)
+
 Applicazione nel browser senza server: i dati restano sul dispositivo dell'utente. È uno strumento di calcolo: ipotesi, dati e uso dei risultati restano responsabilità del professionista. 
 
 **Da sapere prima dell'uso:**
@@ -30,8 +32,18 @@ Avviare un server locale nella cartella (`python3 -m http.server`) e aprire `htt
 
 Metodi, convenzioni e validazione: [METODI.md](METODI.md). Limiti residui, in una pagina: [docs/LIMITI-1.0.0.md](docs/LIMITI-1.0.0.md). Verifiche: `npm test` (Node.js 22, Python 3, Chrome; `npm install` per il test nel browser). Senza browser: `npm run test:senza-browser`, senza dipendenze.
 
-## Attribuzione
-Basato su SlopeSite di Fabio Duronio, geologo: https://github.com/fabio-duronio/geohub-slopesite. Retini: Simbologia / Dati cartografici ISPRA – Servizio Geologico d'Italia, Progetto CARG (CC BY 4.0).
+## Licenza e citazione
 
-## Licenza
-GNU AGPL v3 con termini aggiuntivi (attribuzione e nomi): vedi LICENSE e NOTICE.
+Copyright © 2026 Fabio Duronio, geologo. Licenza **GNU AGPL-3.0** con termini aggiuntivi ([LICENSE](LICENSE), [NOTICE](NOTICE)):
+
+- **Uso libero**, anche professionale, per relazioni, progetti e studi.
+- **Chi modifica o ridistribuisce** il codice, anche come servizio web, deve rilasciarlo con la stessa licenza e renderne disponibile il sorgente.
+- **Attribuzione obbligatoria**: le versioni derivate riportano nell'interfaccia "Basato su SlopeSite di Fabio Duronio, geologo" con il link a questo repository.
+- **Nomi**: "SlopeSite" e "GeoHub" non sono concessi in licenza; le versioni modificate usano un nome diverso.
+- **Licenze commerciali** diverse dalla AGPL sono disponibili su richiesta.
+
+Retini: Simbologia / Dati cartografici ISPRA – Servizio Geologico d'Italia, Progetto CARG (CC BY 4.0). Citazioni complete in [NOTICE](NOTICE).
+
+Per citare lo strumento: *Duronio F., SlopeSite (GeoHub-SlopeSite), stabilità dei pendii secondo NTC 2018, versione X.Y.Z, https://github.com/fabio-duronio/geohub-slopesite*.
+
+Per segnalare una discrepanza di calcolo o proporre una funzione: scheda [Issues](https://github.com/fabio-duronio/geohub-slopesite/issues/new/choose).

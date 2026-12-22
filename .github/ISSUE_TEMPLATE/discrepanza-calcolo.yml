@@ -1,0 +1,42 @@
+name: Discrepanza di calcolo
+description: Segnala una differenza tra i risultati di SlopeSite e un riferimento (pubblicazione o calcolo manuale)
+title: "[Discrepanza] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: Indica dati di input e valori a confronto. Il modo più semplice è allegare il file salvato dall'app («Salva file»).
+  - type: input
+    id: versione
+    attributes:
+      label: Versione di SlopeSite
+    validations:
+      required: true
+  - type: dropdown
+    id: metodo
+    attributes:
+      label: Metodo
+      options:
+        - Pendio indefinito
+        - Fellenius
+        - Bishop semplificato
+        - Spencer
+        - k_c o retroanalisi
+    validations:
+      required: true
+  - type: textarea
+    id: valori_app
+    attributes:
+      label: Valori ottenuti con SlopeSite
+    validations:
+      required: true
+  - type: textarea
+    id: valori_riferimento
+    attributes:
+      label: Valori di riferimento e loro fonte (con pagina, tabella o equazione)
+    validations:
+      required: true
+  - type: textarea
+    id: note
+    attributes:
+      label: Note e allegati
