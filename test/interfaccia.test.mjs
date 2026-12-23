@@ -7,9 +7,15 @@ import { validaProgetto } from "../modello/progetto.js";
 import { csvConci } from "../modello/csv.js";
 import { esegui, faldaTraslata } from "../app/calcoli.js";
 import { ESEMPI } from "../app/esempi.js";
+import { raggruppaAvvisi } from "../app/avvisi.js";
 let n = 0; const ok = (c, m) => { assert.ok(c, m); n++; };
 const eq = (a, b, m) => { assert.deepEqual(a, b, m); n++; };
 const P = (a) => a.map(([x, y]) => ({ x, y }));
+
+// Avvisi del quadro: ogni testo una volta sola, con le condizioni a cui si riferisce
+{ const g = raggruppaAvvisi([{ condizione: "statica", nome: "Statica", avvisi: ["A", "B"] }, { condizione: "SLV", nome: "Sismica SLV", avvisi: ["B", "C", "B"] }, { condizione: "SLD", nome: "Sismica SLD" }]);
+  eq(g.elenco, [{ n: 1, testo: "A", condizioni: ["Statica"] }, { n: 2, testo: "B", condizioni: ["Statica", "Sismica SLV"] }, { n: 3, testo: "C", condizioni: ["Sismica SLV"] }]);
+  eq(g.rimandi, { statica: [1, 2], SLV: [2, 3], SLD: [] }); }
 
 // Punti incollati
 for (const t of ["0;10\n5,5;8", "0\t10\n5,5\t8", "0 10\n5.5 8", "0,10\n5.5,8", "\uFEFFx;y\r\n0; 10\r\n\r\n5,5; 8\r\n"]) eq(leggiPunti(t).punti, P([[0, 10], [5.5, 8]]), JSON.stringify(t));

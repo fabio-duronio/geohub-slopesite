@@ -12,7 +12,7 @@ const P = (a) => a.map(([x, y]) => ({ x, y })), GW = 9.81;
 const FONTI = {
   chiusa: "forma chiusa, derivazione in METODI.md §3",
   acads: "Giam e Donald (1989), ACADS; citazione indiretta, pagina non verificata",
-  fk: "Fredlund e Krahn (1977), Can. Geotech. J. 14(3); citazione indiretta, pagina non verificata",
+  fk: "Fredlund e Krahn (1977), Can. Geotech. J. 14, 429–439; originale consultato: fig. 8 p. 435, tab. 2 p. 436",
 };
 
 export function esegui() {
@@ -127,7 +127,7 @@ export function esegui() {
   for (const c of FK.filter((x) => x.incerto)) {
     const [a, b] = c.sezioni.map((q) => fs(q, c.sup, "spencer").fs);
     righe.push({ livello: "c", caso: `Fredlund e Krahn, caso ${c.caso} (strato debole)`, metodo: "spencer", atteso: c.spencer, app: [b, a], scarto: null, tol: TOL.fk, fonte: FONTI.fk,
-      dati: "spessore dello strato debole non indicato dalle fonti disponibili: calcolato con 1 e 0,1 ft", esito: "non concludente" });
+      dati: "spessore dello strato debole non quotato nell'articolo: calcolato con 1 e 0,1 ft", esito: "non concludente" });
   }
 
   // ——— d) Sensibilità: superficie assegnata e superficie critica cercata ———

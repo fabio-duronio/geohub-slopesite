@@ -8,7 +8,7 @@ import { scarpata } from "../moduli/geometria.js";
 import { GENESI, ETICHETTE_GENESI } from "../modello/genesi.js";
 import { GAMMA_W, M_ALFA_MIN, SPESSORE_MIN_M } from "../moduli/costanti.js";
 
-export const VERSIONE_APP = "1.0.0";
+export const VERSIONE_APP = "1.1.0";
 export const URL_SORGENTE = "https://github.com/fabio-duronio/geohub-slopesite";
 export const AVVERTENZA = "L'app è uno strumento di calcolo: non sostituisce il modello geologico e geotecnico né il giudizio del professionista, che resta responsabile dei dati inseriti, delle ipotesi e dell'uso dei risultati.";
 export const IPOTESI = Object.freeze([
@@ -27,7 +27,7 @@ export const LIMITI = Object.freeze([
   "Nessuna stima automatica di Δu o della riduzione di resistenza ciclica.",
   "Scavi a fronte verticale oltre 2 m con permanenza di personale e scavi vicini a manufatti: serve una struttura di sostegno (NTC 2018, §6.8.6.2), non trattata.",
   "Fasi costruttive, spostamenti in esercizio, influenza dello scavo o del rilevato sul versante e stabilità alla liquefazione: verifiche a parte.",
-  "Validazione non completa: casi pubblicati citati in forma indiretta (originali non consultati), tre casi con strato debole di Fredlund e Krahn (1977) non conclusivi, nessun esempio risolto di manuale.",
+  "Validazione non completa: casi ACADS citati in forma indiretta (originale non consultato), tre casi con strato debole di Fredlund e Krahn (1977) non conclusivi, nessun esempio risolto di manuale.",
 ]);
 
 const coppie = (righe) => el("table", { class: "kv" }, el("tbody", {}, ...righe.filter(Boolean).map(([k, v]) => el("tr", {}, el("th", {}, k), el("td", {}, v)))));

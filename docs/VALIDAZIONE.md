@@ -4,7 +4,7 @@ Documento generato da `npm run validazione`. I valori attesi vengono da forme ch
 
 **Esito: 62 controlli, 59 superati, 0 falliti, 3 non concludenti.**
 
-**La validazione non è completa.** I casi 2, 4 e 6 di Fredlund e Krahn (1977) non sono conclusivi, i casi pubblicati sono noti da fonte secondaria e non è incluso alcun esempio risolto di manuale. Questi controlli non dimostrano la correttezza in ogni condizione d'uso.
+**La validazione non è completa.** I casi 2, 4 e 6 di Fredlund e Krahn (1977) non sono conclusivi, i casi ACADS sono noti da fonte secondaria e non è incluso alcun esempio risolto di manuale. Questi controlli non dimostrano la correttezza in ogni condizione d'uso.
 
 ## a) Soluzioni analitiche
 Il valore atteso è calcolato nel test con la forma chiusa indicata.
@@ -69,25 +69,25 @@ Dati di ingresso (m, kPa, kN/m³ se non indicato):
 - Rotazione di 8° con la gravità, φ = 0: gravità ruotata resa con k_h = sinψ e k_v = cosψ − 1
 
 ## c) Casi pubblicati
-I dati e i valori sono noti da raccolte di verifica pubblicate da terzi; gli originali non sono stati consultati.
+Fredlund e Krahn: dati e valori riscontrati sull'articolo originale. ACADS: noti da raccolte di verifica pubblicate da terzi, originale non consultato.
 
 | Caso | Metodo | FS atteso | FS app | Scarto | Tolleranza | Esito | Fonte |
 |---|---|---|---|---|---|---|---|
 | ACADS 1(a), omogeneo | Bishop, critica cercata | 1,000 | 0,9851 | −1,487 % | ±2 % | superato | Giam e Donald (1989), ACADS; citazione indiretta, pagina non verificata |
 | ACADS 1(c), tre strati | Bishop, critica cercata | 1,390 | 1,4030 | 0,932 % | ±2 % | superato | Giam e Donald (1989), ACADS; citazione indiretta, pagina non verificata |
 | ACADS 1(d), tre strati, k_h 0,15 | Bishop, critica cercata | 1,000 | 1,0130 | 1,298 % | ±2 % | superato | Giam e Donald (1989), ACADS; citazione indiretta, pagina non verificata |
-| Fredlund e Krahn, caso 1 (asciutto) | Fellenius | 1,928 | 1,9285 | 0,027 % | ±1 % | superato | Fredlund e Krahn (1977), Can. Geotech. J. 14(3); citazione indiretta, pagina non verificata |
-| Fredlund e Krahn, caso 1 (asciutto) | Bishop | 2,080 | 2,0829 | 0,141 % | ±1 % | superato | Fredlund e Krahn (1977), Can. Geotech. J. 14(3); citazione indiretta, pagina non verificata |
-| Fredlund e Krahn, caso 1 (asciutto) | Spencer | 2,073 | 2,0761 | 0,149 % | ±1 % | superato | Fredlund e Krahn (1977), Can. Geotech. J. 14(3); citazione indiretta, pagina non verificata |
-| Fredlund e Krahn, caso 3 (r_u 0,25) | Fellenius | 1,607 | 1,6082 | 0,073 % | ±1 % | superato | Fredlund e Krahn (1977), Can. Geotech. J. 14(3); citazione indiretta, pagina non verificata |
-| Fredlund e Krahn, caso 3 (r_u 0,25) | Bishop | 1,766 | 1,7697 | 0,209 % | ±1 % | superato | Fredlund e Krahn (1977), Can. Geotech. J. 14(3); citazione indiretta, pagina non verificata |
-| Fredlund e Krahn, caso 3 (r_u 0,25) | Spencer | 1,761 | 1,7642 | 0,184 % | ±1 % | superato | Fredlund e Krahn (1977), Can. Geotech. J. 14(3); citazione indiretta, pagina non verificata |
-| Fredlund e Krahn, caso 5 (linea piezometrica) | Fellenius | 1,693 | 1,6940 | 0,059 % | ±1 % | superato | Fredlund e Krahn (1977), Can. Geotech. J. 14(3); citazione indiretta, pagina non verificata |
-| Fredlund e Krahn, caso 5 (linea piezometrica) | Bishop | 1,834 | 1,8375 | 0,192 % | ±1 % | superato | Fredlund e Krahn (1977), Can. Geotech. J. 14(3); citazione indiretta, pagina non verificata |
-| Fredlund e Krahn, caso 5 (linea piezometrica) | Spencer | 1,830 | 1,8326 | 0,144 % | ±1 % | superato | Fredlund e Krahn (1977), Can. Geotech. J. 14(3); citazione indiretta, pagina non verificata |
-| Fredlund e Krahn, caso 2 (strato debole) | Spencer | 1,373 | 1,332 – 1,398 | — | ±1 % | non concludente | Fredlund e Krahn (1977), Can. Geotech. J. 14(3); citazione indiretta, pagina non verificata |
-| Fredlund e Krahn, caso 4 (strato debole) | Spencer | 1,118 | 1,087 – 1,146 | — | ±1 % | non concludente | Fredlund e Krahn (1977), Can. Geotech. J. 14(3); citazione indiretta, pagina non verificata |
-| Fredlund e Krahn, caso 6 (strato debole) | Spencer | 1,245 | 1,215 – 1,275 | — | ±1 % | non concludente | Fredlund e Krahn (1977), Can. Geotech. J. 14(3); citazione indiretta, pagina non verificata |
+| Fredlund e Krahn, caso 1 (asciutto) | Fellenius | 1,928 | 1,9285 | 0,027 % | ±1 % | superato | Fredlund e Krahn (1977), Can. Geotech. J. 14, 429–439; originale consultato: fig. 8 p. 435, tab. 2 p. 436 |
+| Fredlund e Krahn, caso 1 (asciutto) | Bishop | 2,080 | 2,0829 | 0,141 % | ±1 % | superato | Fredlund e Krahn (1977), Can. Geotech. J. 14, 429–439; originale consultato: fig. 8 p. 435, tab. 2 p. 436 |
+| Fredlund e Krahn, caso 1 (asciutto) | Spencer | 2,073 | 2,0761 | 0,149 % | ±1 % | superato | Fredlund e Krahn (1977), Can. Geotech. J. 14, 429–439; originale consultato: fig. 8 p. 435, tab. 2 p. 436 |
+| Fredlund e Krahn, caso 3 (r_u 0,25) | Fellenius | 1,607 | 1,6082 | 0,073 % | ±1 % | superato | Fredlund e Krahn (1977), Can. Geotech. J. 14, 429–439; originale consultato: fig. 8 p. 435, tab. 2 p. 436 |
+| Fredlund e Krahn, caso 3 (r_u 0,25) | Bishop | 1,766 | 1,7697 | 0,209 % | ±1 % | superato | Fredlund e Krahn (1977), Can. Geotech. J. 14, 429–439; originale consultato: fig. 8 p. 435, tab. 2 p. 436 |
+| Fredlund e Krahn, caso 3 (r_u 0,25) | Spencer | 1,761 | 1,7642 | 0,184 % | ±1 % | superato | Fredlund e Krahn (1977), Can. Geotech. J. 14, 429–439; originale consultato: fig. 8 p. 435, tab. 2 p. 436 |
+| Fredlund e Krahn, caso 5 (linea piezometrica) | Fellenius | 1,693 | 1,6940 | 0,059 % | ±1 % | superato | Fredlund e Krahn (1977), Can. Geotech. J. 14, 429–439; originale consultato: fig. 8 p. 435, tab. 2 p. 436 |
+| Fredlund e Krahn, caso 5 (linea piezometrica) | Bishop | 1,834 | 1,8375 | 0,192 % | ±1 % | superato | Fredlund e Krahn (1977), Can. Geotech. J. 14, 429–439; originale consultato: fig. 8 p. 435, tab. 2 p. 436 |
+| Fredlund e Krahn, caso 5 (linea piezometrica) | Spencer | 1,830 | 1,8326 | 0,144 % | ±1 % | superato | Fredlund e Krahn (1977), Can. Geotech. J. 14, 429–439; originale consultato: fig. 8 p. 435, tab. 2 p. 436 |
+| Fredlund e Krahn, caso 2 (strato debole) | Spencer | 1,373 | 1,332 – 1,398 | — | ±1 % | non concludente | Fredlund e Krahn (1977), Can. Geotech. J. 14, 429–439; originale consultato: fig. 8 p. 435, tab. 2 p. 436 |
+| Fredlund e Krahn, caso 4 (strato debole) | Spencer | 1,118 | 1,087 – 1,146 | — | ±1 % | non concludente | Fredlund e Krahn (1977), Can. Geotech. J. 14, 429–439; originale consultato: fig. 8 p. 435, tab. 2 p. 436 |
+| Fredlund e Krahn, caso 6 (strato debole) | Spencer | 1,245 | 1,215 – 1,275 | — | ±1 % | non concludente | Fredlund e Krahn (1977), Can. Geotech. J. 14, 429–439; originale consultato: fig. 8 p. 435, tab. 2 p. 436 |
 
 Dati di ingresso (m, kPa, kN/m³ se non indicato):
 - ACADS 1(a), omogeneo: c′ 3 kPa, φ′ 19,6°, γ 20
@@ -96,9 +96,9 @@ Dati di ingresso (m, kPa, kN/m³ se non indicato):
 - Fredlund e Krahn, caso 1 (asciutto): H 40 ft, pendio 2:1, c′ 600 psf, φ′ 20°, γ 120 pcf; centro (120; 90) ft, R 80 ft
 - Fredlund e Krahn, caso 3 (r_u 0,25): H 40 ft, pendio 2:1, c′ 600 psf, φ′ 20°, γ 120 pcf; centro (120; 90) ft, R 80 ft
 - Fredlund e Krahn, caso 5 (linea piezometrica): H 40 ft, pendio 2:1, c′ 600 psf, φ′ 20°, γ 120 pcf; centro (120; 90) ft, R 80 ft
-- Fredlund e Krahn, caso 2 (strato debole): spessore dello strato debole non indicato dalle fonti disponibili: calcolato con 1 e 0,1 ft
-- Fredlund e Krahn, caso 4 (strato debole): spessore dello strato debole non indicato dalle fonti disponibili: calcolato con 1 e 0,1 ft
-- Fredlund e Krahn, caso 6 (strato debole): spessore dello strato debole non indicato dalle fonti disponibili: calcolato con 1 e 0,1 ft
+- Fredlund e Krahn, caso 2 (strato debole): spessore dello strato debole non quotato nell'articolo: calcolato con 1 e 0,1 ft
+- Fredlund e Krahn, caso 4 (strato debole): spessore dello strato debole non quotato nell'articolo: calcolato con 1 e 0,1 ft
+- Fredlund e Krahn, caso 6 (strato debole): spessore dello strato debole non quotato nell'articolo: calcolato con 1 e 0,1 ft
 
 ## d) Sensibilità
 Un solo parametro varia alla volta; FS deve crescere o calare sempre. Base: c′ 10 kPa, φ′ 24°, falda a quota 15 m, k_h 0,05.
@@ -157,8 +157,8 @@ Il FS critico è un **minimo numerico**, il più basso tra le superfici provate:
 L'app non riconosce questi casi e non li segnala uno per uno. Con strati deboli sottili o inclinati ripetere la ricerca con zone di ingresso e uscita o con il punto obbligato, oppure assegnare una poligonale nello strato.
 
 ## Limiti della validazione
-- ACADS e Fredlund e Krahn: citazioni indirette. Pagine e dati vanno riscontrati sugli originali.
-- Fredlund e Krahn, casi 2, 4 e 6: lo spessore dello strato debole non è indicato dalle fonti disponibili e cambia FS di circa il 5 %. I valori non validano il calcolo.
+- ACADS: citazione indiretta. Pagine e dati vanno riscontrati sull'originale.
+- Fredlund e Krahn, casi 2, 4 e 6: lo spessore dello strato debole non è quotato nell'articolo e cambia FS di circa il 5 %. Con lo spessore letto a occhio dalla figura 8 (circa 1 ft) FS risulta dal 2,4 al 3,0 % sotto i valori pubblicati, fuori tolleranza. I casi non validano il calcolo.
 - Convenzione C4: dove N′ < 0 l'attrito è nullo e non negativo, quindi FS può risultare leggermente più alto (0,18 % nel cuneo qui sopra). L'app lo segnala con un avviso.
 - Nessun esempio risolto di manuale è incluso: non ne è disponibile uno con dati, pagina e risultato verificati.
 - Senza un caso pubblicato: sovraccarichi, fessura di trazione, acqua libera, k_c. Sono coperti solo da forme chiuse e dal ricalcolo indipendente in Python (`test/verifica_motore.py`).

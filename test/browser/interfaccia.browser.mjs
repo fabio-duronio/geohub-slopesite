@@ -24,6 +24,18 @@ const errori = []; page.on("pageerror", (e) => errori.push(e.message));
 page.on("response", (r) => r.status() >= 400 && !r.url().endsWith("/favicon.ico") && errori.push(`${r.status()} ${r.url()}`));
 page.on("console", (m) => m.type() === "error" && !m.text().startsWith("Failed to load resource") && errori.push(m.text()));
 page.on("dialog", (d) => d.accept());
+// 1.1: i campi stanno in schede e nelle righe apribili; prima di agire si mostra quello che si sta per toccare
+const scopri = (s) => page.evaluate((s) => {
+  const x = document.querySelector(s); if (!x) return;
+  const scheda = x.closest('#colonna-dati [id^="s-"], #colonna-dati [role="tabpanel"]')?.closest('[role="tabpanel"]');
+  if (scheda?.hidden) document.querySelector(`[aria-controls="${scheda.id}"]`).click();
+  const d = x.closest("tr.dettagli");
+  if (d?.hidden) d.closest("tbody").querySelector("button.apri").click();
+}, s);
+for (const nome of ["fill", "selectOption", "check", "uncheck", "click", "press"]) {
+  const azione = page[nome].bind(page);
+  page[nome] = async (s, ...resto) => { if (!s.includes(">>")) await scopri(s); return azione(s, ...resto); };
+}
 await page.addInitScript(() => { window.print = () => window.dispatchEvent(new Event("beforeprint")); });
 await page.goto(`http://127.0.0.1:${server.address().port}/index.html`);
 const cartella = mkdtempSync(join(tmpdir(), "slopesite-"));
@@ -32,14 +44,18 @@ const testo = (s) => page.textContent(s);
 const campo = (id, v) => page.fill(`[data-campo="${id}"]`, v);
 const nel = (i, id) => `[data-terreno="${i}"] [data-campo="${id}"]`;
 const calcola = async () => { await page.click("#calcola"); await page.waitForSelector("table.quadro", { timeout: 90000 }); };
-const cella = (c, riga) => page.evaluate(([c, riga]) => [...document.querySelectorAll("#quadro tbody tr")]
-  .find((tr) => tr.cells[0].textContent === riga).querySelector(`td[data-cond="${c}"]`).textContent, [c, riga]);
+// «Errori e avvisi»: errori nella cella, avvisi numerati nell'elenco sotto la tabella (la cella vi rimanda)
+const cella = (c, riga) => page.evaluate(([c, riga]) => {
+  const td = [...document.querySelectorAll("#quadro tbody tr")].find((tr) => tr.cells[0].textContent === riga).querySelector(`td[data-cond="${c}"]`);
+  const r = td.querySelector(".rimando"), numeri = r ? r.textContent.match(/\d+/g) : [];
+  return td.textContent + numeri.map((n) => " " + document.querySelector(`#quadro .elenco-avvisi li[value="${n}"]`).textContent).join("");
+}, [c, riga]);
 const scarica = async (s) => { const [d] = await Promise.all([page.waitForEvent("download"), page.click(s)]); const f = join(cartella, d.suggestedFilename()); await d.saveAs(f); return f; };
 
 // 1. Il tipo di verifica è la prima scelta
 ok(await page.isHidden("#dati") && await page.isDisabled("#stampa-avvia"), "senza tipo di verifica non si inserisce nulla");
 await page.selectOption('[data-campo="opera"]', "scavo_rilevato");
-ok(await page.isVisible("#dati") && await page.isDisabled("#calcola"), "dati visibili, calcolo bloccato dagli errori");
+ok(await page.getAttribute("#dati", "hidden") === null && await page.isDisabled("#calcola"), "dati visibili, calcolo bloccato dagli errori");
 ok((await testo("#errori")).includes("Profilo: servono almeno 2 punti"), "errori del motore visibili");
 ok(await page.$$eval("#dati input", (i) => i.filter((x) => !["r-H"].includes(x.id) && x.type === "text" && !["passo-c", "passo-phi", "passo-falda", "conci"].includes(x.dataset.campo)).every((x) => x.value === "")), "nessun valore proposto");
 
@@ -187,6 +203,7 @@ const buono = await page.inputValue('[data-campo="profilo"]');
 await campo("profilo", buono + "\n70; dieci"); await page.click("#agg-carico");
 ok((await page.inputValue('[data-campo="profilo"]')).includes("dieci") && await page.isDisabled("#calcola"), "riga errata del profilo: resta e blocca");
 await campo("profilo", buono);
+await scopri('[data-campo="opera"]');
 ok(await page.evaluate(() => { const s = document.querySelector('[data-campo="opera"]'); s.focus(); s.dispatchEvent(new Event("change")); return document.activeElement.dataset.campo; }) === "opera", "fuoco conservato dopo il ridisegno");
 await page.click("#nuovo"); await page.selectOption('[data-campo="opera"]', "scavo_rilevato"); await page.selectOption('[data-campo="sup-tipo"]', "poligonale");
 await page.selectOption("#esempi", "scavo"); await page.fill(nel(0, "gamma"), "18,755");
@@ -218,6 +235,12 @@ for (const [v, fs, es] of [["0", "1,22", "verifica soddisfatta"], ["0,2", "1,2",
   await page.evaluate(() => window.print());
   const riga = await page.locator("#stampa table.carichi-st tbody tr").first().locator("td").allTextContents();
   ok(riga.at(-1) === v && riga.at(-2).includes("§5.1.3.12") && (await testo("#stampa")).includes("scritti per i ponti"), "stampa: ψ₂ = " + v + ", fonte e avviso dei ponti " + riga);
+}
+// Avvisi raggruppati: nessun testo ripetuto, a video e in stampa
+for (const dove of ["#quadro", "#stampa"]) {
+  await page.evaluate(() => window.print());
+  const v = await page.$$eval(dove + " .elenco-avvisi li", (l) => l.map((x) => x.textContent.slice(x.querySelector(".condizioni").textContent.length)));
+  ok(v.length > 0 && new Set(v).size === v.length && (await page.$$(dove + " table.quadro ul.avvisi")).length === 0, dove + ": ogni avviso una sola volta");
 }
 // stampa: numeri dei carichi interi anche con nomi lunghi; ψ₂ mancante con avviso dei ponti
 await page.fill('.carichi [data-campo="nome"]', "Rilevato stradale provinciale con corsia di emergenza e banchina laterale"); await page.fill('.carichi [data-campo="q"]', "10,25"); await page.fill('.carichi [data-campo="psi2"]', "0,35"); await calcola(); await page.evaluate(() => window.print());

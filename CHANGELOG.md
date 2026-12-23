@@ -1,5 +1,23 @@
 # Novità
 
+## 1.1.0 – 23/12/2026
+- Disposizione: su schermo largo dati a sinistra e, a destra, sezione, FS, esito e stato del calcolo sempre in vista; sotto 1100 px una colonna.
+- Dati in schede, con segno sulla scheda che contiene errori; il clic sull'errore apre il campo. Barra dei comandi fissa.
+- Terreni in tabella, una riga ciascuno, con i dettagli apribili; tinta diversa per strato quando manca la natura.
+- Punti di profilo, basi e linea piezometrica in tabella.
+- «Modifica sulla sezione», con mouse o penna: trascinamento, doppio clic per aggiungere, clic destro per eliminare.
+- Annulla e Ripeti (Ctrl+Z, Ctrl+Y).
+- Nota a video quando la base di uno strato esce dal terreno.
+- Sezione: zoom fino a ×20 (rotella, +, −, «Adatta») e spostamento della vista; scala verticale ×1, ×2, ×5; coordinate sotto il cursore.
+- Modifica sulla sezione: aggancio a punti e linee, disegno di una linea nuova, spostamento verticale di un'intera linea.
+- Motore di calcolo, formule, formato del file e contenuto della stampa invariati.
+
+## 1.0.1 – 23/12/2026, pubblicata insieme alla 1.1.0
+- Quadro delle condizioni, a video e in stampa: ogni avviso è scritto una sola volta sotto la tabella, numerato, con le condizioni a cui si riferisce. Gli errori restano nella colonna.
+- Etichette di riga del quadro allineate in alto (su schermo stretto finivano a metà riga).
+- Validazione: Fredlund e Krahn (1977) riscontrato sull'articolo originale (fig. 8, tab. 2). I casi 2, 4 e 6 restano non conclusivi.
+- Formule invariate.
+
 ## 1.0.0 – 22/12/2026
 - Motore di calcolo: pendio indefinito, Fellenius, Bishop semplificato, Spencer; ricerca del cerchio critico; azione sismica e regole NTC 2018; k_c e retroanalisi.
 - Test: forme chiuse, casi pubblicati, norme, casi limite, ricalcolo indipendente in Python.

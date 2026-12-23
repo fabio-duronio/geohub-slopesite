@@ -2,7 +2,7 @@
 
 Stabilità dei pendii in terra secondo le NTC 2018 e la Circolare 7/2019: pendio indefinito ed equilibrio limite, in condizioni statiche, sismiche pseudostatiche e post-sisma.
 
-**[Apri l'app](https://fabio-duronio.github.io/geohub-slopesite/)** · versione 1.0.0 · gratuita e open source
+**[Apri l'app](https://fabio-duronio.github.io/geohub-slopesite/)** · versione 1.1.0 · gratuita e open source
 
 ![SlopeSite](assets/og-image.png)
 
@@ -18,6 +18,7 @@ Avviare un server locale nella cartella (`python3 -m http.server`) e aprire `htt
 
 1. Scegliere il tipo di verifica: pendio naturale, oppure fronte di scavo o rilevato.
 2. Inserire il profilo: a mano, con l'avvio rapido, incollando due colonne (distanza e quota) o da DXF testuale (linee e polilinee), con anteprima.
+   La sezione si ingrandisce e si sposta (scala verticale ×1, ×2, ×5); con «Modifica sulla sezione» i punti di profilo, strati e linea piezometrica si trascinano, si aggiungono e si eliminano, con Annulla e Ripeti (mouse o penna).
 3. Inserire terreni, falda, carichi, fessura, acqua libera, azione sismica e soglie. L'app non propone valori geotecnici.
 4. «Calcola»: quadro delle condizioni, sezione con la superficie critica, le 10 successive e le superfici provate, conci, superfici scartate, k_c. A parte: retroanalisi, pendio indefinito, sensibilità.
 5. Salvare il file `.slopesite.json` (solo ingressi: all'apertura si ricalcola), esportare il CSV dei conci, stampare in A4.
