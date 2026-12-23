@@ -8,10 +8,10 @@ import { scarpata } from "../moduli/geometria.js";
 import { GENESI, ETICHETTE_GENESI } from "../modello/genesi.js";
 import { GAMMA_W, M_ALFA_MIN, SPESSORE_MIN_M } from "../moduli/costanti.js";
 
-export const VERSIONE_APP = "1.1.0";
-export const URL_SORGENTE = "https://github.com/fabio-duronio/geohub-slopesite";
-export const AVVERTENZA = "L'app è uno strumento di calcolo: non sostituisce il modello geologico e geotecnico né il giudizio del professionista, che resta responsabile dei dati inseriti, delle ipotesi e dell'uso dei risultati.";
-export const IPOTESI = Object.freeze([
+export const VERSIONE_APP = "1.1.1";
+const URL_SORGENTE = "https://github.com/fabio-duronio/geohub-slopesite";
+const AVVERTENZA = "L'app è uno strumento di calcolo: non sostituisce il modello geologico e geotecnico né il giudizio del professionista, che resta responsabile dei dati inseriti, delle ipotesi e dell'uso dei risultati.";
+const IPOTESI = Object.freeze([
   "Sezione bidimensionale, forze per metro di larghezza; equilibrio limite su conci con base rettilinea.",
   "Bishop semplificato (1955) di riferimento per i cerchi, salvo scelta di Spencer; Fellenius (1936) solo per confronto; Spencer (1967) per le superfici poligonali e per confronto sui cerchi.",
   `Pressioni interstiziali da linea piezometrica (u = γw·h verticale, γw = ${testo(GAMMA_W)} kN/m³) o da r_u; nessuna suzione.`,
@@ -19,7 +19,7 @@ export const IPOTESI = Object.freeze([
   "Sovraccarichi verticali: si provano le combinazioni di quote favorevoli e sfavorevoli e vale il FS minore.",
   "Sisma pseudostatico: k_h = β_s·a_max/g, k_v = ±0,5·k_h, inerzia sul peso totale e sui sovraccarichi; le pressioni interstiziali non cambiano.",
 ]);
-export const LIMITI = Object.freeze([
+const LIMITI = Object.freeze([
   "Terreni; esclusi muri, paratie, opere di stabilizzazione, pendii in roccia, filtrazione e metodo degli spostamenti.",
   "Carichi G2: in sismica e post-sisma contati per intero anche se favorevoli (scelta dell'app; il §2.5.3 delle NTC 2018 li fa omettere «se del caso»). Se il carico è favorevole non è cautelativo.",
   "Ricerca automatica solo su superfici circolari; le poligonali si assegnano. Il minimo trovato è numerico e non garantito: con strati deboli sottili o inclinati verificare anche con una poligonale assegnata nello strato.",

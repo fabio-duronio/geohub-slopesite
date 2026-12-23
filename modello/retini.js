@@ -6,7 +6,6 @@
 // Geometria in mm come nella libreria; colore secondo la genesi dello strato (v1.0, modello/genesi.js), nero se non indicata.
 // Il riconoscimento dalla natura è una convenzione di visualizzazione, non una classificazione geologica.
 
-export const SIGLE = Object.freeze({ G: "ghiaia", S: "sabbia", L: "limo", A: "argilla", T: "torba", B: "blocchi" });
 
 // Parole intere riconosciute (minuscole, senza accenti): sostantivi e aggettivi del litotipo.
 const PAROLE = [
@@ -45,7 +44,7 @@ const COPPIE = new Map(Object.keys(RETINI).filter((k) => k.includes("/")).map((k
 const normalizza = (t) => String(t ?? "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 
 /** Natura (testo libero) → componenti riconosciute nell'ordine del testo e retino CARG, oppure il motivo del mancato riconoscimento. */
-export function riconosciNatura(natura) {
+function riconosciNatura(natura) {
   const componenti = [];
   for (const parola of normalizza(natura).split(/[^a-z]+/)) {
     const k = PAROLE.find(([re]) => re.test(parola))?.[1];
@@ -61,7 +60,7 @@ export function riconosciNatura(natura) {
 // Scelta del retino per strato (v0.5.1, campo facoltativo `retino_carg` del file): assente o null = automatico dalla natura;
 // «nessuno» = fascia bianca senza avviso; una sigla di RETINI = retino scelto dal geologo, che prevale sulla natura.
 export const RETINO_NESSUNO = "nessuno";
-export const SCELTE_RETINO = Object.freeze([...Object.keys(RETINI), RETINO_NESSUNO]);
+const SCELTE_RETINO = Object.freeze([...Object.keys(RETINI), RETINO_NESSUNO]);
 export const sceltaRetinoValida = (v) => v === undefined || v === null || SCELTE_RETINO.includes(v);
 
 /** Retino di uno strato: { retino, motivo, origine } con origine «scelto», «nessuno» o «natura» (riconoscimento automatico). */

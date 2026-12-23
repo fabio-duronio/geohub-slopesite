@@ -1,6 +1,6 @@
 // GeoHub-SlopeSite — CSV dei conci: separatore «;», virgola decimale, BOM per Excel.
 // Copyright (C) 2026 Fabio Duronio — AGPL-3.0 con i termini aggiuntivi del file NOTICE.
-export const COLONNE = Object.freeze([
+const COLONNE = Object.freeze([
   ["n", "concio", 0], ["x", "x (m)", 3], ["xMonte", "x monte (m)", 3], ["xValle", "x valle (m)", 3], ["b", "b (m)", 3], ["h", "h (m)", 3],
   ["yBase", "quota base (m)", 3], ["alfa", "α (°)", 2], ["l", "l (m)", 3], ["terreno", "terreno", null], ["W", "W (kN/m)", 2], ["V", "V (kN/m)", 2],
   ["H", "H (kN/m)", 2], ["u", "u (kPa)", 2], ["Nefficace", "N′ (kN/m)", 2], ["cl", "c·l (kN/m)", 2], ["tanPhi", "tan φ", 4],

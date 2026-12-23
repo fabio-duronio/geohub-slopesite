@@ -9,7 +9,7 @@ import { creaConci } from "./conci.js";
 import { SPESSORE_MIN_M, N_SUCCESSIVE, CONCI } from "./costanti.js";
 
 export const MOTIVI = Object.freeze(["spessore minimo", "m_alfa", "mancata convergenza", "momento motore non positivo", "fuori sezione", "vincoli", "fessura"]);
-export const GRIGLIA = Object.freeze({ punti: 48, frecce: 20, avvii: 24 }); // confronto con una ricerca indipendente: METODI.md §4;
+const GRIGLIA = Object.freeze({ punti: 48, frecce: 20, avvii: 24 }); // confronto con una ricerca indipendente: METODI.md §4;
 
 /** Cerchio per ingresso, uscita e freccia relativa t (0–1], oppure per il punto di passaggio obbligato. */
 export function cerchio(I, U, t, passaggio) {

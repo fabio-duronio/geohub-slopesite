@@ -1,5 +1,11 @@
 # Novità
 
+## 1.1.1 – 23/12/2026
+- Pulizia del codice: rimosse due costanti non usate ed esportazioni superflue.
+- README con le sezioni «Cosa fa», «Come si usa», «Perimetro d’uso», «Documentazione».
+- Limiti residui in `docs/LIMITI.md`.
+- Motore di calcolo, formule, formato del file e contenuto della stampa invariati.
+
 ## 1.1.0 – 23/12/2026
 - Disposizione: su schermo largo dati a sinistra e, a destra, sezione, FS, esito e stato del calcolo sempre in vista; sotto 1100 px una colonna.
 - Dati in schede, con segno sulla scheda che contiene errori; il clic sull'errore apre il campo. Barra dei comandi fissa.

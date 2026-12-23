@@ -8,7 +8,6 @@ import { MOTIVI } from "../moduli/ricerca.js";
 
 export const METODI_NOMI = Object.freeze({ fellenius: "Fellenius (solo confronto)", bishop: "Bishop semplificato", spencer: "Spencer", indefinito: "pendio indefinito" });
 const MOTIVI_NOMI = { m_alfa: "m_α < 0,2" };
-export const ORDINE = Object.keys(CONDIZIONI);
 
 export function esitoTesto(r) {
   if (r.fs === null || r.fs === undefined) return "non calcolata";
@@ -89,7 +88,7 @@ export function tabellaConci(conci, nomeTerreno, scelto) {
   return t;
 }
 
-export const PARAMETRI_SENS = Object.freeze({ c: "c′ e c_u (%)", phi: "φ′ (°)", falda: "quota della falda (m)", ru: "r_u" });
+const PARAMETRI_SENS = Object.freeze({ c: "c′ e c_u (%)", phi: "φ′ (°)", falda: "quota della falda (m)", ru: "r_u" });
 export function tabellaSensibilita(s) {
   return tabella("sensibilita", ["Parametro variato", "Variazione", "FS", "Errori e avvisi"], s.punti.map((v) =>
     [PARAMETRI_SENS[v.parametro], (v.valore > 0 ? "+" : "") + num(v.valore, v.parametro === "ru" ? 2 : 1), v.fs === null ? "nessun FS" : numFS(v.fs), [...v.errori, ...v.avvisi].join(" · ")]));

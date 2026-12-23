@@ -2,11 +2,11 @@
 // ricerca del cerchio critico, e carico G2 a valle su terreno tenero. Solo avvisi: nessun FS e nessun esito cambia.
 // Copyright (C) 2026 Fabio Duronio — AGPL-3.0 con i termini aggiuntivi del file NOTICE.
 //
-// Soglie scelte dall'app, non di norma; campioni in docs/LIMITI-1.0.0.md.
+// Soglie scelte dall'app, non di norma; campioni in docs/LIMITI.md.
 import { scarpata, yAt } from "./geometria.js";
 
-export const SOTTILE = Object.freeze({ spessore: 1, quotaAltezza: 0.1, resistenza: 0.8, larghezza: 0.2, ascisse: 100 });
-export const CU_TENERO = 60; // kPa: limite superiore del campione simulato con accumulo al piede
+const SOTTILE = Object.freeze({ spessore: 1, quotaAltezza: 0.1, resistenza: 0.8, larghezza: 0.2, ascisse: 100 });
+const CU_TENERO = 60; // kPa: limite superiore del campione simulato con accumulo al piede
 
 const RAD = Math.PI / 180, nome = (t, i) => "«" + (t.nome || t.natura || "terreno " + (i + 1)) + "»";
 const tau = (t, s) => (t.resistenza === "totali" ? t.cu : t.c + s * Math.tan(t.phi * RAD));
@@ -33,7 +33,7 @@ function colonna(z, x) {
 }
 
 /** Strati deboli sottili: più deboli del terreno sopra e di quello sotto, entro un'altezza del pendio sotto il piede. */
-export function stratiDeboliSottili(z) {
+function stratiDeboliSottili(z) {
   const g = pendio(z), S = SOTTILE, n = new Map();
   if (!g) return [];
   const limite = Math.max(S.spessore, S.quotaAltezza * g.H);

@@ -2,7 +2,7 @@
 
 Stabilità dei pendii in terra secondo le NTC 2018 e la Circolare 7/2019: pendio indefinito ed equilibrio limite, in condizioni statiche, sismiche pseudostatiche e post-sisma.
 
-**[Apri l'app](https://fabio-duronio.github.io/geohub-slopesite/)** · versione 1.1.0 · gratuita e open source
+**[Apri l'app](https://fabio-duronio.github.io/geohub-slopesite/)** · versione 1.1.1 · gratuita e open source
 
 ![SlopeSite](assets/og-image.png)
 
@@ -13,7 +13,13 @@ Applicazione nel browser senza server: i dati restano sul dispositivo dell'utent
 - la validazione non è completa: tre casi pubblicati non conclusivi, fonti secondarie, nessun esempio risolto di manuale ([docs/VALIDAZIONE.md](docs/VALIDAZIONE.md));
 - le soglie scelte dall'app, non dalle norme, sono dichiarate in [METODI.md](METODI.md) e [docs/CRITERIO-SPENCER.md](docs/CRITERIO-SPENCER.md).
 
-## Uso
+## Cosa fa
+- pendio naturale, fronte di scavo o rilevato: statica, sismica SLV e SLD, post-sisma;
+- equilibrio limite con Bishop semplificato e Spencer (Fellenius solo per confronto), su superfici assegnate (circolari e poligonali) o con ricerca della superficie circolare critica; pendio indefinito;
+- coefficiente sismico critico k_c, retroanalisi e sensibilità;
+- verifiche e coefficienti delle NTC 2018, con paragrafo o tabella indicati in [METODI.md](METODI.md).
+
+## Come si usa
 Avviare un server locale nella cartella (`python3 -m http.server`) e aprire `http://localhost:8000`.
 
 1. Scegliere il tipo di verifica: pendio naturale, oppure fronte di scavo o rilevato.
@@ -23,7 +29,24 @@ Avviare un server locale nella cartella (`python3 -m http.server`) e aprire `htt
 4. «Calcola»: quadro delle condizioni, sezione con la superficie critica, le 10 successive e le superfici provate, conci, superfici scartate, k_c. A parte: retroanalisi, pendio indefinito, sensibilità.
 5. Salvare il file `.slopesite.json` (solo ingressi: all'apertura si ricalcola), esportare il CSV dei conci, stampare in A4.
 
-## Struttura
+## Perimetro d'uso
+È uno strumento di supporto per il professionista e **non** sostituisce la relazione geologica e geotecnica.
+
+**Cosa non fa:**
+- non propone valori geotecnici;
+- non calcola muri, paratie e opere di stabilizzazione, né pendii in roccia;
+- non analizza la filtrazione né calcola gli spostamenti;
+- non cerca in automatico superfici non circolari;
+- non considera l'acqua libera a valle in condizioni sismiche;
+- non fa analisi probabilistiche e non stima da sé Δu.
+
+## Documentazione
+- [Metodi, convenzioni e limiti](METODI.md) e [criterio di Spencer](docs/CRITERIO-SPENCER.md)
+- [Limiti residui](docs/LIMITI.md), con effetti misurati e rimedi
+- [Validazione](docs/VALIDAZIONE.md)
+- [Novità delle versioni](CHANGELOG.md)
+
+## Sviluppo
 - `index.html`, `app/`: interfaccia; il calcolo gira in un Web Worker (`app/worker.js`).
 - `modello/`: dati, file, importazioni, CSV.
 - `moduli/`: calcolo puro, senza interfaccia. `verifica.js` è il punto d'ingresso: `calcolaCondizione`, `calcolaQuadro`, `coefficienteCritico`, `retroanalisi`, `calcolaIndefinito`.
@@ -31,7 +54,7 @@ Avviare un server locale nella cartella (`python3 -m http.server`) e aprire `htt
 - `docs/VALIDAZIONE.md`: tabella di validazione dei calcoli, generata da `npm run validazione`.
 - `test/`: forme chiuse, casi pubblicati, regole normative, casi limite, regressioni dell'audit, ricalcolo indipendente in Python, interfaccia nel browser. Tolleranze in `test/tolleranze.mjs`.
 
-Metodi, convenzioni e validazione: [METODI.md](METODI.md). Limiti residui, in una pagina: [docs/LIMITI-1.0.0.md](docs/LIMITI-1.0.0.md). Verifiche: `npm test` (Node.js 22, Python 3, Chrome; `npm install` per il test nel browser). Senza browser: `npm run test:senza-browser`, senza dipendenze.
+Verifiche: `npm test` (Node.js 22, Python 3, Chrome; `npm install` per il test nel browser). Senza browser: `npm run test:senza-browser`, senza dipendenze.
 
 ## Licenza e citazione
 
