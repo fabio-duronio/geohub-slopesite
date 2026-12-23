@@ -29,7 +29,12 @@ async function apri(width, extra = {}) {
   await page.goto(url);
   return page;
 }
-const doc = async (page) => { const [d] = await Promise.all([page.waitForEvent("download"), page.click("#salva")]); const j = JSON.parse(readFileSync(await d.path(), "utf8")); delete j.salvato; delete j.data; return j; };
+const doc = async (page) => {
+  const attesa = page.waitForEvent("download").catch(async (e) => {
+    const stato = await page.evaluate(() => ({ messaggio: document.querySelector("#messaggio").textContent, errati: [...document.querySelectorAll("main .errato")].map((x) => x.dataset.campo || x.id || x.outerHTML.slice(0, 80)), larghezza: innerWidth }));
+    throw new Error(`Salva non ha scaricato il file: ${JSON.stringify(stato)} — ${e.message.split("\n")[0]}`);
+  });
+  const [d] = await Promise.all([attesa, page.click("#salva")]); const j = JSON.parse(readFileSync(await d.path(), "utf8")); delete j.salvato; delete j.data; return j; };
 const profilo = async (page) => (await doc(page)).sezione.profilo.map((q) => [q.x, q.y]);
 /** Punto della sezione (distanza, quota) → pixel della pagina. */
 const px = (page, x, y) => page.evaluate(([x, y]) => { const s = document.querySelector("#sezione svg"), m = s.getScreenCTM(), p = new DOMPoint(x, -y).matrixTransform(m); return [p.x, p.y]; }, [x, y]);
