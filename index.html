@@ -26,25 +26,37 @@
 <body>
 <header>
   <h1>GeoHub-SlopeSite</h1>
-  <p class="sotto">Stabilità dei pendii in terra secondo le NTC 2018 · versione 1.0.0</p>
+  <p class="sotto">Stabilità dei pendii in terra secondo le NTC 2018 · versione 1.1.0</p>
   <div class="azioni">
-    <button id="nuovo" type="button">Nuovo</button>
-    <button id="apri" type="button">Apri file…</button>
-    <button id="salva" type="button">Salva file</button>
-    <input id="file" type="file" accept=".json,application/json" hidden>
-    <label class="in-testata">Esempi <select id="esempi"><option value="">— scegli —</option></select></label>
     <label class="in-testata allegato">N. allegato <input id="allegato" type="text" size="4" placeholder="facoltativo"></label>
     <label class="in-testata"><input id="stampa-conci" type="checkbox" checked> Conci in stampa</label>
-    <button id="stampa-avvia" type="button" disabled>Stampa A4…</button>
+  </div>
+</header>
+<div id="barra">
+  <div class="azioni">
+    <button id="nuovo" type="button">Nuovo</button>
+    <button id="apri" type="button">Apri</button>
+    <button id="salva" type="button">Salva</button>
+    <input id="file" type="file" accept=".json,application/json" hidden>
+    <label class="in-testata esempi"><span>Esempi</span> <select id="esempi"><option value="">— scegli —</option></select></label>
+    <button id="annulla" type="button" title="Annulla (Ctrl+Z)" disabled>Annulla</button>
+    <button id="ripeti" type="button" title="Ripeti (Ctrl+Y)" disabled>Ripeti</button>
+    <button id="stampa-avvia" type="button" disabled>Stampa</button>
+    <button id="calcola" type="button" class="primario">Calcola</button>
   </div>
   <p id="messaggio" class="avviso" role="status" hidden></p>
-</header>
+</div>
 <main>
-  <section id="s-tipo"><h2>1. Tipo di verifica</h2>
-    <p class="guida">È la prima scelta: decide coefficienti, soglie e dati richiesti.</p>
-    <div id="tipo" class="griglia"></div></section>
-  <div id="dati" hidden>
-    <section id="s-geometria"><h2>2. Geometria</h2>
+  <div id="lavoro">
+  <div id="colonna-dati">
+    <div id="schede" role="tablist" aria-label="Dati"></div>
+    <div id="p-verifica" role="tabpanel">
+      <section id="s-tipo"><h2>Tipo di verifica</h2>
+        <p class="guida">È la prima scelta: decide coefficienti, soglie e dati richiesti.</p>
+        <div id="tipo" class="griglia"></div></section>
+    </div>
+    <div id="dati" hidden>
+    <section id="s-geometria" role="tabpanel" hidden><h2>Geometria</h2>
       <details id="rapido"><summary>Avvio rapido: altezza, inclinazione, strati orizzontali, falda</summary><div class="riquadro">
         <p class="guida">Genera solo la geometria (pendio che scende verso destra, piede a quota 0), poi modificabile. I parametri dei terreni restano da inserire.</p>
         <div class="griglia">
@@ -67,31 +79,69 @@
         <div class="azioni"><button id="imp-conferma" type="button" disabled>Conferma l'importazione</button>
           <button id="imp-annulla" type="button">Annulla</button></div></div></details>
       <div id="profilo"></div>
+      <div id="punti-blocco">
+        <h3>Punti per tabella</h3>
+        <label>Linea <select id="linea-tabella"></select></label>
+        <div id="punti"></div>
+      </div>
     </section>
-    <section id="s-terreni"><h2>3. Terreni (dall'alto verso il basso)</h2>
+    <section id="s-terreni" role="tabpanel" hidden><h2>Terreni (dall'alto verso il basso)</h2>
       <p class="guida">La linea di base separa il terreno da quello sottostante; l'ultimo non ne ha. L'app non propone valori geotecnici.</p>
       <div id="terreni"></div>
       <div class="azioni"><button id="agg-terreno" type="button">Aggiungi terreno</button></div></section>
-    <section id="s-acqua"><h2>4. Falda, acqua, fessura e sovraccarichi</h2><div id="acqua"></div></section>
-    <section id="s-sisma"><h2>5. Azione sismica</h2><div id="sisma"></div></section>
-    <section id="s-margini"><h2>6. Post-sisma e FS minimi</h2><div id="margini"></div></section>
-    <section id="s-superficie"><h2>7. Superficie di scorrimento e ricerca</h2><div id="superficie"></div></section>
-    <section id="s-controlli"><h2>Controlli</h2><ul id="errori" class="errori"></ul><ul id="avvisi" class="avvisi"></ul></section>
-    <section id="s-sezione"><h2>8. Sezione</h2>
-      <div class="azioni calcolo"><button id="calcola" type="button" class="primario">Calcola</button>
-        <progress id="avanzamento" max="1" value="0" hidden></progress><span id="fase" role="status"></span>
-        <button id="interrompi" type="button" hidden>Interrompi</button></div>
-      <p id="messaggio-calcolo" class="avviso" role="status" hidden></p>
-      <div id="vista" class="azioni" hidden></div>
+    <section id="s-acqua" role="tabpanel" hidden><h2>Falda, acqua, fessura e sovraccarichi</h2><div id="acqua"></div></section>
+    <div id="p-sisma" role="tabpanel" hidden>
+      <section id="s-sisma"><h2>Azione sismica</h2><div id="sisma"></div></section>
+      <section id="s-margini"><h2>Post-sisma e FS minimi</h2><div id="margini"></div></section>
+    </div>
+    <section id="s-superficie" role="tabpanel" hidden><h2>Superficie di scorrimento e ricerca</h2><div id="superficie"></div></section>
+    </div>
+  </div>
+  <aside id="colonna-vista" hidden>
+    <section id="s-sezione" aria-label="Sezione e risultati principali">
+      <div id="strumenti-sezione">
+      <div id="vista-barra" class="azioni">
+        <button id="zoom-piu" type="button" title="Ingrandisci" aria-label="Ingrandisci">+</button>
+        <button id="zoom-meno" type="button" title="Rimpicciolisci" aria-label="Rimpicciolisci">−</button>
+        <button id="adatta" type="button" title="Mostra tutta la sezione">Adatta</button>
+        <label>Scala verticale <select id="scala-v"><option value="1">×1</option><option value="2">×2</option><option value="5">×5</option></select></label>
+      </div>
+      <div id="modifica-barra" class="azioni">
+        <label class="chk"><input id="modifica" type="checkbox"> Modifica sulla sezione</label>
+        <div id="modifica-opzioni" class="azioni" hidden>
+          <label>Linea <select id="linea"></select></label>
+          <label>Passo (m) <select id="passo"><option value="0">nessuno</option><option value="0.1" selected>0,1</option><option value="0.5">0,5</option><option value="1">1</option></select></label>
+          <label class="chk"><input id="aggancio" type="checkbox" checked> Aggancio</label>
+          <label class="chk"><input id="tutta" type="checkbox"> Sposta tutta la linea</label>
+          <button id="disegna" type="button" hidden>Disegna</button>
+          <button id="fine" type="button" hidden>Fine</button>
+          <p class="guida">Trascina un punto · doppio clic sulla linea: aggiunge · clic destro su un punto: elimina. Rotella: ingrandisce; trascinando lo sfondo si sposta la vista.</p>
+        </div>
+      </div>
+      </div>
       <div id="sezione"></div>
-      <ul id="legenda" class="legenda"></ul>
-      <ul id="legenda-fs" class="legenda" hidden></ul>
-      <p class="guida">Stessa scala sui due assi. Retini: Simbologia / Dati cartografici ISPRA – Servizio Geologico d'Italia, Progetto CARG (CC BY 4.0).</p></section>
-    <section id="s-quadro" hidden><h2>9. Quadro delle condizioni</h2><div id="quadro" class="scorre"></div><p id="nota-segni" class="guida"></p></section>
-    <section id="s-dettaglio" hidden><h2>10. Dettaglio</h2><div id="dettaglio"></div></section>
-    <section id="s-altro"><h2>11. Coefficiente critico, retroanalisi, pendio indefinito</h2>
+      <output id="coordinate"></output>
+      <table id="riepilogo"></table>
+      <div id="stato-calcolo">
+        <p id="stato" class="guida" role="status"></p>
+        <div class="azioni"><progress id="avanzamento" max="1" value="0" hidden></progress><span id="fase" role="status"></span>
+          <button id="interrompi" type="button" hidden>Interrompi</button></div>
+      </div>
+      <div id="vista" class="azioni" hidden></div>
+      <details id="legende" open><summary>Legenda</summary>
+        <ul id="legenda" class="legenda"></ul>
+        <ul id="legenda-fs" class="legenda" hidden></ul>
+        <p class="guida"><span id="nota-scala">Stessa scala sui due assi.</span> Retini: Simbologia / Dati cartografici ISPRA – Servizio Geologico d'Italia, Progetto CARG (CC BY 4.0).</p></details>
+    </section>
+    <section id="s-controlli"><h2>Controlli</h2><ul id="errori" class="errori"></ul><ul id="avvisi" class="avvisi"></ul></section>
+  </aside>
+  </div>
+  <div id="risultati" hidden>
+    <section id="s-quadro" hidden><h2>Quadro delle condizioni</h2><div id="quadro" class="scorre"></div><p id="nota-segni" class="guida"></p></section>
+    <section id="s-dettaglio" hidden><h2>Dettaglio</h2><div id="dettaglio"></div></section>
+    <section id="s-altro"><h2>Coefficiente critico, retroanalisi, pendio indefinito</h2>
       <div id="kc"></div><div id="retro"></div><div id="indefinito"></div></section>
-    <section id="s-sensibilita"><h2>12. Analisi di sensibilità</h2><div id="sensibilita"></div></section>
+    <section id="s-sensibilita"><h2>Analisi di sensibilità</h2><div id="sensibilita"></div></section>
   </div>
 </main>
 <footer>Dati sul dispositivo dell'utente: nessun server. Il file salvato contiene solo i dati inseriti.

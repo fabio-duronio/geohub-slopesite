@@ -48,7 +48,7 @@ Per ogni concio: base l inclinata di α (positiva se scende verso valle), V forz
 - Ricerca: punti di ingresso e di uscita sul profilo e freccia dell'arco; griglia di 48 × 48 × 20 più i vertici del profilo, poi affinamento attorno a 24 minimi distinti; accanto alle pareti verticali la griglia è più fitta; le superfici che entrano o escono su una parete sopra il suo piede si scartano; ogni superficie si conta una volta. **Il minimo è numerico, non un minimo matematico garantito**, e l'app lo dichiara accanto al risultato: nel confronto dell'audit con una ricerca indipendente FS è più alto al massimo dello 0,7 % su 240 sezioni casuali e, su altre 160, di oltre l'1 % in un caso (1,8 %, strato debole sottile inclinato), senza avviso; in SLD con ψ₂·Q, su 60 sezioni, di oltre l'1 % in tre (massimo 1,6 %), tutte con uno strato debole di 0,4 m, dove anche k_c risulta più alto del 5–6 %; con strati sottili controllare con zone o punto obbligato. Spessore minimo non inferiore a 0,10 m (scelta dell'app). Vincoli facoltativi: zone, quota minima, punto obbligato; una zona fuori dalla sezione è un errore. Scarti contati per motivo. Avviso se la critica è al bordo o allo spessore minimo.
 
 ## 5. Validazione
-**La validazione non è completa:** tre casi pubblicati (Fredlund e Krahn 2, 4 e 6) non sono conclusivi, gli altri sono noti da fonte secondaria e non è incluso alcun esempio risolto di manuale.
+**La validazione non è completa:** tre casi pubblicati (Fredlund e Krahn 2, 4 e 6) non sono conclusivi, i casi ACADS sono noti da fonte secondaria e non è incluso alcun esempio risolto di manuale.
 
 Tabella completa con valori attesi, scarti e fonti: [docs/VALIDAZIONE.md](docs/VALIDAZIONE.md) (`npm run validazione`). Tolleranze fissate prima dei confronti (`test/tolleranze.mjs`, `test/validazione/tolleranze.mjs`). Riepilogo dei test di `npm test`:
 | Confronto | Tolleranza | Esito |
@@ -64,7 +64,7 @@ Tabella completa con valori attesi, scarti e fonti: [docs/VALIDAZIONE.md](docs/V
 | Spencer contro Bishop su cerchi in condizioni statiche | 2 % | superato |
 | Esempi risolti di manuale | — | **non presenti** |
 
-Casi 2, 4 e 6: le fonti disponibili non indicano lo spessore dello strato debole e il FS ne dipende per circa il 5 %. I valori pubblicati cadono tra quelli calcolati con spessore 0,1 e 1 ft, ma questo non equivale a una validazione. I casi ACADS e di Fredlund e Krahn sono citazioni indirette: originali non consultati.
+Casi 2, 4 e 6: l'articolo non quota lo spessore dello strato debole e il FS ne dipende per circa il 5 %. I valori pubblicati cadono tra quelli calcolati con spessore 0,1 e 1 ft; con lo spessore letto a occhio dalla figura 8 (circa 1 ft) il FS dell'app è dal 2,4 al 3,0 % più basso. Non è una validazione. Fredlund e Krahn: originale consultato. ACADS: citazione indiretta, originale non consultato.
 
 ## 6. Limiti
 Pagina unica con effetti misurati, rimedi e soglie degli avvisi specifici (strato debole sottile, G2 su terreno tenero; `moduli/terreni-critici.js`): [docs/LIMITI-1.0.0.md](docs/LIMITI-1.0.0.md).

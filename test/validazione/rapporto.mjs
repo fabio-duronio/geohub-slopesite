@@ -5,14 +5,14 @@ const NOMI = { fellenius: "Fellenius", bishop: "Bishop", spencer: "Spencer", ind
 const metodo = (m) => NOMI[m] ?? m, piccolo = (x) => (Math.abs(x) < 1e-12 ? "0" : x.toExponential(1).replace(".", ",").replace("-", "−"));
 const LIV = { a: "a) Soluzioni analitiche", b: "b) Identità", c: "c) Casi pubblicati" };
 const DESCR = { a: "Il valore atteso è calcolato nel test con la forma chiusa indicata.", b: "Il valore «atteso» è quello che l'identità impone, non un riferimento esterno.",
-  c: "I dati e i valori sono noti da raccolte di verifica pubblicate da terzi; gli originali non sono stati consultati." };
+  c: "Fredlund e Krahn: dati e valori riscontrati sull'articolo originale. ACADS: noti da raccolte di verifica pubblicate da terzi, originale non consultato." };
 
 export function rapporto({ righe, sens }) {
   const falliti = [...righe, ...sens].filter((r) => r.esito === "FALLITO"), incerti = righe.filter((r) => r.esito === "non concludente");
   const o = ["# GeoHub-SlopeSite – Validazione dei calcoli", "",
     "Documento generato da `npm run validazione`. I valori attesi vengono da forme chiuse o da pubblicazioni, mai da risultati dell'app. Le tolleranze sono fissate prima dell'esecuzione in `test/validazione/tolleranze.mjs`.", "",
     `**Esito: ${righe.length + sens.length} controlli, ${righe.length + sens.length - falliti.length - incerti.length} superati, ${falliti.length} falliti, ${incerti.length} non concludenti.**`, "",
-    "**La validazione non è completa.** I casi 2, 4 e 6 di Fredlund e Krahn (1977) non sono conclusivi, i casi pubblicati sono noti da fonte secondaria e non è incluso alcun esempio risolto di manuale. Questi controlli non dimostrano la correttezza in ogni condizione d'uso.", ""];
+    "**La validazione non è completa.** I casi 2, 4 e 6 di Fredlund e Krahn (1977) non sono conclusivi, i casi ACADS sono noti da fonte secondaria e non è incluso alcun esempio risolto di manuale. Questi controlli non dimostrano la correttezza in ogni condizione d'uso.", ""];
   for (const l of "abc") {
     o.push("## " + LIV[l], DESCR[l], "", "| Caso | Metodo | FS atteso | FS app | Scarto | Tolleranza | Esito | Fonte |", "|---|---|---|---|---|---|---|---|");
     for (const r of righe.filter((x) => x.livello === l)) {
@@ -37,8 +37,8 @@ export function rapporto({ righe, sens }) {
     "## Ricerca della superficie critica: confronto indipendente (audit del 22/12/2026)", "Il FS critico è un **minimo numerico**, il più basso tra le superfici provate: non è garantito che sia il minimo assoluto. Confronto con una ricerca scritta a parte (altra parametrizzazione, altro codice), soglia 1 %, griglia 48 × 48 × 20. Questi confronti non fanno parte di `npm test`.", "",
     "| Campione simulato | Sezioni | FS dell'app più alto di oltre l'1 % | Scarto massimo |", "|---|---|---|---|", "| Primo, 8 tipi di sezione | 240 | 0 | 0,7 % |", "| Secondo, altro seme | 160 | 1 | **1,8 %** (strato debole sottile inclinato: 1,2429 contro 1,2208) |", "| SLD con ψ₂·Q, 4 tipi di sezione | 60 | 3 | 1,6 % (tutte tra le 15 con uno strato debole di 0,4 m) |", "",
     "L'app non riconosce questi casi e non li segnala uno per uno. Con strati deboli sottili o inclinati ripetere la ricerca con zone di ingresso e uscita o con il punto obbligato, oppure assegnare una poligonale nello strato.", "",
-    "## Limiti della validazione", "- ACADS e Fredlund e Krahn: citazioni indirette. Pagine e dati vanno riscontrati sugli originali.",
-    "- Fredlund e Krahn, casi 2, 4 e 6: lo spessore dello strato debole non è indicato dalle fonti disponibili e cambia FS di circa il 5 %. I valori non validano il calcolo.",
+    "## Limiti della validazione", "- ACADS: citazione indiretta. Pagine e dati vanno riscontrati sull'originale.",
+    "- Fredlund e Krahn, casi 2, 4 e 6: lo spessore dello strato debole non è quotato nell'articolo e cambia FS di circa il 5 %. Con lo spessore letto a occhio dalla figura 8 (circa 1 ft) FS risulta dal 2,4 al 3,0 % sotto i valori pubblicati, fuori tolleranza. I casi non validano il calcolo.",
     "- Convenzione C4: dove N′ < 0 l'attrito è nullo e non negativo, quindi FS può risultare leggermente più alto (0,18 % nel cuneo qui sopra). L'app lo segnala con un avviso.",
     "- Nessun esempio risolto di manuale è incluso: non ne è disponibile uno con dati, pagina e risultato verificati.",
     "- Senza un caso pubblicato: sovraccarichi, fessura di trazione, acqua libera, k_c. Sono coperti solo da forme chiuse e dal ricalcolo indipendente in Python (`test/verifica_motore.py`).", "");

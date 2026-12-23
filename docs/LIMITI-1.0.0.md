@@ -1,6 +1,6 @@
 # SlopeSite 1.0.0 – Limiti residui
 
-Verifiche del 22/12/2026 su casi simulati. «Alza FS» = effetto non cautelativo.
+Verifiche del 22/12/2026 su casi simulati; il §5 è aggiornato alla 1.0.1. «Alza FS» = effetto non cautelativo.
 
 ## 1. Da controllare a ogni uso
 | Limite | Effetto misurato | Cosa fare |
@@ -65,10 +65,10 @@ Un terreno tenero descritto in c′–φ′ non attiva il secondo avviso; resta 
 - **k_c:** calcolato con k_v = 0.
 
 ## 5. Validazione incompleta
-- Casi pubblicati noti da fonte secondaria; originali non consultati.
-- Fredlund e Krahn (1977), casi 2, 4 e 6: non concludenti.
+- Fredlund e Krahn (1977), casi 1, 3 e 5: riscontrati sull'articolo originale. ACADS: noti da fonte secondaria, originale non consultato.
+- Fredlund e Krahn, casi 2, 4 e 6: non concludenti. Lo strato debole non è quotato; con lo spessore letto a occhio dalla figura (circa 1 ft) FS è dal 2,4 al 3,0 % sotto i valori pubblicati.
 - Nessun esempio risolto di manuale. Sovraccarichi, fessura, acqua libera e k_c non hanno un caso pubblicato: solo forme chiuse e ricalcolo indipendente.
-- Interfaccia provata solo con Chrome; non provati altri browser, schermi piccoli e stampa su carta.
+- Interfaccia della 1.1.0 provata con Chrome (anche a 390 px, simulato) e, per le funzioni principali, con il motore WebKit; non provati Firefox, Edge, telefono e tablet veri, penna, touchpad e stampa su carta. La modifica sulla sezione richiede mouse o penna.
 
 ## 6. Fuori dalla 1.0.0
 Muri, paratie e opere di stabilizzazione; pendii in roccia; filtrazione; metodo degli spostamenti; ricerca automatica di superfici non circolari; acqua libera a valle in sismica; analisi probabilistica; stima automatica di Δu.

@@ -14,6 +14,9 @@ import { disegnaSezione, legendaStrati, coloreFs, CLASSI_FS } from "./sezione.js
 import * as R from "./risultati.js";
 import { costruisciStampa } from "./stampa.js";
 import { ESEMPI } from "./esempi.js";
+import { Cronologia, notaAffioramenti } from "./modifica.js";
+import { creaEditor } from "./editor.js";
+import { SCHEDE, DETTAGLI, NOMI_CAMPI, campoErrore, mancanti, tinta } from "./disposizione.js";
 
 const $ = (id) => document.getElementById(id);
 let p = nuovoDocumento();
@@ -35,19 +38,19 @@ function calcola(tipo, extra = {}) {
       if (e.data.errore) { messaggio("Calcolo interrotto: " + e.data.errore); } else ok(e.data.risultato);
     };
     worker.onerror = (e) => { fineCalcolo(); worker = null; messaggio("Il calcolo non è partito: " + (e.message || "errore del Web Worker")); };
-    $("avanzamento").hidden = false; $("avanzamento").value = 0; $("interrompi").hidden = false; $("fase").textContent = "Calcolo in corso";
+    $("avanzamento").hidden = false; $("avanzamento").value = 0; $("interrompi").hidden = false; $("fase").textContent = "Calcolo in corso"; $("calcola").textContent = "Calcolo…";
     worker.postMessage({ id, tipo, progetto: normalizza(p), ...extra });
   });
 }
-function fineCalcolo() { corrente = null; $("avanzamento").hidden = true; $("interrompi").hidden = true; $("fase").textContent = ""; }
+function fineCalcolo() { corrente = null; $("avanzamento").hidden = true; $("interrompi").hidden = true; $("fase").textContent = ""; $("calcola").textContent = "Calcola"; }
 function interrompi() { if (corrente) { worker.terminate(); worker = null; fineCalcolo(); } }
-function messaggio(t) { for (const id of ["messaggio", "messaggio-calcolo"]) { $(id).textContent = t ?? ""; $(id).hidden = !t; } }
+function messaggio(t) { $("messaggio").textContent = t ?? ""; $("messaggio").hidden = !t; }
 
 // ---------- controlli ----------
 /** Errori dell'interfaccia: testi non numerici e coppie di vincoli incomplete, che il motore leggerebbe come vuote. */
 function erroriInterfaccia() {
   const e = [];
-  if (document.querySelector("#tipo .errato, #dati .errato:not(#imp-testo)")) e.push("Correggere i campi evidenziati in rosso");
+  if (document.querySelector("main .errato:not(#imp-testo)")) e.push("Correggere i campi evidenziati in rosso");
   const o = p.superficie.opzioni;
   if (p.superficie.tipo === "ricerca") for (const [k, nome] of [["zonaIngresso", "Zona di ingresso"], ["zonaUscita", "Zona di uscita"], ["passaggio", "Punto di passaggio"]])
     if (o[k] && Object.values(o[k]).filter((v) => v !== null && v !== undefined).length === 1) e.push(nome + ": inserire entrambi i valori o nessuno");
@@ -55,16 +58,120 @@ function erroriInterfaccia() {
 }
 function controlli() {
   const v = validaProgetto(normalizza(p)), errori = [...erroriInterfaccia(), ...v.errori];
-  $("errori").replaceChildren(...(errori.length ? errori.map((t) => el("li", {}, t)) : [el("li", { class: "ok" }, "Nessun errore nei dati. Le singole condizioni possono richiedere altri dati: vedi il quadro.")]));
-  $("avvisi").replaceChildren(...v.avvisi.concat(v.avvisiSisma, v.avvisiPsi2, senzaPsi2(p.sezione.sovraccarichi, p.opera), avvisiG2(p.sezione.sovraccarichi)).map((t) => el("li", {}, t)));
+  $("errori").replaceChildren(...(errori.length ? errori.map(voceErrore) : [el("li", { class: "ok" }, "Nessun errore nei dati. Le singole condizioni possono richiedere altri dati: vedi il quadro.")]));
+  $("avvisi").replaceChildren(...v.avvisi.concat(v.avvisiSisma, v.avvisiPsi2, senzaPsi2(p.sezione.sovraccarichi, p.opera), avvisiG2(p.sezione.sovraccarichi), notaAffioramenti(p)).map((t) => el("li", {}, t)));
   $("calcola").disabled = errori.length > 0;
+  segnaSchede(errori); segnaTerreni(); disegnaStato(errori); statoStoria();
   return errori;
 }
 /** Ogni modifica agli ingressi cancella i risultati: non si mostrano numeri superati. */
 function modificato() {
-  interrompi(); messaggio("");
+  interrompi(); if (!editor.trascinando()) messaggio(""); // durante il trascinamento nulla deve muovere il disegno
   ris = indef = retro = sens = scelta = null; vista.concio = null;
   controlli(); disegnaRisultati();
+  if (p.opera && !$("punti").contains(document.activeElement)) editor.tabella();
+}
+
+// ---------- punti, modifica sulla sezione, Annulla e Ripeti ----------
+let storia = new Cronologia(p);
+const editor = creaEditor({
+  doc: () => p, leggiNum: (s) => leggiNum(s), grezzo: (o, k) => grezzo(o, k), ricorda: (o, k, t) => ricorda(o, k, t),
+  cambiato(linea) { this.allinea(linea); modifiche = true; modificato(); },
+  // il testo della stessa linea si allinea (se non è quello in cui si sta scrivendo)
+  allinea(linea) {
+    const t = linea.id === "profilo" || linea.id === "falda" ? document.querySelector(`textarea[data-campo="${linea.id}"]`)
+      : document.querySelector(`[data-terreno="${p.sezione.strati.indexOf(linea.obj)}"] textarea[data-campo="base"]`);
+    if (t && t !== document.activeElement) { t.value = scriviPunti(linea.obj[linea.k]); t.classList.remove("errato"); t.parentElement.querySelector(".err").textContent = ""; }
+  },
+  concluso: () => registra(), ridisegnaSezione: () => disegnaSezioneVideo(), messaggio: (t) => messaggio(t),
+});
+/** Un testo non valido non entra nella cronologia: Annulla torna all'ultimo stato registrato. */
+const sospeso = () => !!document.querySelector("main .errato:not(#imp-testo)");
+function statoStoria() {
+  $("annulla").disabled = !storia.puoAnnullare(p, sospeso()); $("ripeti").disabled = !storia.puoRipetere(p, sospeso());
+}
+function registra() { if (!sospeso() && !editor.trascinando()) storia.registra(p); statoStoria(); }
+function ripristina(doc) {
+  if (!doc) return;
+  interrompi(); editor.lasciaBozza(); p = doc; grezzi = new WeakMap(); messaggio("");
+  disegnaForm(); modificato(); modifiche = true;
+}
+const annulla = () => ripristina(storia.annulla(p, sospeso()));
+const ripeti = () => ripristina(storia.ripeti(p, sospeso()));
+
+// ---------- schede ed errori ----------
+let scheda = "verifica", ultimiErrori = [];
+const aperti = new Set(); // terreni con i dettagli aperti
+const PANNELLI = { verifica: "p-verifica", geometria: "s-geometria", terreni: "s-terreni", acqua: "s-acqua", sisma: "p-sisma", ricerca: "s-superficie" };
+function mostraScheda(id) {
+  scheda = p.opera ? id : "verifica";
+  for (const [k] of SCHEDE) {
+    const t = $("tab-" + k), si = k === scheda;
+    t.setAttribute("aria-selected", String(si)); t.tabIndex = si ? 0 : -1; t.disabled = !p.opera && k !== "verifica";
+    $(PANNELLI[k]).hidden = !si;
+  }
+}
+function creaSchede() {
+  $("schede").replaceChildren(...SCHEDE.map(([k, nome]) => {
+    const b = el("button", { type: "button", role: "tab", id: "tab-" + k, "aria-controls": PANNELLI[k] }, nome);
+    b.addEventListener("click", () => mostraScheda(k));
+    return b;
+  }));
+  $("schede").addEventListener("keydown", (e) => {
+    const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!d || !p.opera) return;
+    const k = SCHEDE[(SCHEDE.findIndex((s) => s[0] === scheda) + d + SCHEDE.length) % SCHEDE.length][0];
+    mostraScheda(k); $("tab-" + k).focus(); e.preventDefault();
+  });
+}
+const schedaDi = (nodo) => Object.entries(PANNELLI).find(([, id]) => $(id).contains(nodo))?.[0] ?? null;
+const campiErrati = () => [...document.querySelectorAll("main .errato:not(#imp-testo)")];
+/** Segno sulle schede con errori: quelli dei Controlli e i campi in rosso. */
+function segnaSchede(errori) {
+  const conteggi = {};
+  for (const t of errori) { const d = campoErrore(t, p); if (d) conteggi[d.scheda] = (conteggi[d.scheda] ?? 0) + 1; }
+  for (const c of campiErrati()) { const k = schedaDi(c); if (k) conteggi[k] = (conteggi[k] ?? 0) + 1; }
+  for (const [k] of SCHEDE) {
+    const t = $("tab-" + k); t.querySelector(".segno")?.remove();
+    if (conteggi[k] && p.opera) t.append(el("span", { class: "segno", title: conteggi[k] === 1 ? "1 errore" : conteggi[k] + " errori" }, "!"));
+  }
+}
+function voceErrore(t) {
+  const b = el("button", { type: "button", title: "Apri il campo" }, t);
+  b.addEventListener("click", () => vaiErrore(t));
+  return el("li", {}, b);
+}
+/** Clic su un errore: scheda, eventuale riga del terreno, campo. */
+function vaiErrore(t) {
+  let nodo, k;
+  if (t.startsWith("Correggere i campi")) { nodo = campiErrati()[0]; k = nodo && schedaDi(nodo); }
+  else {
+    const d = campoErrore(t, p); if (!d) return;
+    k = d.scheda;
+    const radice = d.terreno !== undefined ? `[data-terreno="${d.terreno}"] ` : d.carico !== undefined ? `.carichi tbody tr:nth-child(${d.carico + 1}) ` : `#${PANNELLI[k]} `;
+    if (d.terreno !== undefined && DETTAGLI.includes(d.campo)) apriDettagli(d.terreno, true);
+    nodo = d.campo === "agg-terreno" ? $("agg-terreno") : document.querySelector(radice + `[data-campo="${d.campo}"]`) ?? document.querySelector(radice + "input, " + radice + "select");
+  }
+  if (k) mostraScheda(k);
+  // campo dei risultati (retroanalisi, sensibilità, pendio indefinito): non sta in una scheda
+  if (!nodo) return;
+  for (let x = nodo.closest("details"); x; x = x.parentElement.closest("details")) x.open = true;
+  nodo.scrollIntoView({ block: "center" }); nodo.focus({ preventScroll: true });
+}
+function disegnaStato(errori = ultimiErrori) {
+  ultimiErrori = errori;
+  $("stato").textContent = errori.length ? `Calcolo bloccato: ${errori.length === 1 ? "1 errore" : errori.length + " errori"} nei Controlli.`
+    : ris ? "Risultati calcolati con i dati inseriti." : "Dati completi: premere «Calcola».";
+}
+/** FS ed esito per condizione accanto alla sezione. */
+function disegnaRiepilogo() {
+  $("riepilogo").replaceChildren(el("tbody", {}, ...Object.entries(CONDIZIONI).map(([k, nome]) => {
+    const r = ris?.quadro.find((x) => x.condizione === k);
+    const b = el("button", { type: "button", disabled: !r, title: "Mostra in sezione" }, nome);
+    b.addEventListener("click", () => { vista.condizione = k; vista.filtro = null; scelta = null; vista.concio = null; disegnaRisultati(); });
+    const motivo = r ? R.motivoEsito(r) : "";
+    return el("tr", { "data-cond": k, class: r && vista.condizione === k ? "scelta" : null }, el("th", {}, b), el("td", { class: "fs" }, r ? numFS(r.fs) : "—"),
+      el("td", { title: motivo || null }, el("span", { class: "esito " + (r?.esito === "soddisfatta" ? "si" : r?.esito ? "no" : "nd") }, r ? R.esitoTesto(r) : "da calcolare")));
+  })));
 }
 
 // ---------- campi ----------
@@ -126,7 +233,8 @@ const ridisegna = (f) => (v) => {
 
 // ---------- modulo ----------
 function disegnaForm() {
-  $("dati").hidden = !p.opera;
+  $("dati").hidden = $("colonna-vista").hidden = $("risultati").hidden = !p.opera;
+  mostraScheda(scheda);
   $("tipo").replaceChildren(
     menu("Tipo di verifica", p.opera, [["", "— scegliere —"], ["naturale", "Pendio naturale"], ["scavo_rilevato", "Fronte di scavo o rilevato"]],
       ridisegna((v) => { p.opera = v; if (v !== "naturale") p.statoPendio = null; }), "opera"),
@@ -138,43 +246,86 @@ function disegnaForm() {
     campoPunti("Profilo del terreno: distanza; quota (m)", s, "profilo", "profilo"),
     menu("Verso di scivolamento", s.verso, [["", "Automatico (dall'estremo alto al basso)"], ["destra", "Verso destra"], ["sinistra", "Verso sinistra"]], (v) => { s.verso = v; modificato(); }, "verso")));
   disegnaTerreni(); disegnaAcqua(); disegnaSisma(); disegnaMargini(); disegnaSuperficie(); disegnaDestinazioni(); disegnaAltro(); disegnaSensibilita();
+  editor.tabella();
 }
 
 function disegnaTerreni() {
   const s = p.sezione;
-  $("terreni").replaceChildren(...s.strati.map((t, i) => {
+  const corpi = s.strati.map((t, i) => {
     const pulsante = (testo, etichetta, f, off) => { const b = el("button", { type: "button", class: "x", "aria-label": etichetta, title: etichetta, disabled: off }, testo); b.addEventListener("click", ridisegna(f)); return b; };
     // le linee di base restano al loro posto quando i terreni si scambiano
     const scambia = (a, b) => () => { const basi = s.strati.map((x) => x.base); [s.strati[a], s.strati[b]] = [s.strati[b], s.strati[a]]; s.strati.forEach((x, k) => (x.base = basi[k])); };
     const tot = t.resistenza === "totali";
-    return el("div", { class: "terreno", "data-terreno": i },
-      el("h3", {}, "Terreno " + (i + 1), pulsante("↑", "Sposta in alto", scambia(i - 1, i), i === 0), pulsante("↓", "Sposta in basso", scambia(i, i + 1), i === s.strati.length - 1),
-        pulsante("×", "Elimina il terreno", () => { s.strati.splice(i, 1); if (s.strati.length) s.strati.at(-1).base = null; })),
-      griglia(
-        campo("Nome", t, "nome", { testo: true, id: "nome" }),
-        campo("Natura (per il retino)", t, "natura", { testo: true, id: "natura", vuoto: "es. sabbia limosa" }),
-        menu("Genesi (colore CARG)", t.genesi, [["", "non indicata"], ...GENESI.map((g) => [g, ETICHETTE_GENESI[g]])], (v) => { t.genesi = v; modificato(); }, "genesi"),
-        menu("Retino CARG", t.retino_carg, [["", "Automatico dalla natura"], ...Object.entries(RETINI).map(([k, r]) => [k, `${k} – ${r.nome}`]), [RETINO_NESSUNO, "Nessun retino"]], (v) => { t.retino_carg = v; modificato(); }, "retino"),
-        menu("Tipo di resistenza", t.resistenza, [["", "— scegliere —"], ["efficaci", "Efficace (c′, φ′)"], ["totali", "Totale (c_u)"]], ridisegna((v) => (t.resistenza = v)), "resistenza"),
-        menu("Parametri di", t.parametri, [["", "— scegliere —"], ...PARAMETRI.map((x) => [x, x])], (v) => { t.parametri = v; modificato(); }, "parametri"),
-        campo("γ (kN/m³)", t, "gamma", { id: "gamma" }), campo("γsat (kN/m³)", t, "gammaSat", { id: "gammaSat" }),
-        ...(tot ? [campo("c_u (kPa)", t, "cu", { id: "cu" })] : t.resistenza ? [campo("c′ (kPa)", t, "c", { id: "c" }), campo("φ′ (°)", t, "phi", { id: "phi" })] : []),
-        ...(s.falda.tipo === "ru" && !tot ? [campo("r_u (0–1)", t, "ru", { id: "ru" })] : []),
-        ...(i < s.strati.length - 1 ? [campoPunti("Linea di base: distanza; quota (m), su tutta la larghezza", t, "base", "base")] : [])));
-  }));
+    // cella della riga: il nome del campo resta in data-et (telefono) e in aria-label
+    const cella = (nome, contenuto, attr = {}) => { const c = contenuto.querySelector("input, select"); c.setAttribute("aria-label", `Terreno ${i + 1}, ${nome}`); return el("td", { "data-et": nome, ...attr }, c); };
+    const apri = el("button", { type: "button", class: "x apri", title: "Altri dati del terreno", "aria-label": "Altri dati del terreno " + (i + 1), "aria-expanded": String(aperti.has(t.id)) }, aperti.has(t.id) ? "▾" : "▸");
+    apri.addEventListener("click", () => apriDettagli(i, !aperti.has(t.id)));
+    const nota = el("button", { type: "button", class: "manca-nota" });
+    nota.addEventListener("click", () => {
+      const m = mancanti(t, { ultimo: i === s.strati.length - 1, ru: s.falda.tipo === "ru" })[0];
+      if (DETTAGLI.includes(m)) apriDettagli(i, true);
+      document.querySelector(`[data-terreno="${i}"] [data-campo="${m}"]`)?.focus();
+    });
+    const c = tinta(t, i), quadretto = c ? el("span", { class: "quadretto" }) : null;
+    if (quadretto) quadretto.style.background = c;
+    return el("tbody", { class: "terreno", "data-terreno": i },
+      el("tr", { class: "riga" },
+        el("td", { class: "c-num" }, el("span", { class: "numero" }, String(i + 1), quadretto)),
+        cella("Nome", campo("", t, "nome", { testo: true, id: "nome" }), { class: "c-nome" }),
+        cella("Resistenza", menu("", t.resistenza, [["", "—"], ["efficaci", "c′, φ′"], ["totali", "c_u"]], ridisegna((v) => (t.resistenza = v)), "resistenza"), { class: "c-res" }),
+        cella("γ (kN/m³)", campo("", t, "gamma", { id: "gamma" })), cella("γsat (kN/m³)", campo("", t, "gammaSat", { id: "gammaSat" })),
+        ...(tot ? [cella("c_u (kPa)", campo("", t, "cu", { id: "cu" }), { colspan: 2, class: "due" })]
+          : t.resistenza ? [cella("c′ (kPa)", campo("", t, "c", { id: "c" })), cella("φ′ (°)", campo("", t, "phi", { id: "phi" }))]
+          : [el("td", { colspan: 2, class: "due senza-tipo" }, "scegliere la resistenza")]),
+        el("td", { class: "c-apri" }, apri)),
+      el("tr", { class: "nota" }, el("td", {}), el("td", { colspan: 7 }, nota)),
+      el("tr", { class: "dettagli", hidden: !aperti.has(t.id) }, el("td", { colspan: 8 },
+        griglia(
+          campo("Natura (per il retino)", t, "natura", { testo: true, id: "natura", vuoto: "es. sabbia limosa" }),
+          menu("Genesi (colore CARG)", t.genesi, [["", "non indicata"], ...GENESI.map((g) => [g, ETICHETTE_GENESI[g]])], (v) => { t.genesi = v; modificato(); }, "genesi"),
+          menu("Retino CARG", t.retino_carg, [["", "Automatico dalla natura"], ...Object.entries(RETINI).map(([k, r]) => [k, `${k} – ${r.nome}`]), [RETINO_NESSUNO, "Nessun retino"]], (v) => { t.retino_carg = v; modificato(); }, "retino"),
+          menu("Parametri di", t.parametri, [["", "— scegliere —"], ...PARAMETRI.map((x) => [x, x])], (v) => { t.parametri = v; modificato(); }, "parametri"),
+          ...(s.falda.tipo === "ru" && !tot ? [campo("r_u (0–1)", t, "ru", { id: "ru" })] : []),
+          ...(i < s.strati.length - 1 ? [campoPunti("Linea di base: distanza; quota (m), su tutta la larghezza", t, "base", "base")] : [])),
+        el("div", { class: "azioni" }, pulsante("↑ Sposta in alto", "Sposta in alto", scambia(i - 1, i), i === 0), pulsante("↓ Sposta in basso", "Sposta in basso", scambia(i, i + 1), i === s.strati.length - 1),
+          pulsante("× Elimina", "Elimina il terreno", () => { s.strati.splice(i, 1); if (s.strati.length) s.strati.at(-1).base = null; })))));
+  });
+  $("terreni").replaceChildren(...(corpi.length ? [el("table", { class: "terreni" },
+    el("colgroup", {}, ...["c-n", "", "c-res", "c-v", "c-v", "c-v", "c-v", "c-apri"].map((c) => el("col", { class: c || null }))),
+    el("thead", {}, el("tr", {}, ...["n", "Nome", "Resist.", "γ", "γsat", "c′ / c_u", "φ′", ""].map((h) => el("th", {}, h)))), ...corpi)] : []));
+  segnaTerreni();
+}
+function apriDettagli(i, si) {
+  const t = p.sezione.strati[i], corpo = document.querySelector(`#terreni tbody[data-terreno="${i}"]`);
+  if (!t || !corpo) return;
+  if (si) aperti.add(t.id); else aperti.delete(t.id);
+  corpo.querySelector(".dettagli").hidden = !si;
+  const b = corpo.querySelector("button.apri"); b.textContent = si ? "▾" : "▸"; b.setAttribute("aria-expanded", String(si));
+}
+/** Obbligatori mancanti: campo evidenziato e scritta sotto la riga (serve anche se il campo è nella parte chiusa). */
+function segnaTerreni() {
+  const s = p.sezione;
+  document.querySelectorAll("#terreni tbody[data-terreno]").forEach((corpo, i) => {
+    const t = s.strati[i]; if (!t) return;
+    const m = mancanti(t, { ultimo: i === s.strati.length - 1, ru: s.falda.tipo === "ru" });
+    corpo.querySelectorAll("[data-campo]").forEach((c) => c.classList.toggle("manca", m.includes(c.dataset.campo)));
+    corpo.querySelector(".manca-nota").textContent = m.length ? "da inserire: " + m.map((k) => NOMI_CAMPI[k]).join(", ") : "";
+    corpo.querySelector("tr.nota").classList.toggle("senza-nota", !m.length);
+  });
 }
 
 function disegnaAcqua() {
   const s = p.sezione, f = s.falda;
   const carichi = el("table", { class: "carichi" }, el("thead", {}, el("tr", {}, ...["Nome", "da x (m)", "a x (m)", "q (kPa)", "Tipo", "Categoria (per ψ₂)", "ψ₂", ""].map((h) => el("th", {}, h)))),
     el("tbody", {}, ...s.sovraccarichi.map((q, i) => {
-      const cella = (k, opz = {}) => { const l = campo("", q, k, { ...opz, id: k }); l.firstElementChild.setAttribute("aria-label", "Sovraccarico " + (i + 1) + ", " + k); return el("td", {}, l); };
+      const ETICHETTE = { nome: "Nome", x1: "da x (m)", x2: "a x (m)", q: "q (kPa)", psi2: "ψ₂" };
+      const cella = (k, opz = {}) => { const l = campo("", q, k, { ...opz, id: k }); l.firstElementChild.setAttribute("aria-label", "Sovraccarico " + (i + 1) + ", " + k); return el("td", { "data-et": ETICHETTE[k] }, l); };
       const via = el("button", { type: "button", class: "x", "aria-label": "Elimina il sovraccarico" }, "×"); via.addEventListener("click", ridisegna(() => s.sovraccarichi.splice(i, 1)));
       return el("tr", {}, cella("nome", { testo: true }), cella("x1"), cella("x2"), cella("q"),
-        el("td", {}, menu("", q.tipo, [["", "—"], ["G1", "G1"], ["G2", "G2"], ["Q", "Q"]], ridisegna((v) => (q.tipo = v)), "tipo")),
-        q.tipo === "Q" ? el("td", {}, menu("", q.categoria, [["", "— a mano —"], ...Object.entries(CATEGORIE_Q).map(([k, c]) => [k, c.nome + (c.psi2 === null ? "" : `: ${testo(c.psi2)}`)])],
-          ridisegna((v) => { q.categoria = v || null; if (v) { q.psi2 = CATEGORIE_Q[v].psi2; ricorda(q, "psi2", null); } }), "categoria-q")) : el("td", {}, "—"),
-        q.tipo === "Q" ? cella("psi2", { vuoto: "da scegliere" }) : el("td", {}, "—"), el("td", {}, via));
+        el("td", { "data-et": "Tipo" }, menu("", q.tipo, [["", "—"], ["G1", "G1"], ["G2", "G2"], ["Q", "Q"]], ridisegna((v) => (q.tipo = v)), "tipo")),
+        q.tipo === "Q" ? el("td", { "data-et": "Categoria (per ψ₂)", class: "c-cat" }, menu("", q.categoria, [["", "— a mano —"], ...Object.entries(CATEGORIE_Q).map(([k, c]) => [k, c.nome + (c.psi2 === null ? "" : `: ${testo(c.psi2)}`)])],
+          ridisegna((v) => { q.categoria = v || null; if (v) { q.psi2 = CATEGORIE_Q[v].psi2; ricorda(q, "psi2", null); } }), "categoria-q")) : null,
+        q.tipo === "Q" ? cella("psi2", { vuoto: "da scegliere" }) : null, el("td", {}, via));
     })));
   const agg = el("button", { type: "button", id: "agg-carico" }, "Aggiungi sovraccarico");
   agg.addEventListener("click", ridisegna(() => s.sovraccarichi.push({ nome: "", x1: null, x2: null, q: null, tipo: null, categoria: null, psi2: null })));
@@ -311,9 +462,10 @@ function disegnaSezioneVideo() {
     const pp = p.superficie.punti;
     superfici.push({ superficie: { tipo: "poligonale", punti: pp, xIngresso: pp[0].x, xUscita: pp.at(-1).x }, colore: "#b2182b", spessore: 1.6, classe: "assegnata", tratteggio: "6 4" });
   }
-  const d = disegnaSezione(p, { superfici, conci: r?.conci, concio: vista.concio, superficieConci: superficie });
+  const d = disegnaSezione(p, { tinte: true, scalaY: editor.scala(), superfici, conci: r?.conci, concio: vista.concio, superficieConci: superficie });
   $("sezione").replaceChildren(d ?? el("p", { class: "guida" }, "La sezione compare quando il profilo ha almeno due punti con distanze crescenti."));
-  $("legenda").replaceChildren(...legendaStrati(p, "v").map((l) => el("li", {}, l.campione, l.testo)));
+  editor.dopoDisegno();
+  $("legenda").replaceChildren(...legendaStrati(p, "v", { tinte: true }).map((l) => el("li", {}, l.campione, l.testo)));
   $("legenda-fs").hidden = !(vista.prove && r);
   $("legenda-fs").replaceChildren(el("li", {}, "Superfici provate:"), ...CLASSI_FS.map((c) => {
     const s = document.createElementNS("http://www.w3.org/2000/svg", "svg"); s.setAttribute("width", 22); s.setAttribute("height", 8);
@@ -449,6 +601,7 @@ function disegnaRisultati() {
   $("quadro").replaceChildren(...(ris ? [R.quadro(ris.quadro)] : []));
   $("nota-segni").textContent = ris ? R.NOTA_SEGNI : "";
   $("stampa-avvia").disabled = !ris;
+  disegnaRiepilogo(); disegnaStato();
   if (!p.opera) return;
   disegnaVista(); disegnaSezioneVideo(); disegnaDettaglio(); disegnaAltro(); disegnaSensibilita();
 }
@@ -461,7 +614,7 @@ function scarica(contenuto, nome, tipo) {
 let modifiche = false;
 function carica(nuovo) {
   interrompi(); p = nuovo; ris = indef = retro = sens = scelta = null; vista.concio = null; vista.prove = false; vista.filtro = null;
-  svuotaImport(); messaggio(""); disegnaForm(); controlli(); disegnaRisultati(); modifiche = false;
+  svuotaImport(); messaggio(""); aperti.clear(); if (!p.opera) scheda = "verifica"; editor.azzera(); storia = new Cronologia(p); disegnaForm(); controlli(); disegnaRisultati(); modifiche = false;
 }
 async function calcolaTutto() {
   if (controlli().length) return messaggio("Correggere prima gli errori nei dati");
@@ -485,7 +638,7 @@ $("file").addEventListener("change", async () => {
   $("file").value = "";
 });
 $("salva").addEventListener("click", () => {
-  if (document.querySelector("#tipo .errato, #dati .errato:not(#imp-testo)")) return messaggio("Salvataggio non eseguito: correggere i campi evidenziati in rosso");
+  if (document.querySelector("main .errato:not(#imp-testo)")) return messaggio("Salvataggio non eseguito: correggere i campi evidenziati in rosso");
   scarica(serializza(p), nomeFile(p, ".slopesite.json"), "application/json"); modifiche = false;
 });
 $("esempi").append(...Object.entries(ESEMPI).map(([k, v]) => el("option", { value: k }, v.nome)));
@@ -494,6 +647,19 @@ $("esempi").addEventListener("change", () => {
   if (k && (!modifiche || confirm("I dati non salvati andranno persi. Continuare?"))) { carica(ESEMPI[k].crea()); messaggio("Esempio con dati simulati: non sono valori di riferimento."); }
 });
 document.querySelector("main").addEventListener("input", () => (modifiche = true));
+// Annulla e Ripeti: un passo per azione conclusa (uscita dal campo, scelta, pulsante)
+for (const tipo of ["change", "click"]) document.querySelector("main").addEventListener(tipo, registra);
+$("annulla").addEventListener("click", annulla);
+$("ripeti").addEventListener("click", ripeti);
+document.addEventListener("keydown", (e) => {
+  const tasto = e.key.toLowerCase(), t = e.target;
+  if (!(e.ctrlKey || e.metaKey) || (tasto !== "z" && tasto !== "y")) return;
+  if (t.tagName === "TEXTAREA" || (t.tagName === "INPUT" && !["checkbox", "radio", "button"].includes(t.type))) return; // nei testi resta quello del browser
+  e.preventDefault(); registra();
+  if (tasto === "y" || e.shiftKey) ripeti(); else annulla();
+});
+// altezza della barra: la colonna fissa parte sotto
+new ResizeObserver(() => document.documentElement.style.setProperty("--barra", $("barra").offsetHeight + "px")).observe($("barra"));
 window.addEventListener("beforeunload", (e) => { if (modifiche) e.preventDefault(); });
 $("calcola").addEventListener("click", calcolaTutto);
 $("interrompi").addEventListener("click", () => { interrompi(); messaggio("Calcolo interrotto"); });
@@ -551,4 +717,4 @@ $("stampa-avvia").addEventListener("click", () => { stampa(); window.print(); })
 window.addEventListener("beforeprint", stampa);
 window.addEventListener("afterprint", () => $("stampa").replaceChildren());
 
-disegnaForm(); controlli(); disegnaRisultati();
+creaSchede(); disegnaForm(); controlli(); disegnaRisultati();

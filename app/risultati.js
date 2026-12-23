@@ -1,6 +1,7 @@
 // GeoHub-SlopeSite — tabelle dei risultati, usate a video e in stampa.
 // Copyright (C) 2026 Fabio Duronio — AGPL-3.0 con i termini aggiuntivi del file NOTICE.
 // Regola: avvisi, errori e «nessun esito» restituiti dal motore si mostrano sempre.
+import { raggruppaAvvisi } from "./avvisi.js";
 import { el, tabella, num, numFS, cifre } from "./dom.js";
 import { CONDIZIONI } from "../moduli/norma.js";
 import { MOTIVI } from "../moduli/ricerca.js";
@@ -31,9 +32,10 @@ export function messaggi(r, conNote = true) {
 
 /** Quadro unico delle condizioni affiancate. */
 export function quadro(q) {
+  const gruppi = raggruppaAvvisi(q);
   const riga = (t, f, cls) => el("tr", cls ? { class: cls } : {}, el("th", {}, t), ...q.map((r) => el("td", { "data-cond": r.condizione }, ...[f(r)].flat())));
   const segno = (r, i) => (r.sisma ? (r.perSegno ? (r.perSegno[i].fs === null ? "non calcolato" : numFS(r.perSegno[i].fs)) : "—") : "—");
-  return el("table", { class: "quadro" },
+  const tab = el("table", { class: "quadro" },
     el("thead", {}, el("tr", {}, el("th", {}, ""), ...q.map((r) => el("th", {}, r.nome)))),
     el("tbody", {},
       riga("FS", (r) => el("strong", { class: "fs" }, numFS(r.fs))),
@@ -46,7 +48,14 @@ export function quadro(q) {
       riga("Metodo", (r) => (r.metodo ? METODI_NOMI[r.metodo] : "—")),
       riga("k_h / k_v", (r) => (r.sisma?.kh != null ? `${num(r.sisma.kh, 4)} / ±${num(r.sisma.kv, 4)}` : "—")),
       riga("a_max (g) / β_s", (r) => (r.sisma?.amax != null ? `${num(r.sisma.amax, 3)} / ${cifre(r.sisma.beta, 2)}` : "—")),
-      riga("Errori e avvisi", (r) => { const m = messaggi(r, false); return m.length ? m : "nessuno"; })));
+      riga("Errori e avvisi", (r) => {
+        const m = messaggi({ errori: r.errori }, false), n = gruppi.rimandi[r.condizione];
+        if (n.length) m.push(el("span", { class: "rimando" }, (n.length === 1 ? "avviso " : "avvisi ") + n.join(", ")));
+        return m.length ? m : "nessuno";
+      })));
+  if (!gruppi.elenco.length) return tab;
+  return el("div", { class: "quadro-avvisi" }, tab,
+    el("ol", { class: "avvisi elenco-avvisi" }, ...gruppi.elenco.map((v) => el("li", { value: v.n }, el("span", { class: "condizioni" }, v.condizioni.join(", ") + ": "), v.testo))));
 }
 export const NOTA_SEGNI = "I due FS per segno di k_v si riferiscono alla stessa superficie (con la ricerca, la critica della condizione). k_v positivo è verso il basso.";
 

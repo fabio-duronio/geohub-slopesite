@@ -7,6 +7,7 @@ import { RETINI, retinoStrato } from "../modello/retini.js";
 import { coloreRetino } from "../modello/genesi.js";
 import { SVG, VIEWBOX } from "./retini-svg.js";
 import { yAt, incontri } from "../moduli/geometria.js";
+import { tinta } from "./disposizione.js";
 
 export const CLASSI_FS = Object.freeze([
   { max: 1, colore: "#b2182b", nome: "FS < 1,0" }, { max: 1.1, colore: "#e6711c", nome: "1,0 – 1,1" },
@@ -17,13 +18,13 @@ export const coloreFs = (fs) => CLASSI_FS.find((c) => fs < c.max).colore;
 const valida = (pp) => Array.isArray(pp) && pp.length >= 2 && pp.every((q, i) => Number.isFinite(q.x) && Number.isFinite(q.y) && (!i || q.x >= pp[i - 1].x));
 
 /** Piastrella del retino CARG come <pattern>; u = unità del disegno per millimetro di retino. */
-function motivo(id, retino, colore, u) {
-  const r = RETINI[retino];
+function motivo(id, retino, colore, u, ky = 1) {
+  const r = RETINI[retino], scala = ky === 1 ? `scale(${u})` : `scale(${u} ${u / ky})`;
   if (r.svg) {
     const s = SVG[r.svg], sc = r.larghezza / VIEWBOX[0], w = r.larghezza, h = r.passo_y ?? VIEWBOX[1] * sc;
     const g = svg("g", { transform: `scale(${sc})`, fill: colore }, ...s.percorsi.map((d) => svg("path", { d })),
       ...s.rettangoli.map(([x, y, width, height]) => svg("rect", { x, y, width, height })));
-    return svg("pattern", { id, patternUnits: "userSpaceOnUse", width: w, height: h, patternTransform: `scale(${u})` }, g);
+    return svg("pattern", { id, patternUnits: "userSpaceOnUse", width: w, height: h, patternTransform: scala }, g);
   }
   const w = r.righe[0].i, h = r.d, segni = [];
   for (const riga of r.righe) for (const mk of riga.marcatori) {
@@ -34,16 +35,17 @@ function motivo(id, retino, colore, u) {
       else segni.push(svg("circle", { cx: x, cy: y, r: mk.w / 2, ...(mk.f === "pieno" ? { fill: colore } : { fill: "none", stroke: colore, "stroke-width": 0.12 }) }));
     }
   }
-  return svg("pattern", { id, patternUnits: "userSpaceOnUse", width: w, height: h, patternTransform: `scale(${u})` }, ...segni);
+  return svg("pattern", { id, patternUnits: "userSpaceOnUse", width: w, height: h, patternTransform: scala }, ...segni);
 }
 
 /** Legenda degli strati: campione del retino e nome. */
-export function legendaStrati(p, prefisso) {
+export function legendaStrati(p, prefisso, opz = {}) {
   return p.sezione.strati.map((t, i) => {
     const { retino, motivo: perche, origine } = retinoStrato(t), { colore, mancante } = coloreRetino(retino?.id, t.genesi), id = `${prefisso}-leg${i}`;
     const s = svg("svg", { width: 40, height: 20, viewBox: "0 0 40 20", class: "campione", "aria-hidden": "true" });
     if (retino) s.append(svg("defs", {}, motivo(id, retino.id, colore, 4)));
-    s.append(svg("rect", { x: 0.5, y: 0.5, width: 39, height: 19, fill: "#fff" }),
+    const fondo = opz.tinte ? tinta(t, i) : null;
+    s.append(svg("rect", { x: 0.5, y: 0.5, width: 39, height: 19, fill: fondo ?? "#fff", ...(fondo ? { "data-tinta": i } : {}) }),
       svg("rect", { x: 0.5, y: 0.5, width: 39, height: 19, fill: retino ? `url(#${id})` : "none", stroke: "#000" }));
     const testo = `${i + 1}. ${t.nome || t.natura || "terreno " + t.id}` + (retino ? ` – retino CARG: ${retino.nome}${origine === "scelto" ? " (scelto)" : ""}` : perche ? " – retino non riconosciuto" : "") +
       (mancante ? " (in nero: colore per la genesi non presente nella libreria)" : "");
@@ -78,7 +80,7 @@ function percorsoSuperficie(s, profilo, taglio) {
 }
 
 /**
- * opz: { prefisso, superfici: [{ superficie, classe, colore, dati, taglio }], conci, concio (indice), titolo }
+ * opz: { prefisso, scalaY (solo a video: quote amplificate), tinte (solo a video: fondo diverso agli strati senza natura), superfici: [{ superficie, classe, colore, dati, taglio }], conci, concio (indice), titolo }
  * Restituisce l'elemento <svg>, oppure null se il profilo non è disegnabile.
  */
 export function disegnaSezione(p, opz = {}) {
@@ -97,48 +99,55 @@ export function disegnaSezione(p, opz = {}) {
   const quota = sez.acquaLibera?.quota;
   const ymax = Math.max(...profilo.map((q) => q.y), Number.isFinite(quota) ? quota : -Infinity);
   const ymin = Math.min(...yy);
-  const fondo = ymin - Math.max(0.12 * (ymax - ymin), 0.04 * L), alto = ymax + 0.09 * L;
+  const k = opz.scalaY ?? 1;
+  const fondo = ymin - Math.max(0.12 * (ymax - ymin), 0.04 * L / k), alto = ymax + 0.09 * L;
   const u = L / 260, corpo = L / 70;
   const x0 = xmin - 0.08 * L, larghezza = L * 1.1, altezza = alto - fondo + 3.1 * corpo;
-  const radice = svg("svg", { viewBox: `${x0} ${-alto} ${larghezza} ${altezza}`, class: "sezione", role: "img", "aria-label": opz.titolo ?? "Sezione del pendio" });
+  // con le quote amplificate i margini per le scritte restano quelli del disegno in scala 1:1
+  const riquadro = k === 1 ? [x0, -alto, larghezza, altezza] : [x0, -(ymax * k + 0.09 * L), larghezza, (ymax - fondo) * k + 0.09 * L + 3.1 * corpo];
+  const radice = svg("svg", { viewBox: riquadro.join(" "), ...(k === 1 ? {} : { "data-scala": k }), class: "sezione", role: "img", "aria-label": opz.titolo ?? "Sezione del pendio" });
   const defs = svg("defs"), linea = (d, a) => svg("path", { d, fill: "none", "vector-effect": "non-scaling-stroke", ...a });
   const poli = (pp) => "M" + pp.map(([x, y]) => `${x} ${-y}`).join("L");
-  const scritta = (x, y, t, a = {}) => svg("text", { x, y: -y, "font-size": corpo, fill: "#1d2a24", ...a }, t);
+  // scritta alla quota «q» spostata di «d» nel disegno (lo spostamento non si amplifica)
+  const scritta = (x, q, t, a = {}, d = 0) => svg("text", { x, y: k === 1 ? -(q + d) : -(q * k + d), "font-size": corpo, fill: "#1d2a24", ...a }, t);
   radice.append(defs);
+  // geometria in «geo» (amplificata in quota), scritte direttamente sulla radice
+  const geo = k === 1 ? radice : svg("g", { transform: `scale(1 ${k})` });
+  if (geo !== radice) radice.append(geo);
   // strati
   const xs = [...new Set([...profilo.map((q) => q.x), ...basi.flat().map((q) => q.x), ...basi.flatMap((b) => incontri(b, profilo)),
     ...basi.flatMap((b, i) => basi.slice(0, i).flatMap((c) => incontri(b, c)))])].filter((x) => x >= xmin && x <= xmax).sort((a, b) => a - b);
   sez.strati.forEach((t, j) => {
     const pp = areaStrato(p, j, xs, fondo), { retino } = retinoStrato(t), id = `${prefisso}-s${j}`, d = poli(pp) + "Z";
-    radice.append(svg("path", { d, fill: "#fff", class: "strato" }));
-    if (retino) { defs.append(motivo(id, retino.id, coloreRetino(retino.id, t.genesi).colore, u)); radice.append(svg("path", { d, fill: `url(#${id})`, "fill-opacity": 0.75 })); }
-    radice.append(linea(d, { stroke: "#444", "stroke-width": 0.8 }));
+    geo.append(svg("path", { d, fill: (opz.tinte && tinta(t, j)) || "#fff", class: "strato" }));
+    if (retino) { defs.append(motivo(id, retino.id, coloreRetino(retino.id, t.genesi).colore, u, k)); geo.append(svg("path", { d, fill: `url(#${id})`, "fill-opacity": 0.75 })); }
+    geo.append(linea(d, { stroke: "#444", "stroke-width": 0.8 }));
   });
-  if (!sez.strati.length) radice.append(linea(poli(profilo.map((q) => [q.x, q.y])), { stroke: "#444" }));
+  if (!sez.strati.length) geo.append(linea(poli(profilo.map((q) => [q.x, q.y])), { stroke: "#444" }));
   // acqua libera
   if (Number.isFinite(quota)) {
     const pelo = [{ x: xmin, y: quota }, { x: xmax, y: quota }];
     const xx = [...new Set([...profilo.map((q) => q.x), ...incontri(pelo, profilo)])].sort((a, b) => a - b);
     const sopra = [], sotto = [];
     for (const x of xx) for (const lato of [-1, 1]) { const y = yAt(profilo, x, lato); sopra.push([x, Math.max(y, quota)]); sotto.push([x, y]); }
-    radice.append(svg("path", { d: poli([...sopra, ...sotto.reverse()]) + "Z", fill: "#6ab7e8", "fill-opacity": 0.35, class: "acqua" }));
+    geo.append(svg("path", { d: poli([...sopra, ...sotto.reverse()]) + "Z", fill: "#6ab7e8", "fill-opacity": 0.35, class: "acqua" }));
   }
-  radice.append(linea(poli(profilo.map((q) => [q.x, q.y])), { stroke: "#000", "stroke-width": 1.8 }));
+  geo.append(linea(poli(profilo.map((q) => [q.x, q.y])), { stroke: "#000", "stroke-width": 1.8 }));
   // falda
   if (sez.falda.tipo === "linea" && valida(sez.falda.linea)) {
-    radice.append(linea(poli(sez.falda.linea.map((q) => [q.x, q.y])), { stroke: "#0b6fb8", "stroke-width": 1.8, "stroke-dasharray": "8 5", class: "falda" }));
-    const q = sez.falda.linea[0]; radice.append(scritta(Math.max(xmin, q.x) + 0.01 * L, q.y + 0.4 * corpo, "▽ falda", { fill: "#0b6fb8" }));
+    geo.append(linea(poli(sez.falda.linea.map((q) => [q.x, q.y])), { stroke: "#0b6fb8", "stroke-width": 1.8, "stroke-dasharray": "8 5", class: "falda" }));
+    const q = sez.falda.linea[0]; radice.append(scritta(Math.max(xmin, q.x) + 0.01 * L, q.y, "▽ falda", { fill: "#0b6fb8" }, 0.4 * corpo));
   }
   // sovraccarichi
   for (const c of carichi) {
-    const a = Math.max(xmin, Math.min(c.x1, c.x2)), b = Math.min(xmax, Math.max(c.x1, c.x2)), h = 0.045 * L;
+    const a = Math.max(xmin, Math.min(c.x1, c.x2)), b = Math.min(xmax, Math.max(c.x1, c.x2)), h = 0.045 * L / k;
     if (b <= a) continue;
     const n = Math.max(2, Math.round((b - a) / (0.03 * L)) + 1);
     for (let i = 0; i < n; i++) {
-      const x = a + (b - a) * i / (n - 1), y = yAt(profilo, x), k = 0.008 * L;
-      radice.append(linea(`M${x} ${-(y + h)}L${x} ${-y}M${x - k / 2} ${-(y + k)}L${x} ${-y}L${x + k / 2} ${-(y + k)}`, { stroke: "#6d2e8c", "stroke-width": 1.2 }));
+      const x = a + (b - a) * i / (n - 1), y = yAt(profilo, x), t = 0.008 * L, ty = t / k;
+      geo.append(linea(`M${x} ${-(y + h)}L${x} ${-y}M${x - t / 2} ${-(y + ty)}L${x} ${-y}L${x + t / 2} ${-(y + ty)}`, { stroke: "#6d2e8c", "stroke-width": 1.2 }));
     }
-    radice.append(scritta((a + b) / 2, yAt(profilo, (a + b) / 2) + h + 0.4 * corpo, `${c.tipo ?? "?"} = ${num(c.q, 1)} kPa`, { "text-anchor": "middle", fill: "#6d2e8c" }));
+    radice.append(scritta((a + b) / 2, yAt(profilo, (a + b) / 2) + h, `${c.tipo ?? "?"} = ${num(c.q, 1)} kPa`, { "text-anchor": "middle", fill: "#6d2e8c" }, 0.4 * corpo));
   }
   // conci della superficie scelta
   const conci = opz.conci ?? [];
@@ -149,17 +158,17 @@ export function disegnaSezione(p, opz = {}) {
     const d = poli([[sx, base(sx)], [sx, yAt(profilo, sx, 1)], [dx, yAt(profilo, dx, -1)], [dx, base(dx)]]) + "Z";
     const e = linea(d, { stroke: "#555", "stroke-width": i === opz.concio ? 2.5 : 0.6, class: "concio", "data-concio": i });
     e.setAttribute("fill", i === opz.concio ? "#ffe08a" : "transparent"); e.setAttribute("fill-opacity", 0.55);
-    radice.append(e);
+    geo.append(e);
   });
   // superfici: le prime nell'elenco restano sopra
   for (const v of [...superfici].reverse()) {
     const s = v.superficie, d = percorsoSuperficie(s, profilo, v.taglio);
     const attr = { stroke: v.colore, "stroke-width": v.spessore ?? 1.2, class: v.classe, "stroke-dasharray": v.tratteggio };
     for (const [k, x] of Object.entries(v.dati ?? {})) attr["data-" + k] = x;
-    radice.append(linea(d, attr));
-    if (v.taglio) radice.append(linea(`M${v.taglio.x} ${-v.taglio.yBase}L${v.taglio.x} ${-yAt(profilo, v.taglio.x)}`, { stroke: v.colore, "stroke-width": 1.8, class: "fessura" }));
+    geo.append(linea(d, attr));
+    if (v.taglio) geo.append(linea(`M${v.taglio.x} ${-v.taglio.yBase}L${v.taglio.x} ${-yAt(profilo, v.taglio.x)}`, { stroke: v.colore, "stroke-width": 1.8, class: "fessura" }));
     if (v.centro && s.tipo === "cerchio" && s.yc < alto && s.xc > x0 && s.xc < x0 + larghezza) {
-      const k = 0.008 * L; radice.append(linea(`M${s.xc - k} ${-s.yc}h${2 * k}M${s.xc} ${-s.yc - k}v${2 * k}`, { stroke: v.colore, "stroke-width": 1.5 }));
+      const t = 0.008 * L; geo.append(linea(`M${s.xc - t} ${-s.yc}h${2 * t}M${s.xc} ${-s.yc - t / k}v${2 * t / k}`, { stroke: v.colore, "stroke-width": 1.5 }));
     }
   }
   // forze sul concio scelto: frecce in scala con il peso
@@ -169,9 +178,9 @@ export function disegnaSezione(p, opz = {}) {
     const freccia = (x, y, fx, fy, colore, nome) => {
       const X = x + fx * scala, Y = y + fy * scala, m = Math.hypot(X - x, Y - y);
       if (m < 1e-6) return;
-      const ux = (X - x) / m, uy = (Y - y) / m, k = 0.012 * L;
-      radice.append(linea(`M${x} ${-y}L${X} ${-Y}M${X - k * ux - k * 0.5 * uy} ${-(Y - k * uy + k * 0.5 * ux)}L${X} ${-Y}L${X - k * ux + k * 0.5 * uy} ${-(Y - k * uy - k * 0.5 * ux)}`, { stroke: colore, "stroke-width": 2, class: "forza" }),
-        scritta(X + 0.004 * L, Y, nome, { fill: colore, "font-weight": 700 }));
+      const ux = (X - x) / m, uy = (Y - y) / m, a = 0.012 * L;
+      geo.append(linea(`M${x} ${-y}L${X} ${-Y}M${X - a * ux - a * 0.5 * uy} ${-(Y - a * uy + a * 0.5 * ux)}L${X} ${-Y}L${X - a * ux + a * 0.5 * uy} ${-(Y - a * uy - a * 0.5 * ux)}`, { stroke: colore, "stroke-width": 2, class: "forza" }));
+      radice.append(scritta(X + 0.004 * L, Y, nome, { fill: colore, "font-weight": 700 }));
     };
     const s = opz.superficieConci, monteSinistra = s.xIngresso < s.xUscita;
     const sin = Math.sin(c.alfa * Math.PI / 180) * (monteSinistra ? 1 : -1), cos = Math.cos(c.alfa * Math.PI / 180);
@@ -181,12 +190,13 @@ export function disegnaSezione(p, opz = {}) {
     freccia(xm, yb, -cos * c.Tresistente * (monteSinistra ? 1 : -1), sin * c.Tresistente * (monteSinistra ? 1 : -1), "#b2182b", "T res");
   }
   // assi: quote e distanze
-  const passo = (r) => { const g = 10 ** Math.floor(Math.log10(r / 5)); return [1, 2, 5, 10].map((k) => k * g).find((v) => r / v <= 8); };
+  const passo = (r) => { const g = 10 ** Math.floor(Math.log10(r / 5)); return [1, 2, 5, 10].map((v) => v * g).find((v) => r / v <= 8); };
   const px = passo(L), py = passo(alto - fondo), et = (v) => String(Math.round(v * 1000) / 1000).replace(".", ",");
-  for (let v = Math.ceil(xmin / px) * px; v <= xmax + 1e-9; v += px) radice.append(linea(`M${v} ${-fondo}v${corpo * 0.4}`, { stroke: "#5b6b63" }), scritta(v, fondo - 1.5 * corpo, et(v), { "text-anchor": "middle", fill: "#5b6b63" }));
-  for (let v = Math.ceil(fondo / py) * py; v <= ymax + 1e-9; v += py) radice.append(linea(`M${xmin} ${-v}h${-corpo * 0.4}`, { stroke: "#5b6b63" }), scritta(xmin - corpo * 0.6, v - corpo * 0.35, et(v), { "text-anchor": "end", fill: "#5b6b63" }));
-  radice.append(linea(`M${xmin} ${-fondo}H${xmax}M${xmin} ${-fondo}V${-ymax}`, { stroke: "#5b6b63" }),
-    scritta(xmax, fondo - 2.4 * corpo, "distanza (m)", { "text-anchor": "end", fill: "#5b6b63" }),
-    scritta(x0 + corpo * 0.3, ymax + corpo, "quota (m)", { fill: "#5b6b63" }));
+  const Y = (q) => (k === 1 ? -q : -q * k); // le tacche non si amplificano: stanno sulla radice
+  for (let v = Math.ceil(xmin / px) * px; v <= xmax + 1e-9; v += px) radice.append(linea(`M${v} ${Y(fondo)}v${corpo * 0.4}`, { stroke: "#5b6b63" }), scritta(v, fondo, et(v), { "text-anchor": "middle", fill: "#5b6b63" }, -1.5 * corpo));
+  for (let v = Math.ceil(fondo / py) * py; v <= ymax + 1e-9; v += py) radice.append(linea(`M${xmin} ${Y(v)}h${-corpo * 0.4}`, { stroke: "#5b6b63" }), scritta(xmin - corpo * 0.6, v, et(v), { "text-anchor": "end", fill: "#5b6b63" }, -corpo * 0.35));
+  radice.append(linea(`M${xmin} ${Y(fondo)}H${xmax}M${xmin} ${Y(fondo)}V${Y(ymax)}`, { stroke: "#5b6b63" }),
+    scritta(xmax, fondo, "distanza (m)", { "text-anchor": "end", fill: "#5b6b63" }, -2.4 * corpo),
+    scritta(x0 + corpo * 0.3, ymax, "quota (m)", { fill: "#5b6b63" }, corpo));
   return radice;
 }

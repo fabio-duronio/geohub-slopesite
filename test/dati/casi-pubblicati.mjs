@@ -3,11 +3,11 @@
 //   University, casi 1(a), 1(c), 1(d). CITAZIONE INDIRETTA: originale non consultato; coordinate, parametri e FS di
 //   riferimento sono noti da raccolte di verifica pubblicate da terzi.
 // Fredlund D.G., Krahn J. (1977), «Comparison of slope stability methods of analysis», Canadian Geotechnical Journal
-//   14(3). CITAZIONE INDIRETTA: originale non consultato; FS, centro e raggio, profilo e linea piezometrica da raccolte
-//   di verifica pubblicate da terzi. Lo strato debole è posto a 3,5 ft sotto il piede; le stesse raccolte avvertono che
-//   la sua posizione esatta varia tra le fonti e non ne indicano lo spessore, da cui il FS dipende per circa il 5 %.
-//   I casi 2, 4 e 6 sono quindi NON CONCLUDENTI come validazione: si controlla solo che il FS pubblicato cada tra i
-//   valori calcolati con spessore 0,1 e 1 ft.
+//   14, 429–439. ORIGINALE CONSULTATO: figura 8 (p. 435) e tabella 2 (p. 436); FS, centro, raggio e parametri
+//   coincidono, profilo e linea piezometrica corrispondono al disegno. Lo strato debole è disegnato ma non quotato
+//   («thin»): qui è posto 3,5 ft sotto il piede; a lettura grafica è spesso circa 1 ft e il FS ne dipende per circa
+//   il 5 %. I casi 2, 4 e 6 restano NON CONCLUDENTI: si controlla solo che il FS pubblicato cada tra i valori
+//   calcolati con spessore 0,1 e 1 ft.
 import { terreno } from "../supporto/aiuti.mjs";
 const P = (a) => a.map(([x, y]) => ({ x, y }));
 
@@ -26,7 +26,7 @@ const forte = { c: 600 * KPA, phi: 20, gamma: 120 * KN, gammaSat: 120 * KN };
 const profilo = m([[0, 60], [60, 60], [140, 20], [180, 20]]), yB = 16.5;
 const falda = { tipo: "linea", linea: m([[0, 40], [140, 20], [180, 20]]) };
 const omogeneo = (ru) => [terreno({ ...forte, ru })];
-// Spessore dello strato debole non indicato dalle fonti disponibili: il confronto si fa ai due estremi 0,1 e 1 ft
+// Spessore dello strato debole non quotato nell'articolo: il confronto si fa ai due estremi 0,1 e 1 ft
 const debole = (ru, sp = 0.1) => [
   terreno({ id: "1", ...forte, ru, base: m([[0, yB + sp], [180, yB + sp]]) }),
   terreno({ id: "2", ...forte, ru, c: 0, phi: 10, base: m([[0, yB], [180, yB]]) })];
