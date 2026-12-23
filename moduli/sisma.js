@@ -23,7 +23,7 @@ const motivato = (t) => typeof t === "string" && t.trim().length > 0;
 
 const it = (v, d = 2) => v.toFixed(d).replace(".", ",");
 // Soglie di plausibilità: scelte dell'app, non prescrizioni di norma
-export const PLAUSIBILI = Object.freeze({ agErrore: 1, agAvviso: 0.5, amaxErrore: 2, rapportoAmax: 3, gradi: 5, altezza: 0.2 });
+const PLAUSIBILI = Object.freeze({ agErrore: 1, agAvviso: 0.5, amaxErrore: 2, rapportoAmax: 3, gradi: 5, altezza: 0.2 });
 const SS_MAX = { A: 1, B: 1.2, C: 1.5, D: 1.8, E: 1.6 }; // NTC 2018, Tab. 3.2.IV
 const ST_MAX = 1.4;                                      // NTC 2018, Tab. 3.2.V
 

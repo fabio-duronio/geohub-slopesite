@@ -26,7 +26,7 @@ export const CATEGORIE_Q = Object.freeze({
 
 /** Condizioni in cui i carichi variabili entrano con ψ₂·Q: combinazione sismica [2.5.5]. */
 export const conPsi2 = (opera, cond) => cond === "SLV" || cond === "SLD" || (cond === "postSisma" && ["scavo_rilevato", "naturale"].includes(opera));
-export const psi2Valido = (q) => numero(q.psi2) && q.psi2 >= 0 && q.psi2 <= 1;
+const psi2Valido = (q) => numero(q.psi2) && q.psi2 >= 0 && q.psi2 <= 1;
 
 const REGOLA_PONTI = "Traffico stradale: la Tab. 2.5.I non lo comprende; ψ₂ è dato dal §5.1.3.12 (0 di regola; 0,2 «ove necessario») e dalla Tab. 5.1.VI (0,0), scritti per i ponti (NTC 2018)";
 

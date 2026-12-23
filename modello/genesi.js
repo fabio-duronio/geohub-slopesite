@@ -8,15 +8,15 @@
 export const GENESI = Object.freeze(["fluviale", "lacustre", "marino", "eolico"]);
 export const ETICHETTE_GENESI = Object.freeze({
   fluviale: "fluviale-fluvioglaciale", lacustre: "lacustre-palustre", marino: "marino", eolico: "eolico" });
-export const COLORI_GENESI = Object.freeze({ fluviale: "rgb(0,130,202)", lacustre: "rgb(0,168,135)", marino: "rgb(0,159,227)", eolico: "rgb(155,95,23)" });
+const COLORI_GENESI = Object.freeze({ fluviale: "rgb(0,130,202)", lacustre: "rgb(0,168,135)", marino: "rgb(0,159,227)", eolico: "rgb(155,95,23)" });
 // Combinazioni retino × genesi colorate nella libreria (le altre restano in nero, segnalate in legenda).
 const BASE = ["G", "S", "L", "A", "GS/SG", "SL/LS", "SA/AS", "GL/LG", "GA/AG", "LA/AL", "B", "AB/BA", "BG/GB"];
-export const DISPONIBILI = Object.freeze({
+const DISPONIBILI = Object.freeze({
   fluviale: Object.freeze(BASE), marino: Object.freeze(BASE),
   lacustre: Object.freeze([...BASE, "T", "LT/TL", "AT/TA"]),
   eolico: Object.freeze(["G", "S", "L", "GS/SG", "SL/LS"]),
 });
-export const NERO = "#000000";
+const NERO = "#000000";
 export const genesiValida = (g) => g === undefined || g === null || GENESI.includes(g);
 
 /** Colore del retino per la genesi dello strato: { colore, mancante } (mancante = genesi indicata ma combinazione non colorata nella libreria). */

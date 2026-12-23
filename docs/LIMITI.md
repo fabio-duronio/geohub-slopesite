@@ -1,4 +1,4 @@
-# SlopeSite 1.0.0 – Limiti residui
+# SlopeSite – Limiti residui
 
 Verifiche del 22/12/2026 su casi simulati; il §5 è aggiornato alla 1.0.1. «Alza FS» = effetto non cautelativo.
 
@@ -70,7 +70,7 @@ Un terreno tenero descritto in c′–φ′ non attiva il secondo avviso; resta 
 - Nessun esempio risolto di manuale. Sovraccarichi, fessura, acqua libera e k_c non hanno un caso pubblicato: solo forme chiuse e ricalcolo indipendente.
 - Interfaccia della 1.1.0 provata con Chrome (anche a 390 px, simulato) e, per le funzioni principali, con il motore WebKit; non provati Firefox, Edge, telefono e tablet veri, penna, touchpad e stampa su carta. La modifica sulla sezione richiede mouse o penna.
 
-## 6. Fuori dalla 1.0.0
+## 6. Fuori dal perimetro attuale
 Muri, paratie e opere di stabilizzazione; pendii in roccia; filtrazione; metodo degli spostamenti; ricerca automatica di superfici non circolari; acqua libera a valle in sismica; analisi probabilistica; stima automatica di Δu.
 
 ## 7. Uso
