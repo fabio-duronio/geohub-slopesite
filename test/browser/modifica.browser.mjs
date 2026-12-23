@@ -29,12 +29,17 @@ async function apri(width, extra = {}) {
   await page.goto(url);
   return page;
 }
+// Legge il file che «Salva» produce, senza aspettare lo scaricamento del browser: dopo molti scaricamenti ravvicinati
+// il Chrome del runner non emette più l'evento (lo scaricamento vero è provato in interfaccia.browser.mjs).
 const doc = async (page) => {
-  const attesa = page.waitForEvent("download").catch(async (e) => {
-    const stato = await page.evaluate(() => ({ messaggio: document.querySelector("#messaggio").textContent, errati: [...document.querySelectorAll("main .errato")].map((x) => x.dataset.campo || x.id || x.outerHTML.slice(0, 80)), larghezza: innerWidth }));
-    throw new Error(`Salva non ha scaricato il file: ${JSON.stringify(stato)} — ${e.message.split("\n")[0]}`);
+  await page.evaluate(() => {
+    if (!window.__originale) { window.__originale = URL.createObjectURL.bind(URL); URL.createObjectURL = (b) => { if (b.type === "application/json") window.__salvato = b.text(); return window.__originale(b); }; }
+    window.__salvato = null;
   });
-  const [d] = await Promise.all([attesa, page.click("#salva")]); const j = JSON.parse(readFileSync(await d.path(), "utf8")); delete j.salvato; delete j.data; return j; };
+  await page.click("#salva");
+  const testo = await page.evaluate(() => window.__salvato);
+  assert.ok(testo, "Salva non ha prodotto il file: " + await page.evaluate(() => document.querySelector("#messaggio").textContent));
+  const j = JSON.parse(testo); delete j.salvato; delete j.data; return j; };
 const profilo = async (page) => (await doc(page)).sezione.profilo.map((q) => [q.x, q.y]);
 /** Punto della sezione (distanza, quota) → pixel della pagina. */
 const px = (page, x, y) => page.evaluate(([x, y]) => { const s = document.querySelector("#sezione svg"), m = s.getScreenCTM(), p = new DOMPoint(x, -y).matrixTransform(m); return [p.x, p.y]; }, [x, y]);
