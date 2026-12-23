@@ -69,7 +69,7 @@ main{grid-template-columns:minmax(0,1fr)}
   #colonna-vista>section{flex:none}
   #sezione svg.sezione{max-height:46vh}
 }
-@media (max-width:699px){#barra,header{padding-left:12px;padding-right:12px}#barra .azioni{gap:5px;flex-wrap:wrap}#barra button{padding:5px 4px;font-size:12.5px}#barra .esempi{order:2;flex:1 1 100%}#barra .esempi span{display:none}#barra .esempi select{flex:1;min-width:0;width:100%}#barra #messaggio{font-size:12.5px;padding:4px 8px}main{padding:0 8px}section{padding:12px 10px}}
+@media (max-width:699px){#barra,header{padding-left:12px;padding-right:12px}#barra .azioni{gap:4px;flex-wrap:wrap}#barra button{padding:5px 3px;font-size:12px}#barra .esempi{order:2;flex:1 1 100%}#barra .esempi span{display:none}#barra .esempi select{flex:1;min-width:0;width:100%}#barra #messaggio{font-size:12.5px;padding:4px 8px}main{padding:0 8px}section{padding:12px 10px}}
 /* terreni: una riga ciascuno */
 table.terreni{table-layout:fixed}table.terreni col.c-n{width:36px}table.terreni col.c-res{width:76px}table.terreni col.c-v{width:56px}table.terreni col.c-apri{width:34px}
 table.terreni th{padding:4px 3px}table.terreni td{padding:3px 2px;border-bottom:0;vertical-align:middle}
