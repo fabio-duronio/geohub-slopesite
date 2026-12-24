@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { calcolaCondizione, calcolaQuadro, coefficienteCritico, retroanalisi, calcolaIndefinito } from "../moduli/verifica.js";
 import { validaProgetto, nuovoProgetto } from "../modello/progetto.js";
 import { progettoBase, terreno, critica, fs } from "./supporto/aiuti.mjs";
-import { ACADS_1C } from "./dati/casi-pubblicati.mjs";
+import { caso } from "./dati/casi-acads.mjs";
 import { TOL, entro } from "./tolleranze.mjs";
 let n = 0; const ok = (c, m) => { assert.ok(c, m); n++; };
 const copia = (o) => JSON.parse(JSON.stringify(o));
@@ -51,7 +51,7 @@ ok(Math.abs(Math.hypot(30 - v.superficie.xc, 9 - v.superficie.yc) - v.superficie
 v = con({ spessoreMin: 500 }); ok(v.fs === null && v.errori.length && v.conteggi.valide === 0, "nessuna superficie valida: nessun FS");
 
 // 5. Convergenza su conci e griglia; Spencer contro Bishop su cerchi in condizioni statiche
-for (const [nome, sez] of [["omogeneo", progettoBase().sezione], ["ACADS 1(c)", ACADS_1C.sezione]]) {
+for (const [nome, sez] of [["omogeneo", progettoBase().sezione], ["ACADS 1(c)", caso("1(c)").sezione]]) {
   const a = critica(sez), b = critica(sez, {}, { punti: 48, frecce: 20 }), s = a.critica.sup, c = { tipo: "cerchio", xc: a.z.k * s.xc, yc: s.yc, R: s.R };
   ok(entro(a.critica.fs, b.critica.fs, TOL.griglia), `${nome}, griglia: ${a.critica.fs} e ${b.critica.fs}`);
   for (const m of ["fellenius", "bishop", "spencer"]) ok(entro(fs(sez, c, m, {}, 50).fs, fs(sez, c, m, {}, 200).fs, TOL.conci), `${nome}, conci, ${m}`);

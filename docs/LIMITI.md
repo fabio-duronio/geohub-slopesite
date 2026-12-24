@@ -1,6 +1,6 @@
 # SlopeSite – Limiti residui
 
-Verifiche del 22/12/2026 su casi simulati; il §5 è aggiornato alla 1.0.1. «Alza FS» = effetto non cautelativo.
+Verifiche del 22/12/2026 su casi simulati; il §5 è aggiornato alla 1.1.2. «Alza FS» = effetto non cautelativo.
 
 ## 1. Da controllare a ogni uso
 | Limite | Effetto misurato | Cosa fare |
@@ -65,9 +65,9 @@ Un terreno tenero descritto in c′–φ′ non attiva il secondo avviso; resta 
 - **k_c:** calcolato con k_v = 0.
 
 ## 5. Validazione incompleta
-- Fredlund e Krahn (1977), casi 1, 3 e 5: riscontrati sull'articolo originale. ACADS: noti da fonte secondaria, originale non consultato.
+- Fredlund e Krahn (1977), casi 1, 3 e 5: riscontrati sull'articolo originale. ACADS: valori riportati da manuali di verifica, originale non consultato; esito solo per 1(c), 1(d), 2(a) e 2(b), con Bishop.
 - Fredlund e Krahn, casi 2, 4 e 6: non concludenti. Lo strato debole non è quotato; con lo spessore letto a occhio dalla figura (circa 1 ft) FS è dal 2,4 al 3,0 % sotto i valori pubblicati.
-- Nessun esempio risolto di manuale. Sovraccarichi, fessura, acqua libera e k_c non hanno un caso pubblicato: solo forme chiuse e ricalcolo indipendente.
+- Senza un caso pubblicato con esito: sovraccarichi e superfici non circolari cercate. Fessura di trazione: con esito solo asciutta. k_c: un solo pendio omogeneo. Elenco in [VALIDAZIONE.md](VALIDAZIONE.md).
 - Interfaccia della 1.1.0 provata con Chrome (anche a 390 px, simulato) e, per le funzioni principali, con il motore WebKit; non provati Firefox, Edge, telefono e tablet veri, penna, touchpad e stampa su carta. La modifica sulla sezione richiede mouse o penna.
 
 ## 6. Fuori dal perimetro attuale

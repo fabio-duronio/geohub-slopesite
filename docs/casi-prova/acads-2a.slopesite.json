@@ -1,0 +1,251 @@
+{
+  "formato": "slopesite",
+  "versione": 1,
+  "nome": "ACADS 2(a) – diga, critica cercata",
+  "opera": "naturale",
+  "statoPendio": "prima_rottura",
+  "sezione": {
+    "profilo": [
+      {
+        "x": 0,
+        "y": 0
+      },
+      {
+        "x": 315.5,
+        "y": 162
+      },
+      {
+        "x": 319.5,
+        "y": 162
+      },
+      {
+        "x": 321.6,
+        "y": 162
+      },
+      {
+        "x": 327.6,
+        "y": 162
+      },
+      {
+        "x": 386.9,
+        "y": 130.6
+      },
+      {
+        "x": 394.1,
+        "y": 130.6
+      },
+      {
+        "x": 453.4,
+        "y": 97.9
+      },
+      {
+        "x": 460.6,
+        "y": 97.9
+      },
+      {
+        "x": 515,
+        "y": 65.3
+      },
+      {
+        "x": 521.1,
+        "y": 65.3
+      },
+      {
+        "x": 577.9,
+        "y": 31.4
+      },
+      {
+        "x": 585.1,
+        "y": 31.4
+      },
+      {
+        "x": 648,
+        "y": 0
+      }
+    ],
+    "verso": "sinistra",
+    "strati": [
+      {
+        "id": "1",
+        "nome": "Rinfianco, transizioni e filtro",
+        "natura": "",
+        "genesi": null,
+        "retino_carg": null,
+        "resistenza": "efficaci",
+        "parametri": "picco",
+        "gamma": 20.4,
+        "gammaSat": 20.4,
+        "c": 0,
+        "phi": 45,
+        "cu": null,
+        "ru": null,
+        "base": [
+          {
+            "x": 0,
+            "y": 0
+          },
+          {
+            "x": 200.7,
+            "y": 0
+          },
+          {
+            "x": 311.9,
+            "y": 130.6
+          },
+          {
+            "x": 319.5,
+            "y": 162
+          },
+          {
+            "x": 321.6,
+            "y": 162
+          },
+          {
+            "x": 328.8,
+            "y": 146.1
+          },
+          {
+            "x": 331.3,
+            "y": 130.6
+          },
+          {
+            "x": 372.4,
+            "y": 0
+          },
+          {
+            "x": 648,
+            "y": 0
+          }
+        ]
+      },
+      {
+        "id": "2",
+        "nome": "Nucleo",
+        "natura": "",
+        "genesi": null,
+        "retino_carg": null,
+        "resistenza": "efficaci",
+        "parametri": "picco",
+        "gamma": 18.1,
+        "gammaSat": 18.1,
+        "c": 85,
+        "phi": 23,
+        "cu": null,
+        "ru": null,
+        "base": [
+          {
+            "x": 0,
+            "y": 0
+          },
+          {
+            "x": 307.1,
+            "y": 0
+          },
+          {
+            "x": 331.3,
+            "y": 130.6
+          },
+          {
+            "x": 372.4,
+            "y": 0
+          },
+          {
+            "x": 648,
+            "y": 0
+          }
+        ]
+      },
+      {
+        "id": "3",
+        "nome": "Rinfianco, transizioni e filtro",
+        "natura": "",
+        "genesi": null,
+        "retino_carg": null,
+        "resistenza": "efficaci",
+        "parametri": "picco",
+        "gamma": 20.4,
+        "gammaSat": 20.4,
+        "c": 0,
+        "phi": 45,
+        "cu": null,
+        "ru": null,
+        "base": null
+      }
+    ],
+    "falda": {
+      "tipo": "assente",
+      "linea": []
+    },
+    "acquaLibera": null,
+    "sovraccarichi": [],
+    "fessura": null
+  },
+  "superficie": {
+    "tipo": "ricerca",
+    "xc": null,
+    "yc": null,
+    "R": null,
+    "metodo": "bishop",
+    "punti": [],
+    "opzioni": {
+      "quotaMinima": 0
+    }
+  },
+  "sisma": {
+    "categoria": null,
+    "ST": null,
+    "motivazioneST": "",
+    "inclinazione": null,
+    "altezza": null,
+    "SLV": {
+      "ag": null,
+      "SS": null,
+      "amaxRSL": null,
+      "beta": null,
+      "motivazioneBeta": ""
+    },
+    "SLD": {
+      "ag": null,
+      "SS": null,
+      "amaxRSL": null,
+      "beta": null,
+      "motivazioneBeta": ""
+    }
+  },
+  "postSisma": {
+    "deltaU": null,
+    "riduzioneCu": null,
+    "motivazione": ""
+  },
+  "fsMinimo": {
+    "statica": {
+      "valore": null,
+      "motivazione": ""
+    },
+    "SLV": {
+      "valore": null,
+      "motivazione": ""
+    },
+    "SLD": {
+      "valore": null,
+      "motivazione": ""
+    },
+    "postSisma": {
+      "valore": null,
+      "motivazione": ""
+    }
+  },
+  "pendioIndefinito": null,
+  "calcolo": {
+    "nConci": 50
+  },
+  "retroanalisi": {
+    "terreno": null,
+    "c": null
+  },
+  "passi": {
+    "c": 25,
+    "phi": 2,
+    "falda": 1
+  }
+}

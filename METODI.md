@@ -48,13 +48,14 @@ Per ogni concio: base l inclinata di α (positiva se scende verso valle), V forz
 - Ricerca: punti di ingresso e di uscita sul profilo e freccia dell'arco; griglia di 48 × 48 × 20 più i vertici del profilo, poi affinamento attorno a 24 minimi distinti; accanto alle pareti verticali la griglia è più fitta; le superfici che entrano o escono su una parete sopra il suo piede si scartano; ogni superficie si conta una volta. **Il minimo è numerico, non un minimo matematico garantito**, e l'app lo dichiara accanto al risultato: nel confronto dell'audit con una ricerca indipendente FS è più alto al massimo dello 0,7 % su 240 sezioni casuali e, su altre 160, di oltre l'1 % in un caso (1,8 %, strato debole sottile inclinato), senza avviso; in SLD con ψ₂·Q, su 60 sezioni, di oltre l'1 % in tre (massimo 1,6 %), tutte con uno strato debole di 0,4 m, dove anche k_c risulta più alto del 5–6 %; con strati sottili controllare con zone o punto obbligato. Spessore minimo non inferiore a 0,10 m (scelta dell'app). Vincoli facoltativi: zone, quota minima, punto obbligato; una zona fuori dalla sezione è un errore. Scarti contati per motivo. Avviso se la critica è al bordo o allo spessore minimo.
 
 ## 5. Validazione
-**La validazione non è completa:** tre casi pubblicati (Fredlund e Krahn 2, 4 e 6) non sono conclusivi, i casi ACADS sono noti da fonte secondaria e non è incluso alcun esempio risolto di manuale.
+**La validazione non è completa:** tre casi pubblicati (Fredlund e Krahn 2, 4 e 6) non sono conclusivi, i casi ACADS sono noti da fonte secondaria e diverse funzioni non hanno un caso pubblicato.
 
 Tabella completa con valori attesi, scarti e fonti: [docs/VALIDAZIONE.md](docs/VALIDAZIONE.md) (`npm run validazione`). Tolleranze fissate prima dei confronti (`test/tolleranze.mjs`, `test/validazione/tolleranze.mjs`). Riepilogo dei test di `npm test`:
 | Confronto | Tolleranza | Esito |
 |---|---|---|
 | Forme chiuse: pendio indefinito, cerchio con φ = 0, cuneo piano, pendio sommerso, k_c | 0,1 % | superato |
-| ACADS 1(a), 1(c), 1(d): FS 1,00; 1,39; 1,00 | 2 % | superato: Bishop 0,985; 1,403; 1,013 |
+| ACADS 1(c), 1(d), 2(a), 2(b), contro Bishop di due manuali di verifica | 2 % da ciascuno | superato: 1,403; 1,013; 1,948; 2,207 |
+| ACADS 1(a), 1(b), 3(b) | — | informativo, senza esito |
 | Fredlund e Krahn (1977), casi 1, 3 e 5, tre metodi | 2 % | superato, scarto massimo 0,21 % |
 | Fredlund e Krahn (1977), casi 2, 4 e 6, strato debole | — | **non concludente** |
 | Ricalcolo indipendente in Python, 16 casi | 0,5 % | superato |
@@ -62,12 +63,12 @@ Tabella completa con valori attesi, scarti e fonti: [docs/VALIDAZIONE.md](docs/V
 | Identità: φ = 0, traslazione, specchiatura, rotazione, equilibrio dei conci | 10⁻⁶; 0,1 % (rotazione) | superato |
 | Sensibilità monotona a c′, φ′, falda, k_h | — | superato |
 | Spencer contro Bishop su cerchi in condizioni statiche | 2 % | superato |
-| Esempi risolti di manuale | — | **non presenti** |
+| Esempi risolti EM 1110-2-1902; fessura (Wright e Roecker 1984); k_c (Loukidis et al. 2003) | 2 % | superato |
 
-Casi 2, 4 e 6: l'articolo non quota lo spessore dello strato debole e il FS ne dipende per circa il 5 %. I valori pubblicati cadono tra quelli calcolati con spessore 0,1 e 1 ft; con lo spessore letto a occhio dalla figura 8 (circa 1 ft) il FS dell'app è dal 2,4 al 3,0 % più basso. Non è una validazione. Fredlund e Krahn: originale consultato. ACADS: citazione indiretta, originale non consultato.
+Casi 2, 4 e 6: l'articolo non quota lo spessore dello strato debole e il FS ne dipende per circa il 5 %. I valori pubblicati cadono tra quelli calcolati con spessore 0,1 e 1 ft; con lo spessore letto a occhio dalla figura 8 (circa 1 ft) il FS dell'app è dal 2,4 al 3,0 % più basso. Non è una validazione. Fredlund e Krahn: originale consultato. ACADS, Giam e Donald 1989, valori riportati da manuali di verifica: originale non consultato.
 
 ## 6. Limiti
-Pagina unica con effetti misurati, rimedi e soglie degli avvisi specifici (strato debole sottile, G2 su terreno tenero; `moduli/terreni-critici.js`): [docs/LIMITI-1.0.0.md](docs/LIMITI-1.0.0.md).
+Pagina unica con effetti misurati, rimedi e soglie degli avvisi specifici (strato debole sottile, G2 su terreno tenero; `moduli/terreni-critici.js`): [docs/LIMITI.md](docs/LIMITI.md).
 - Sezione 2D, terreni; nessuna opera di sostegno, filtrazione, roccia o ricerca automatica di superfici non circolari.
 - Superficie formata da un solo piano, con sisma e c′ = 0: Spencer non ha soluzione (la coppia delle forze d'inerzia non è equilibrabile) e risulta «non convergente».
 - FS vicini a N′ < 0 diffuso o a spinte d'interconcio di trazione: valutare una fessura di trazione.

@@ -18,6 +18,11 @@ export function critica(sezione, azione = {}, opz = {}) {
   const z = preparaSezione(sezione);
   return { z, ...cercaCritica(z, (s, g) => minimo(z, s, g, [azione], "bishop"), opz) };
 }
+/** FS di un caso con la sua superficie (ricerca con Bishop oppure assegnata), valori caratteristici, k_v = 0. */
+export function fsCaso(c) {
+  const az = { kh: c.kh ?? 0 };
+  return c.superficie.tipo === "ricerca" ? critica(c.sezione, az, c.superficie.opzioni).critica.fs : fs(c.sezione, c.superficie, c.metodo ?? "bishop", az).fs;
+}
 /** Progetto valido di partenza: pendio 1:2 alto 10 m, un terreno. */
 export function progettoBase(opera = "scavo_rilevato") {
   const p = nuovoProgetto();
@@ -26,4 +31,11 @@ export function progettoBase(opera = "scavo_rilevato") {
   p.sezione.strati = [terreno({ c: 10, phi: 25, gamma: 19, gammaSat: 20 })];
   p.superficie = { tipo: "cerchio", xc: 34, yc: 32, R: 23 };
   return p;
+}
+/** k_h che porta FS a 1 (bisezione), e cerchio critico di Bishop a quel valore nelle coordinate della sezione. */
+const bisezione = (f) => { let a = 0, b = 0.8; for (let i = 0; i < 14; i++) { const k = (a + b) / 2; if (f(k) > 1) a = k; else b = k; } return (a + b) / 2; };
+export function kCritico(sezione) {
+  const bishop = bisezione((k) => critica(sezione, { kh: k }).critica.fs);
+  const { z, critica: c } = critica(sezione, { kh: bishop }), sup = { tipo: "cerchio", xc: z.k * c.sup.xc, yc: c.sup.yc, R: c.sup.R };
+  return { bishop, spencer: bisezione((k) => fs(sezione, sup, "spencer", { kh: k }).fs), sup };
 }
