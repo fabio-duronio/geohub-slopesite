@@ -1,0 +1,188 @@
+{
+  "formato": "slopesite",
+  "versione": 1,
+  "nome": "EM 1110-2-1902 – Monte, invaso basso (4-4), Bishop",
+  "opera": "naturale",
+  "statoPendio": "prima_rottura",
+  "sezione": {
+    "profilo": [
+      {
+        "x": -79.248,
+        "y": 0
+      },
+      {
+        "x": -65.532,
+        "y": 0
+      },
+      {
+        "x": -4.572,
+        "y": 15.24
+      },
+      {
+        "x": 4.572,
+        "y": 15.24
+      },
+      {
+        "x": 65.532,
+        "y": 0
+      },
+      {
+        "x": 79.248,
+        "y": 0
+      }
+    ],
+    "verso": "sinistra",
+    "strati": [
+      {
+        "id": "1",
+        "nome": "",
+        "natura": "",
+        "genesi": null,
+        "retino_carg": null,
+        "resistenza": "efficaci",
+        "parametri": "picco",
+        "gamma": 18.0650625,
+        "gammaSat": 18.8505,
+        "c": 4.788026,
+        "phi": 25,
+        "cu": null,
+        "ru": null,
+        "base": [
+          {
+            "x": -79.248,
+            "y": 0
+          },
+          {
+            "x": 79.248,
+            "y": 0
+          }
+        ]
+      },
+      {
+        "id": "2",
+        "nome": "",
+        "natura": "",
+        "genesi": null,
+        "retino_carg": null,
+        "resistenza": "efficaci",
+        "parametri": "picco",
+        "gamma": 19.635937499999997,
+        "gammaSat": 20.421374999999998,
+        "c": 0,
+        "phi": 35,
+        "cu": null,
+        "ru": null,
+        "base": [
+          {
+            "x": -79.248,
+            "y": -3.048
+          },
+          {
+            "x": 79.248,
+            "y": -3.048
+          }
+        ]
+      },
+      {
+        "id": "3",
+        "nome": "",
+        "natura": "",
+        "genesi": null,
+        "retino_carg": null,
+        "resistenza": "efficaci",
+        "parametri": "picco",
+        "gamma": 17.279625,
+        "gammaSat": 18.0650625,
+        "c": 0,
+        "phi": 28,
+        "cu": null,
+        "ru": null,
+        "base": null
+      }
+    ],
+    "falda": {
+      "tipo": "linea",
+      "linea": [
+        {
+          "x": -79.248,
+          "y": 6.096
+        },
+        {
+          "x": 79.248,
+          "y": 6.096
+        }
+      ]
+    },
+    "acquaLibera": {
+      "quota": 6.096
+    },
+    "sovraccarichi": [],
+    "fessura": null
+  },
+  "superficie": {
+    "tipo": "cerchio",
+    "xc": -31.0896,
+    "yc": 49.6824,
+    "R": 52.7304,
+    "metodo": "bishop",
+    "punti": [],
+    "opzioni": {}
+  },
+  "sisma": {
+    "categoria": null,
+    "ST": null,
+    "motivazioneST": "",
+    "inclinazione": null,
+    "altezza": null,
+    "SLV": {
+      "ag": null,
+      "SS": null,
+      "amaxRSL": null,
+      "beta": null,
+      "motivazioneBeta": ""
+    },
+    "SLD": {
+      "ag": null,
+      "SS": null,
+      "amaxRSL": null,
+      "beta": null,
+      "motivazioneBeta": ""
+    }
+  },
+  "postSisma": {
+    "deltaU": null,
+    "riduzioneCu": null,
+    "motivazione": ""
+  },
+  "fsMinimo": {
+    "statica": {
+      "valore": null,
+      "motivazione": ""
+    },
+    "SLV": {
+      "valore": null,
+      "motivazione": ""
+    },
+    "SLD": {
+      "valore": null,
+      "motivazione": ""
+    },
+    "postSisma": {
+      "valore": null,
+      "motivazione": ""
+    }
+  },
+  "pendioIndefinito": null,
+  "calcolo": {
+    "nConci": 50
+  },
+  "retroanalisi": {
+    "terreno": null,
+    "c": null
+  },
+  "passi": {
+    "c": 25,
+    "phi": 2,
+    "falda": 1
+  }
+}

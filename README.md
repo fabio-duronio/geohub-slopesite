@@ -2,7 +2,7 @@
 
 Stabilità dei pendii in terra secondo le NTC 2018 e la Circolare 7/2019: pendio indefinito ed equilibrio limite, in condizioni statiche, sismiche pseudostatiche e post-sisma.
 
-**[Apri l'app](https://fabio-duronio.github.io/geohub-slopesite/)** · versione 1.1.2 · gratuita e open source
+**[Apri l'app](https://fabio-duronio.github.io/geohub-slopesite/)** · versione 1.2.0 · gratuita e open source
 
 ![SlopeSite](assets/og-image.png)
 
@@ -10,7 +10,7 @@ Applicazione nel browser senza server: i dati restano sul dispositivo dell'utent
 
 **Da sapere prima dell'uso:**
 - la superficie critica cercata è un minimo numerico, non garantito come minimo assoluto;
-- la validazione non è completa: tre casi pubblicati non conclusivi, casi ACADS da fonte secondaria, funzioni senza un caso pubblicato ([docs/VALIDAZIONE.md](docs/VALIDAZIONE.md));
+- il calcolo è verificato su forme chiuse e casi pubblicati, per le funzioni e nei limiti elencati in [METODI.md](METODI.md) §5; non è una certificazione e alcune funzioni non hanno un caso pubblicato;
 - le soglie scelte dall'app, non dalle norme, sono dichiarate in [METODI.md](METODI.md) e [docs/CRITERIO-SPENCER.md](docs/CRITERIO-SPENCER.md).
 
 ## Cosa fa
@@ -43,7 +43,7 @@ Avviare un server locale nella cartella (`python3 -m http.server`) e aprire `htt
 ## Documentazione
 - [Metodi, convenzioni e limiti](METODI.md) e [criterio di Spencer](docs/CRITERIO-SPENCER.md)
 - [Limiti residui](docs/LIMITI.md), con effetti misurati e rimedi
-- [Validazione](docs/VALIDAZIONE.md) e [file di progetto dei casi ACADS](docs/casi-prova/LEGGIMI.md)
+- [Validazione](docs/VALIDAZIONE.md) e [file di input dei casi prova](docs/casi-prova/LEGGIMI.md)
 - [Novità delle versioni](CHANGELOG.md)
 
 ## Sviluppo

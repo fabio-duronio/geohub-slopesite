@@ -325,10 +325,11 @@ function disegnaAcqua() {
         el("td", { "data-et": "Tipo" }, menu("", q.tipo, [["", "—"], ["G1", "G1"], ["G2", "G2"], ["Q", "Q"]], ridisegna((v) => (q.tipo = v)), "tipo")),
         q.tipo === "Q" ? el("td", { "data-et": "Categoria (per ψ₂)", class: "c-cat" }, menu("", q.categoria, [["", "— a mano —"], ...Object.entries(CATEGORIE_Q).map(([k, c]) => [k, c.nome + (c.psi2 === null ? "" : `: ${testo(c.psi2)}`)])],
           ridisegna((v) => { q.categoria = v || null; if (v) { q.psi2 = CATEGORIE_Q[v].psi2; ricorda(q, "psi2", null); } }), "categoria-q")) : null,
-        q.tipo === "Q" ? cella("psi2", { vuoto: "da scegliere" }) : null, el("td", {}, via));
+        q.tipo === "Q" ? cella("psi2", { vuoto: "da scegliere" }) : null,
+        q.tipo === "G2" ? el("td", { "data-et": "Omissione (§2.5.3)", class: "c-cat" }, spunta("può mancare: calcola anche senza", q.omissibile === true, (v) => { q.omissibile = v; modificato(); }, "g2-omissibile-" + i)) : null, el("td", {}, via));
     })));
   const agg = el("button", { type: "button", id: "agg-carico" }, "Aggiungi sovraccarico");
-  agg.addEventListener("click", ridisegna(() => s.sovraccarichi.push({ nome: "", x1: null, x2: null, q: null, tipo: null, categoria: null, psi2: null })));
+  agg.addEventListener("click", ridisegna(() => s.sovraccarichi.push({ nome: "", x1: null, x2: null, q: null, tipo: null, categoria: null, psi2: null, omissibile: false })));
   $("acqua").replaceChildren(
     griglia(
       menu("Pressioni interstiziali", f.tipo, [["assente", "Falda assente"], ["linea", "Linea piezometrica"], ["ru", "Coefficiente r_u per terreno"]], ridisegna((v) => (f.tipo = v)), "falda-tipo"),
@@ -338,7 +339,7 @@ function disegnaAcqua() {
       ...(s.fessura ? [campo("Profondità della fessura (m)", s.fessura, "profondita", { id: "fessura-z" }),
         spunta("Fessura piena d'acqua", s.fessura.acqua, (v) => { s.fessura.acqua = v; modificato(); }, "fessura-acqua")] : []),
       ...(f.tipo === "linea" ? [campoPunti("Linea piezometrica: distanza; quota (m), su tutta la larghezza", f, "linea", "falda")] : [])),
-    el("h3", {}, "Sovraccarichi"), ...(s.sovraccarichi.length ? [el("div", { class: "scorre" }, carichi)] : []), el("div", { class: "azioni" }, agg));
+    el("h3", {}, "Sovraccarichi"), ...(s.sovraccarichi.length ? [el("div", { class: "scorre" }, carichi), el("p", { class: "nota", id: "nota-carichi" }, "Ogni carico ha un solo coefficiente: se sta a cavallo tra la parte che spinge e quella che stabilizza, suddividerlo in due.")] : []), el("div", { class: "azioni" }, agg));
 }
 
 function disegnaSisma() {

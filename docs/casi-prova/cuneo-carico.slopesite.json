@@ -1,0 +1,139 @@
+{
+  "formato": "slopesite",
+  "versione": 1,
+  "nome": "Cuneo piano con sovraccarico",
+  "opera": "naturale",
+  "statoPendio": "prima_rottura",
+  "sezione": {
+    "profilo": [
+      {
+        "x": -20,
+        "y": 12
+      },
+      {
+        "x": 20,
+        "y": 12
+      },
+      {
+        "x": 25.595691897859982,
+        "y": 0
+      },
+      {
+        "x": 60,
+        "y": 0
+      }
+    ],
+    "verso": null,
+    "strati": [
+      {
+        "id": "1",
+        "nome": "",
+        "natura": "",
+        "genesi": null,
+        "retino_carg": null,
+        "resistenza": "efficaci",
+        "parametri": "picco",
+        "gamma": 19,
+        "gammaSat": 19,
+        "c": 9,
+        "phi": 27,
+        "cu": null,
+        "ru": null,
+        "base": null
+      }
+    ],
+    "falda": {
+      "tipo": "assente",
+      "linea": []
+    },
+    "acquaLibera": null,
+    "sovraccarichi": [
+      {
+        "nome": "",
+        "x1": 12,
+        "x2": 18,
+        "q": 50,
+        "tipo": "G1",
+        "categoria": null,
+        "psi2": null,
+        "omissibile": false
+      }
+    ],
+    "fessura": null
+  },
+  "superficie": {
+    "tipo": "poligonale",
+    "xc": null,
+    "yc": null,
+    "R": null,
+    "metodo": "bishop",
+    "punti": [
+      {
+        "x": 6.391677549367376,
+        "y": 12
+      },
+      {
+        "x": 25.595691897859982,
+        "y": 0
+      }
+    ],
+    "opzioni": {}
+  },
+  "sisma": {
+    "categoria": null,
+    "ST": null,
+    "motivazioneST": "",
+    "inclinazione": null,
+    "altezza": null,
+    "SLV": {
+      "ag": null,
+      "SS": null,
+      "amaxRSL": null,
+      "beta": null,
+      "motivazioneBeta": ""
+    },
+    "SLD": {
+      "ag": null,
+      "SS": null,
+      "amaxRSL": null,
+      "beta": null,
+      "motivazioneBeta": ""
+    }
+  },
+  "postSisma": {
+    "deltaU": null,
+    "riduzioneCu": null,
+    "motivazione": ""
+  },
+  "fsMinimo": {
+    "statica": {
+      "valore": null,
+      "motivazione": ""
+    },
+    "SLV": {
+      "valore": null,
+      "motivazione": ""
+    },
+    "SLD": {
+      "valore": null,
+      "motivazione": ""
+    },
+    "postSisma": {
+      "valore": null,
+      "motivazione": ""
+    }
+  },
+  "pendioIndefinito": null,
+  "calcolo": {
+    "nConci": 200
+  },
+  "retroanalisi": {
+    "terreno": null,
+    "c": null
+  },
+  "passi": {
+    "c": 25,
+    "phi": 2,
+    "falda": 1
+  }
+}

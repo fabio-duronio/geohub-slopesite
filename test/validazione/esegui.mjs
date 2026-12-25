@@ -9,5 +9,5 @@ const pulito = (t) => t.replace(/−?\d(,\d)?e−\d+/g, "ε").replace(/\| 0 \|/g
 const aggiornato = pulito(readFileSync(doc, "utf8")) === pulito(r.testo);
 for (const f of r.falliti) console.error("  FALLITO " + (f.caso ?? f.parametro) + " — " + f.metodo, f.app ?? f.y, "atteso", f.atteso ?? f.verso);
 if (!aggiornato) console.error("docs/VALIDAZIONE.md non aggiornato: npm run validazione");
-console.log(`${r.falliti.length || !aggiornato ? "NO" : "ok"} validazione: ${r.n} controlli, ${r.falliti.length} falliti, ${r.incerti.length} non concludenti`);
+console.log(`${r.falliti.length || !aggiornato ? "NO" : "ok"} validazione: ${r.n} controlli, ${r.falliti.length} falliti, ${r.incerti.length} informativi`);
 if (r.falliti.length || !aggiornato) process.exit(1);

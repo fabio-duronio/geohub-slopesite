@@ -7,6 +7,8 @@ import { fs, critica, terreno, kCritico, fsCaso } from "../supporto/aiuti.mjs";
 import { WR, KC, pendioLoukidis } from "../dati/casi-sisma-fessura.mjs";
 import { ACADS, conEsito } from "../dati/casi-acads.mjs";
 import { FK } from "../dati/casi-pubblicati.mjs";
+import { ANALITICI } from "../dati/casi-analitici.mjs";
+import { valoreAnalitico } from "../dati/file-prova.mjs";
 import { TOL } from "./tolleranze.mjs";
 import { EM, EM_INDEFINITO } from "../dati/casi-em1110.mjs";
 
@@ -79,6 +81,9 @@ export function esegui() {
     const r = fs(sez0, piano, "spencer", { kh: 0.1, kv: 0 }, 200), N = W * (cos(a) - 0.1 * sin(a)), T = W * (sin(a) + 0.1 * cos(a));
     conf("a", "Cuneo su superficie piana, k_h, c′ = 0", "equilibrio delle forze", N * tan(34) / T, fsForze(r.g, forze(r.z, r.g, { kh: 0.1 }), 0, 1), TOL.conci, FONTI.chiusa, "stessa geometria, c′ 0, φ′ 34°, k_h 0,10"); }
 
+  // Sovraccarichi, fessura con acqua, k_c: formule in test/dati/casi-analitici.mjs («cu-omogeneo» è già il cerchio qui sopra)
+  for (const c of ANALITICI.filter((x) => x.id !== "cu-omogeneo")) for (const [m, v] of valoreAnalitico(c)) conf("a", c.nome, m, c.atteso, v, TOL.conci, FONTI.chiusa, c.dati);
+
   // ——— b) Identità ———
   const nota = "identità, nessun valore di riferimento";
   conf("b", "Fellenius = Bishop con φ = 0", "Fellenius/Bishop", fs(phi0, cer, "bishop").fs, fs(phi0, cer, "fellenius").fs, TOL.aritmetica, nota);
@@ -143,7 +148,7 @@ export function esegui() {
   for (const c of FK.filter((x) => x.incerto)) {
     const [a, b] = c.sezioni.map((q) => fs(q, c.sup, "spencer").fs);
     righe.push({ livello: "c", caso: `Fredlund e Krahn, caso ${c.caso} (strato debole)`, metodo: "spencer", atteso: c.spencer, app: [b, a], scarto: null, tol: TOL.fk, fonte: FONTI.fk,
-      dati: "spessore dello strato debole non quotato nell'articolo: calcolato con 1 e 0,1 ft", esito: "non concludente" });
+      dati: "spessore dello strato debole non quotato nell'articolo: calcolato con 1 e 0,1 ft", esito: "informativo" });
   }
 
   // ——— d) Sensibilità: superficie assegnata e superficie critica cercata ———

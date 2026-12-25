@@ -61,9 +61,9 @@ export function avvisiG2Tenero(z, riduzioneCu = 0) {
   if (!g) return out;
   z.carichi.forEach((q, i) => {
     const x = (q.x1 + q.x2) / 2;
-    if (q.tipo !== "G2" || !(q.q > 0) || x <= g.xMeta || x > z.xmax) return;
+    if (q.tipo !== "G2" || q.omissibile === true || !(q.q > 0) || x <= g.xMeta || x > z.xmax) return;
     const c = colonna(z, x).find((k) => k.alto > g.piede - g.H && z.strati[k.i].resistenza === "totali" && z.strati[k.i].cu * (1 - riduzioneCu) <= CU_TENERO);
-    if (c) out.push("Carico G2 " + (q.nome || i + 1) + " a valle su terreno tenero " + nome(z.strati[c.i], c.i) + ": può essere favorevole e cambiare l'esito; se può essere rimosso, ripetere il calcolo senza il carico e usare il FS minore");
+    if (c) out.push("Carico G2 " + (q.nome || i + 1) + " a valle su terreno tenero " + nome(z.strati[c.i], c.i) + ": può essere favorevole e cambiare l'esito; se può mancare, attivare «può mancare»: si calcola anche senza e vale il FS minore");
   });
   return out;
 }

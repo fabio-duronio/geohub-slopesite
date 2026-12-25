@@ -9,19 +9,20 @@
 import { azioneSismica } from "./sisma.js";
 import { scarpata } from "./geometria.js";
 import { MAX_CARICHI_COMBINATI, numero } from "./costanti.js";
-import { avvisiG2, conPsi2, senzaPsi2 } from "./carichi.js";
+import { avvisiG2, conPsi2, notaG2Omessi, senzaPsi2 } from "./carichi.js";
 
 export const CONDIZIONI = Object.freeze({ statica: "Statica", SLV: "Sismica SLV", SLD: "Sismica SLD", postSisma: "Post-sisma" });
 export const A2M2 = Object.freeze({ gPhi: 1.25, gC: 1.25, gCu: 1.4, G1: 1, G2sfav: 1.3, G2fav: 0.8, Qsfav: 1.3, Qfav: 0 });
 export const GAMMA_R = Object.freeze({ statica: 1.1, SLV: 1.2, SLD: 1.2, postSisma: 1.2 });
 const motivato = (t) => typeof t === "string" && t.trim().length > 0;
 
-/** Coppie [sfavorevole, favorevole] del coefficiente di ogni sovraccarico nella condizione data. */
+/** Coefficienti di ogni sovraccarico nella condizione data, dallo sfavorevole al favorevole. G2 che può mancare: anche 0,
+ *  cioè carico omesso per intero, peso e inerzia. L'omissione viene dal §2.5.3 (Circolare 7/2019, C2.5), non dalla Tab. 6.2.I. */
 function alternative(q, opera, cond) {
   const sismica = conPsi2(opera, cond), a2 = opera === "scavo_rilevato" && cond === "statica";
   if (q.tipo === "Q") return sismica ? [q.psi2, 0] : a2 ? [A2M2.Qsfav, A2M2.Qfav] : [1, 0];
-  if (q.tipo === "G2" && a2) return [A2M2.G2sfav, A2M2.G2fav];
-  return [1, 1];
+  const g2 = q.tipo === "G2" && a2 ? [A2M2.G2sfav, A2M2.G2fav] : [1];
+  return q.tipo === "G2" && q.omissibile === true ? [...g2, 0] : g2;
 }
 
 /** Tutte le combinazioni dei coefficienti dei sovraccarichi (C7: con e senza le quote favorevoli, vale il minore FS). */
@@ -53,6 +54,7 @@ export function azioniCondizione(p, cond) {
     if (p.sezione?.acquaLibera) errori.push("Acqua libera a valle: verifica sismica non prevista nella versione 1.0");
     base = { kh: sisma.kh }; segni = [sisma.kv, -sisma.kv];
   }
+  note.push(...notaG2Omessi(carichi));
   const psi2 = conPsi2(p.opera, cond), variabili = carichi.filter((q) => q.tipo === "Q");
   if (psi2) errori.push(...senzaPsi2(carichi, p.opera));
   if (psi2 && variabili.length) note.push("Carichi variabili: ψ₂·Q, omessi se favorevoli (NTC 2018, §2.5.3, combinazione sismica [2.5.5]" + (cond === "postSisma" ? " con E = 0). È un'interpretazione dell'app: nessun passo delle norme indica la combinazione per l'analisi statica successiva al sisma" : "; masse [2.5.7])"));

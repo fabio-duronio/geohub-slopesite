@@ -266,7 +266,7 @@ prova("strato debole sottile e G2 su terreno tenero: avvisi", () => {
   ok(!avvisa(calcolaCondizione(con(0.4, { c: 30, phi: 35 }), "statica"), S), "strato sottile resistente: nessun avviso");
   const ass = con(0.4); ass.superficie = { tipo: "cerchio", xc: 34, yc: 32, R: 23 };
   ok(!avvisa(calcolaCondizione(ass, "statica"), S), "superficie assegnata: nessun avviso");
-  const T = /Carico G2 Banca a valle su terreno tenero «Argilla».*ripetere il calcolo senza/;
+  const T = /Carico G2 Banca a valle su terreno tenero «Argilla».*attivare «può mancare»/;
   const g2 = (o = {}, cu = 40, sin = false) => { const p = progettoBase(), k = sin ? -1 : 1, m = (a) => { const q = a.map((v) => ({ x: k * v.x, y: v.y })); return sin ? q.reverse() : q; };
     p.sezione.profilo = m(p.sezione.profilo); p.sezione.strati = [terreno({ id: "1", c: 5, phi: 30, base: m(linea(10)) }), terreno({ id: "2", nome: "Argilla", resistenza: "totali", c: null, phi: null, cu })];
     p.sezione.sovraccarichi = [{ nome: "Banca", x1: sin ? -48 : 41, x2: sin ? -41 : 48, q: 20, tipo: "G2", ...o }]; p.superficie = { tipo: "cerchio", xc: k * 34, yc: 32, R: 25 };
@@ -274,6 +274,7 @@ prova("strato debole sottile e G2 su terreno tenero: avvisi", () => {
   for (const c of ["SLV", "SLD", "postSisma"]) ok(avvisa(calcolaCondizione(g2(), c), T), c + ": avviso G2 su terreno tenero");
   ok(avvisa(calcolaCondizione(g2({}, 40, true), "SLV"), T) && avvisa(coefficienteCritico(g2()), T), "sezione specchiata e k_c: avviso G2 su terreno tenero");
   ok(!avvisa(calcolaCondizione(g2(), "statica"), T), "statica: nessun avviso, G2 favorevole è già × 0,8");
+  ok(!avvisa(calcolaCondizione(g2({ omissibile: true }), "SLV"), T), "G2 che può mancare: già calcolato anche senza, nessun avviso");
   ok(!avvisa(calcolaCondizione(g2({ tipo: "G1" }), "SLV"), T) && !avvisa(calcolaCondizione(g2({}, 90), "SLV"), T) && !avvisa(calcolaCondizione(g2({ x1: 5, x2: 15 }), "SLV"), T), "G1, terreno consistente o carico a monte: nessun avviso");
   ok(!avvisa(calcolaCondizione(g2({}, 70), "SLV"), T) && avvisa(calcolaCondizione(g2({}, 70), "postSisma"), T), "post-sisma: conta c_u ridotta (70 × 0,8 = 56 kPa)");
 });

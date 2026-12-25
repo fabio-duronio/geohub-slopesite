@@ -1,0 +1,156 @@
+{
+  "formato": "slopesite",
+  "versione": 1,
+  "nome": "EM 1110-2-1902 – Fine costruzione (F-20), Bishop",
+  "opera": "naturale",
+  "statoPendio": "prima_rottura",
+  "sezione": {
+    "profilo": [
+      {
+        "x": -18.288,
+        "y": 0
+      },
+      {
+        "x": 0,
+        "y": 0
+      },
+      {
+        "x": 53.0352,
+        "y": 17.6784
+      },
+      {
+        "x": 78.1812,
+        "y": 27.736800000000002
+      },
+      {
+        "x": 91.7448,
+        "y": 27.736800000000002
+      },
+      {
+        "x": 96.774,
+        "y": 25.725120000000004
+      },
+      {
+        "x": 109.72800000000001,
+        "y": 20.543520000000004
+      }
+    ],
+    "verso": "sinistra",
+    "strati": [
+      {
+        "id": "1",
+        "nome": "",
+        "natura": "",
+        "genesi": null,
+        "retino_carg": null,
+        "resistenza": "efficaci",
+        "parametri": "picco",
+        "gamma": 21.206812499999998,
+        "gammaSat": 21.206812499999998,
+        "c": 85.2268628,
+        "phi": 5,
+        "cu": null,
+        "ru": null,
+        "base": [
+          {
+            "x": -18.288,
+            "y": 0
+          },
+          {
+            "x": 109.72800000000001,
+            "y": 0
+          }
+        ]
+      },
+      {
+        "id": "2",
+        "nome": "",
+        "natura": "",
+        "genesi": null,
+        "retino_carg": null,
+        "resistenza": "efficaci",
+        "parametri": "picco",
+        "gamma": 19.9501125,
+        "gammaSat": 19.9501125,
+        "c": 76.608416,
+        "phi": 2,
+        "cu": null,
+        "ru": null,
+        "base": null
+      }
+    ],
+    "falda": {
+      "tipo": "assente",
+      "linea": []
+    },
+    "acquaLibera": null,
+    "sovraccarichi": [],
+    "fessura": null
+  },
+  "superficie": {
+    "tipo": "cerchio",
+    "xc": 30.7848,
+    "yc": 78.9432,
+    "R": 84.73440000000001,
+    "metodo": "bishop",
+    "punti": [],
+    "opzioni": {}
+  },
+  "sisma": {
+    "categoria": null,
+    "ST": null,
+    "motivazioneST": "",
+    "inclinazione": null,
+    "altezza": null,
+    "SLV": {
+      "ag": null,
+      "SS": null,
+      "amaxRSL": null,
+      "beta": null,
+      "motivazioneBeta": ""
+    },
+    "SLD": {
+      "ag": null,
+      "SS": null,
+      "amaxRSL": null,
+      "beta": null,
+      "motivazioneBeta": ""
+    }
+  },
+  "postSisma": {
+    "deltaU": null,
+    "riduzioneCu": null,
+    "motivazione": ""
+  },
+  "fsMinimo": {
+    "statica": {
+      "valore": null,
+      "motivazione": ""
+    },
+    "SLV": {
+      "valore": null,
+      "motivazione": ""
+    },
+    "SLD": {
+      "valore": null,
+      "motivazione": ""
+    },
+    "postSisma": {
+      "valore": null,
+      "motivazione": ""
+    }
+  },
+  "pendioIndefinito": null,
+  "calcolo": {
+    "nConci": 50
+  },
+  "retroanalisi": {
+    "terreno": null,
+    "c": null
+  },
+  "passi": {
+    "c": 25,
+    "phi": 2,
+    "falda": 1
+  }
+}
