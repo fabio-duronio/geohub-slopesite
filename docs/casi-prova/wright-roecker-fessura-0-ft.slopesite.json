@@ -1,0 +1,127 @@
+{
+  "formato": "slopesite",
+  "versione": 1,
+  "nome": "Wright e Roecker, es. B – Fessura 0 ft, Spencer",
+  "opera": "naturale",
+  "statoPendio": "prima_rottura",
+  "sezione": {
+    "profilo": [
+      {
+        "x": -9.144,
+        "y": 0
+      },
+      {
+        "x": 0,
+        "y": 0
+      },
+      {
+        "x": 22.86,
+        "y": 7.62
+      },
+      {
+        "x": 45.72,
+        "y": 7.62
+      },
+      {
+        "x": 68.58,
+        "y": 0
+      },
+      {
+        "x": 77.724,
+        "y": 0
+      }
+    ],
+    "verso": "sinistra",
+    "strati": [
+      {
+        "id": "1",
+        "nome": "",
+        "natura": "",
+        "genesi": null,
+        "retino_carg": null,
+        "resistenza": "efficaci",
+        "parametri": "picco",
+        "gamma": 19.635937499999997,
+        "gammaSat": 19.635937499999997,
+        "c": 47.88026,
+        "phi": 10,
+        "cu": null,
+        "ru": null,
+        "base": null
+      }
+    ],
+    "falda": {
+      "tipo": "assente",
+      "linea": []
+    },
+    "acquaLibera": null,
+    "sovraccarichi": [],
+    "fessura": null
+  },
+  "superficie": {
+    "tipo": "cerchio",
+    "xc": 11.43,
+    "yc": 20.7264,
+    "R": 20.7264,
+    "metodo": "spencer",
+    "punti": [],
+    "opzioni": {}
+  },
+  "sisma": {
+    "categoria": null,
+    "ST": null,
+    "motivazioneST": "",
+    "inclinazione": null,
+    "altezza": null,
+    "SLV": {
+      "ag": null,
+      "SS": null,
+      "amaxRSL": null,
+      "beta": null,
+      "motivazioneBeta": ""
+    },
+    "SLD": {
+      "ag": null,
+      "SS": null,
+      "amaxRSL": null,
+      "beta": null,
+      "motivazioneBeta": ""
+    }
+  },
+  "postSisma": {
+    "deltaU": null,
+    "riduzioneCu": null,
+    "motivazione": ""
+  },
+  "fsMinimo": {
+    "statica": {
+      "valore": null,
+      "motivazione": ""
+    },
+    "SLV": {
+      "valore": null,
+      "motivazione": ""
+    },
+    "SLD": {
+      "valore": null,
+      "motivazione": ""
+    },
+    "postSisma": {
+      "valore": null,
+      "motivazione": ""
+    }
+  },
+  "pendioIndefinito": null,
+  "calcolo": {
+    "nConci": 50
+  },
+  "retroanalisi": {
+    "terreno": null,
+    "c": null
+  },
+  "passi": {
+    "c": 25,
+    "phi": 2,
+    "falda": 1
+  }
+}

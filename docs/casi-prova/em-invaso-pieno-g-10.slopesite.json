@@ -1,0 +1,134 @@
+{
+  "formato": "slopesite",
+  "versione": 1,
+  "nome": "EM 1110-2-1902 – Invaso pieno (G-10), Bishop",
+  "opera": "naturale",
+  "statoPendio": "prima_rottura",
+  "sezione": {
+    "profilo": [
+      {
+        "x": -18.288,
+        "y": 0
+      },
+      {
+        "x": 0,
+        "y": 0
+      },
+      {
+        "x": 67.6656,
+        "y": 22.555200000000003
+      },
+      {
+        "x": 95.0976,
+        "y": 33.528
+      },
+      {
+        "x": 115.82400000000001,
+        "y": 33.528
+      }
+    ],
+    "verso": "sinistra",
+    "strati": [
+      {
+        "id": "1",
+        "nome": "",
+        "natura": "",
+        "genesi": null,
+        "retino_carg": null,
+        "resistenza": "efficaci",
+        "parametri": "picco",
+        "gamma": 21.206812499999998,
+        "gammaSat": 21.206812499999998,
+        "c": 0,
+        "phi": 30,
+        "cu": null,
+        "ru": null,
+        "base": null
+      }
+    ],
+    "falda": {
+      "tipo": "linea",
+      "linea": [
+        {
+          "x": -18.288,
+          "y": 31.3944
+        },
+        {
+          "x": 115.82400000000001,
+          "y": 31.3944
+        }
+      ]
+    },
+    "acquaLibera": {
+      "quota": 31.3944
+    },
+    "sovraccarichi": [],
+    "fessura": null
+  },
+  "superficie": {
+    "tipo": "cerchio",
+    "xc": 51.6636,
+    "yc": 64.00800000000001,
+    "R": 64.00800000000001,
+    "metodo": "bishop",
+    "punti": [],
+    "opzioni": {}
+  },
+  "sisma": {
+    "categoria": null,
+    "ST": null,
+    "motivazioneST": "",
+    "inclinazione": null,
+    "altezza": null,
+    "SLV": {
+      "ag": null,
+      "SS": null,
+      "amaxRSL": null,
+      "beta": null,
+      "motivazioneBeta": ""
+    },
+    "SLD": {
+      "ag": null,
+      "SS": null,
+      "amaxRSL": null,
+      "beta": null,
+      "motivazioneBeta": ""
+    }
+  },
+  "postSisma": {
+    "deltaU": null,
+    "riduzioneCu": null,
+    "motivazione": ""
+  },
+  "fsMinimo": {
+    "statica": {
+      "valore": null,
+      "motivazione": ""
+    },
+    "SLV": {
+      "valore": null,
+      "motivazione": ""
+    },
+    "SLD": {
+      "valore": null,
+      "motivazione": ""
+    },
+    "postSisma": {
+      "valore": null,
+      "motivazione": ""
+    }
+  },
+  "pendioIndefinito": null,
+  "calcolo": {
+    "nConci": 50
+  },
+  "retroanalisi": {
+    "terreno": null,
+    "c": null
+  },
+  "passi": {
+    "c": 25,
+    "phi": 2,
+    "falda": 1
+  }
+}

@@ -26,11 +26,11 @@ const sezioneAcads = (casi) => ["## Casi ACADS: riferimento ed esito", "ACADS, G
   "Il file di 1(d) si calcola in condizione SLD. L'app aggiunge sempre k_v = ±0,5·k_h, assente nel caso pubblicato, quindi all'apertura FS è più basso di quello in tabella, calcolato con k_v = 0. Istruzioni e valori all'apertura: [casi-prova/LEGGIMI.md](casi-prova/LEGGIMI.md).", ""];
 
 export function rapporto({ righe, sens, acads }) {
-  const falliti = [...righe, ...sens].filter((r) => r.esito === "FALLITO"), incerti = righe.filter((r) => r.esito === "non concludente");
+  const falliti = [...righe, ...sens].filter((r) => r.esito === "FALLITO"), incerti = righe.filter((r) => r.esito === "informativo"), n = righe.length + sens.length - incerti.length;
   const o = ["# GeoHub-SlopeSite – Validazione dei calcoli", "",
     "Documento generato da `npm run validazione`. I valori attesi vengono da forme chiuse o da pubblicazioni, mai da risultati dell'app. Le tolleranze sono fissate prima dell'esecuzione in `test/validazione/tolleranze.mjs`.", "",
-    `**Esito: ${righe.length + sens.length} controlli, ${righe.length + sens.length - falliti.length - incerti.length} superati, ${falliti.length} falliti, ${incerti.length} non concludenti.**`, "",
-    "**La validazione non è completa.** I casi 2, 4 e 6 di Fredlund e Krahn (1977) non sono conclusivi, i casi ACADS sono noti da fonte secondaria e diverse funzioni non hanno un caso pubblicato. Questi controlli non dimostrano la correttezza in ogni condizione d'uso.", ""];
+    `**Esito: ${n} controlli, ${n - falliti.length} superati, ${falliti.length} falliti.** In più ${incerti.length + acads.filter((c) => c.motivo).length} confronti informativi, senza esito e fuori dal conto.`, "",
+    "**La validazione non è completa.** I casi 2, 4 e 6 di Fredlund e Krahn (1977) sono informativi, i casi ACADS sono noti da fonte secondaria e alcune funzioni non hanno un caso pubblicato (vedi «Limiti della validazione»). Questi controlli non dimostrano la correttezza in ogni condizione d'uso.", ""];
   for (const l of "abc") {
     o.push("## " + LIV[l], DESCR[l], "", "| Caso | Metodo | Atteso (FS o k_c) | App | Scarto | Tolleranza | Esito | Fonte |", "|---|---|---|---|---|---|---|---|");
     for (const r of righe.filter((x) => x.livello === l)) {
@@ -57,10 +57,11 @@ export function rapporto({ righe, sens, acads }) {
     "| Campione simulato | Sezioni | FS dell'app più alto di oltre l'1 % | Scarto massimo |", "|---|---|---|---|", "| Primo, 8 tipi di sezione | 240 | 0 | 0,7 % |", "| Secondo, altro seme | 160 | 1 | **1,8 %** (strato debole sottile inclinato: 1,2429 contro 1,2208) |", "| SLD con ψ₂·Q, 4 tipi di sezione | 60 | 3 | 1,6 % (tutte tra le 15 con uno strato debole di 0,4 m) |", "",
     "L'app non riconosce questi casi e non li segnala uno per uno. Con strati deboli sottili o inclinati ripetere la ricerca con zone di ingresso e uscita o con il punto obbligato, oppure assegnare una poligonale nello strato.", "",
     "## Limiti della validazione", "- ACADS: citazione indiretta, originale non consultato. Hanno un esito 4 casi: 1(c), 1(d), 2(a) e 2(b), tutti con Bishop.",
-    "- Fredlund e Krahn, casi 2, 4 e 6: lo spessore dello strato debole non è quotato nell'articolo e cambia FS di circa il 5 %. Con lo spessore letto a occhio dalla figura 8 (circa 1 ft) FS risulta dal 2,4 al 3,0 % sotto i valori pubblicati, fuori tolleranza. I casi non validano il calcolo.",
-    "- Convenzione C4: dove N′ < 0 l'attrito è nullo e non negativo, quindi FS può risultare leggermente più alto (0,18 % nel cuneo qui sopra). L'app lo segnala con un avviso.",
+    "- Fredlund e Krahn, casi 2, 4 e 6: lo spessore dello strato debole non è quotato nell'articolo e cambia FS di circa il 5 %. Con lo spessore letto a occhio dalla figura 8 (circa 1 ft) FS risulta dal 2,4 al 3,0 % sotto i valori pubblicati, fuori tolleranza. I tre valori si ritrovano con uno spessore di circa 0,4–0,55 ft (con 0,5 ft: 1,368, 1,119 e 1,248, scarti fino allo 0,4 %), ma è uno spessore ricavato a ritroso: indica coerenza, non è una prova. I casi restano informativi.",
+    "- Convenzione C4: dove N′ < 0 l'attrito è nullo e non negativo, quindi FS può risultare più alto: 0,18 % nel cuneo qui sopra, 0,7–2,2 % nei casi 2, 4 e 6 di Fredlund e Krahn. L'app lo segnala con un avviso.",
     "- EM 1110-2-1902: la geometria di alcuni casi è in parte ricavata dalle figure (ciglio, linea piezometrica).",
-    "- Senza un caso pubblicato con esito: sovraccarichi, ricerca su superfici non circolari. Fessura di trazione: con esito solo asciutta. k_c: un solo pendio omogeneo, superfici circolari.", "",
+    "- Verificati solo con forme chiuse, senza un caso pubblicato: sovraccarichi, G2 omessi, fessura piena d'acqua. k_c: forme chiuse con φ = 0 su tre pendii e un caso pubblicato omogeneo, solo superfici circolari.",
+    "- Senza verifica conclusiva su un caso pubblicato: poligonali a più lati. Le coprono le identità, la lastra e il cuneo in forma chiusa e un ricalcolo con codice separato (docs/LIMITI.md, §2). Fessura con acqua su poligonale: verificato solo l'equilibrio delle forze; su un unico piano Spencer non trova soluzione e l'app non dà FS.", "",
     "## EM 1110-2-1902: esempi non usati come prova",
     "| Esempio (pagina) | FS della fonte | Motivo |", "|---|---|---|",
     "| Fessura di 7 ft (4-3), Spencer | 2,44 | con riserva: i pesi in tabella usano γ = 120 pcf, l'acqua nella fessura non è indicata (app: 2,40 con γ 120; 2,49 con γ 115) |",
@@ -71,5 +72,5 @@ export function rapporto({ righe, sens, acads }) {
     "| Svedese modificato (F-21 – F-32, 4-5) | 1,36; 2,07; 2,30 | metodo assente |",
     "| Svaso rapido (G-9 – G-23) | 3,49 → 1,35; 1,52 → 1,44 | procedure a più stadi assenti |",
     "| Diga a 7 materiali (4-16) | vari | geometria solo disegnata, metodo non indicato |", "");
-  return { testo: o.join("\n"), falliti, incerti, n: righe.length + sens.length };
+  return { testo: o.join("\n"), falliti, incerti, n };
 }

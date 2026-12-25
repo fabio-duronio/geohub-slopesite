@@ -1,0 +1,130 @@
+{
+  "formato": "slopesite",
+  "versione": 1,
+  "nome": "Sovraccarico a valle (favorevole)",
+  "opera": "naturale",
+  "statoPendio": "prima_rottura",
+  "sezione": {
+    "profilo": [
+      {
+        "x": 0,
+        "y": 22
+      },
+      {
+        "x": 18,
+        "y": 22
+      },
+      {
+        "x": 42,
+        "y": 10
+      },
+      {
+        "x": 82,
+        "y": 10
+      }
+    ],
+    "verso": null,
+    "strati": [
+      {
+        "id": "1",
+        "nome": "",
+        "natura": "",
+        "genesi": null,
+        "retino_carg": null,
+        "resistenza": "totali",
+        "parametri": "picco",
+        "gamma": 18.5,
+        "gammaSat": 18.5,
+        "c": null,
+        "phi": null,
+        "cu": 42,
+        "ru": null,
+        "base": null
+      }
+    ],
+    "falda": {
+      "tipo": "assente",
+      "linea": []
+    },
+    "acquaLibera": null,
+    "sovraccarichi": [
+      {
+        "nome": "",
+        "x1": 42.5,
+        "x2": 45,
+        "q": 60,
+        "tipo": "G1",
+        "categoria": null,
+        "psi2": null,
+        "omissibile": false
+      }
+    ],
+    "fessura": null
+  },
+  "superficie": {
+    "tipo": "cerchio",
+    "xc": 34,
+    "yc": 30,
+    "R": 23,
+    "metodo": "bishop",
+    "punti": [],
+    "opzioni": {}
+  },
+  "sisma": {
+    "categoria": null,
+    "ST": null,
+    "motivazioneST": "",
+    "inclinazione": null,
+    "altezza": null,
+    "SLV": {
+      "ag": null,
+      "SS": null,
+      "amaxRSL": null,
+      "beta": null,
+      "motivazioneBeta": ""
+    },
+    "SLD": {
+      "ag": null,
+      "SS": null,
+      "amaxRSL": null,
+      "beta": null,
+      "motivazioneBeta": ""
+    }
+  },
+  "postSisma": {
+    "deltaU": null,
+    "riduzioneCu": null,
+    "motivazione": ""
+  },
+  "fsMinimo": {
+    "statica": {
+      "valore": null,
+      "motivazione": ""
+    },
+    "SLV": {
+      "valore": null,
+      "motivazione": ""
+    },
+    "SLD": {
+      "valore": null,
+      "motivazione": ""
+    },
+    "postSisma": {
+      "valore": null,
+      "motivazione": ""
+    }
+  },
+  "pendioIndefinito": null,
+  "calcolo": {
+    "nConci": 200
+  },
+  "retroanalisi": {
+    "terreno": null,
+    "c": null
+  },
+  "passi": {
+    "c": 25,
+    "phi": 2,
+    "falda": 1
+  }
+}

@@ -1,5 +1,14 @@
 # Novità
 
+## 1.2.0 – 25/12/2026
+- Carichi G2: spunta «può mancare» per ogni carico, spenta se non la si attiva. Si calcola anche senza il carico (peso e inerzia) in tutte le condizioni e per k_c; vale il FS minore (NTC 2018, §2.5.3; Circolare 7/2019, C2.5). Indicata in stampa.
+- Nota negli ingressi e in stampa: un carico a cavallo tra zona favorevole e sfavorevole va suddiviso.
+- Avviso N′ < 0: dice che FS può risultare più alto. In `docs/LIMITI.md` l'effetto misurato, fino al 2,2 %.
+- Ricerca con più carichi G2 o Q molto più rapida, con lo stesso minimo.
+- Validazione: sovraccarichi, fessura piena d'acqua e k_c su tre pendii contro forme chiuse; casi 2, 4 e 6 di Fredlund e Krahn indicati come informativi.
+- 40 file di input dei casi prova in `docs/casi-prova`, con valore atteso, valore dell'app ed esito.
+- I file salvati con le versioni precedenti si aprono senza modifiche e danno lo stesso FS.
+
 ## 1.1.2 – 24/12/2026
 - Validazione estesa su casi pubblicati: EM 1110-2-1902 (7 confronti), fessura di trazione, Wright e Roecker 1984 (5), k_c, Loukidis et al. 2003 (4).
 - Casi ACADS (Giam e Donald 1989, valori riportati da manuali di verifica): esito per 1(c), 1(d), 2(a), 2(b); informativi 1(a), 1(b), 3(b).

@@ -3,7 +3,7 @@
 //   14, 429–439. ORIGINALE CONSULTATO: figura 8 (p. 435) e tabella 2 (p. 436); FS, centro, raggio e parametri
 //   coincidono, profilo e linea piezometrica corrispondono al disegno. Lo strato debole è disegnato ma non quotato
 //   («thin»): qui è posto 3,5 ft sotto il piede; a lettura grafica è spesso circa 1 ft e il FS ne dipende per circa
-//   il 5 %. I casi 2, 4 e 6 restano NON CONCLUDENTI: si controlla solo che il FS pubblicato cada tra i valori
+//   il 5 %. I casi 2, 4 e 6 sono INFORMATIVI, senza esito: si controlla solo che il FS pubblicato cada tra i valori
 //   calcolati con spessore 0,1 e 1 ft.
 import { terreno } from "../supporto/aiuti.mjs";
 const FT = 0.3048, KPA = 0.04788026, KN = 0.1570875; // ft → m; psf → kPa; pcf → kN/m³

@@ -43,7 +43,7 @@ export function normalizza(d) {
     }),
     falda: { tipo: scelta(f.tipo, ["assente", "linea", "ru"]) ?? "assente", linea: punti(f.linea) },
     acquaLibera: sez.acquaLibera ? { quota: n(o(sez.acquaLibera).quota) } : null,
-    sovraccarichi: a(sez.sovraccarichi).map((q0) => { const q = o(q0); return { nome: s(q.nome), x1: n(q.x1), x2: n(q.x2), q: n(q.q), tipo: scelta(q.tipo, ["G1", "G2", "Q"]), categoria: typeof q.categoria === "string" && Object.hasOwn(CATEGORIE_Q, q.categoria) ? q.categoria : null, psi2: n(q.psi2) }; }),
+    sovraccarichi: a(sez.sovraccarichi).map((q0) => { const q = o(q0); return { nome: s(q.nome), x1: n(q.x1), x2: n(q.x2), q: n(q.q), tipo: scelta(q.tipo, ["G1", "G2", "Q"]), categoria: typeof q.categoria === "string" && Object.hasOwn(CATEGORIE_Q, q.categoria) ? q.categoria : null, psi2: n(q.psi2), omissibile: q.tipo === "G2" && q.omissibile === true }; }),
     fessura: sez.fessura ? { profondita: n(o(sez.fessura).profondita), acqua: o(sez.fessura).acqua === true } : null,
   };
   p.superficie = {

@@ -49,6 +49,12 @@ export const senzaPsi2 = (carichi = [], opera = null) => carichi.flatMap((q, i) 
   ? ["Sovraccarico " + (q.nome || i + 1) + ": ψ₂ " + (numero(q.psi2) ? "= " + String(q.psi2).replace(".", ",") + ", deve essere tra 0 e 1" : "da scegliere, tra 0 e 1") + "; senza, SLV, SLD, " + (conPsi2(opera, "postSisma") ? "post-sisma " : "") + "e k_c non si calcolano" +
     (CATEGORIE_Q[q.categoria]?.fonte === PONTI ? ". " + REGOLA_PONTI : "")] : []));
 
-/** G2 in sismica e post-sisma: sempre per intero. Dichiarazione dell'effetto quando è favorevole. */
-export const avvisiG2 = (carichi = []) => { const n = carichi.map((q, i) => (q.tipo === "G2" ? q.nome || String(i + 1) : null)).filter(Boolean);
-  return n.length ? ["Carichi G2 (" + n.join(", ") + ") contati per intero anche se favorevoli: è una scelta dell'app. Il §2.5.3 delle NTC 2018 li fa omettere «se del caso», per esempio se in fasi transitorie possono mancare (Circolare 7/2019, C2.5): se il carico è favorevole (per esempio al piede) contarlo alza FS e non è cautelativo; se può mancare, ripetere il calcolo senza"] : []; };
+const nomiG2 = (carichi, omissibile) => carichi.map((q, i) => (q.tipo === "G2" && (q.omissibile === true) === omissibile ? q.nome || String(i + 1) : null)).filter(Boolean);
+
+/** G2 senza la spunta «può mancare», in sismica e post-sisma: coefficiente 1 anche se favorevoli. */
+export const avvisiG2 = (carichi = []) => { const n = nomiG2(carichi, false);
+  return n.length ? ["Carichi G2 (" + n.join(", ") + ") contati per intero anche se favorevoli: nella combinazione [2.5.5] G2 ha coefficiente 1. Se il carico è favorevole (per esempio al piede) alza FS e non è cautelativo: se può mancare, attivare «può mancare» (NTC 2018, §2.5.3, carichi omessi «se del caso»; Circolare 7/2019, C2.5)"] : []; };
+
+/** G2 con la spunta: si calcola anche senza il carico. */
+export const notaG2Omessi = (carichi = []) => { const n = nomiG2(carichi, true);
+  return n.length ? ["Carichi G2 che possono mancare (" + n.join(", ") + "): calcolati anche senza, omettendo peso e inerzia; vale il FS minore (NTC 2018, §2.5.3; Circolare 7/2019, C2.5)"] : []; };

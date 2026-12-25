@@ -7,6 +7,7 @@ import { fellenius, bishop, kCriticoBishop } from "./circolari.js";
 import { spencer } from "./spencer.js";
 import { pendioIndefinito, kCriticoIndefinito } from "./pendio-indefinito.js";
 import { cercaCritica } from "./ricerca.js";
+import { minimoBishop, minimoKc } from "./combinazioni.js";
 import { avvisiG2, senzaPsi2 } from "./carichi.js";
 import { avvisiG2Tenero, avvisiStratoSottile } from "./terreni-critici.js";
 import { azioniCondizione, combinazioniCarichi, esito, CONDIZIONI } from "./norma.js";
@@ -19,6 +20,10 @@ export const METODI = Object.freeze({ fellenius, bishop, spencer });
 export function minimo(z, sup, g, azioni, metodo) {
   // Un carico favorevole può stabilizzare la superficie (momento motore ≤ 0): quella combinazione non è la più
   // sfavorevole e si salta; se vale per tutte, la superficie non tende a scivolare.
+  if (metodo === "bishop" && azioni.length > 2) {
+    const v = minimoBishop(sup, g, azioni, (a) => { const f = forze(z, g, a); return { f, r: bishop(sup, g, f) }; });
+    if (v !== undefined) return v;
+  }
   let m = null, stabile = null, den = Infinity; // den: il minore tra tutte le azioni, non solo quella critica
   for (let i = 0; i < azioni.length; i++) {
     const r = METODI[metodo](sup, g, forze(z, g, azioni[i]));
@@ -32,7 +37,7 @@ export function minimo(z, sup, g, azioni, metodo) {
 }
 
 const nomeStrato = (z, i) => z.strati[i].nome || z.strati[i].natura || "terreno " + (i + 1);
-const C4 = (n) => (n ? ["Tensione normale efficace negativa alla base di " + n + (n === 1 ? " concio" : " conci") + ": resistenza d'attrito nulla (C4)"] : []);
+const C4 = (n) => (n ? ["Tensione normale efficace negativa alla base di " + n + (n === 1 ? " concio" : " conci") + ": resistenza d'attrito nulla (C4); FS può risultare più alto (0,2–2,2 % nei casi misurati), valutare una fessura di trazione"] : []);
 const avvisoContatto = (z, g) => (g.contatto ? ["La superficie corre sul contatto tra «" + nomeStrato(z, g.contatto[0]) + "» e «" + nomeStrato(z, g.contatto[1]) + "»: usata la resistenza del primo; per usare quella del secondo abbassare i punti di almeno 1 cm"] : []);
 const avvisiSpencer = (r) => [
   ...(r.interconcioTrazione ? ["Spencer: spinte d'interconcio di trazione in " + r.interconcioTrazione + (r.interconcioTrazione === 1 ? " sezione" : " sezioni") + "; valutare una fessura di trazione"] : []),
@@ -149,7 +154,12 @@ export function coefficienteCritico(p, opz = {}) {
   if (errori.length) return { kc: null, errori };
   const z = preparaSezione(p.sezione), nConci = p.calcolo?.nConci ?? CONCI.predefinito;
   const comb = combinazioniCarichi(carichi, p.opera, "SLV");
+  const combKc = { azioni: comb.map((c) => ({ kv: 0, carichi: c })) };
   const kc = (sup, g) => {
+    if (comb.length > 2) {
+      const v = minimoKc(sup, g, combKc, (c) => { const f = forze(z, g, { carichi: c }); return { ...kCriticoBishop(z, sup, g, f, c), f }; });
+      if (v !== undefined) return v.kc === null ? { fs: null, motivo: v.motivo } : { fs: v.kc, trazione: v.trazione };
+    }
     let m = null;
     for (const c of comb) {
       const r = kCriticoBishop(z, sup, g, forze(z, g, { carichi: c }), c);
@@ -212,7 +222,8 @@ export function retroanalisi(p, { terreno, c }) {
   if (g.motivo) return { phi: null, errori: ["Superficie: " + g.motivo] };
   const i = z.strati.findIndex((s) => s.id === terreno), metodo = t.sup.tipo === "cerchio" ? "bishop" : "spencer";
   if (!g.conci.some((q) => q.strato === i)) return { phi: null, errori: ["La superficie non attraversa il terreno scelto"] };
-  const comb = combinazioniCarichi(p.sezione.sovraccarichi ?? [], "naturale", "statica").map((k) => ({ carichi: k }));
+  // Retroanalisi: i G2 si considerano presenti, la spunta «può mancare» vale solo per le verifiche
+  const comb = combinazioniCarichi((p.sezione.sovraccarichi ?? []).map((q) => ({ ...q, omissibile: false })), "naturale", "statica").map((k) => ({ carichi: k }));
   const f = (phi) => {
     z.strati[i] = { ...z.strati[i], c, phi };
     const v = minimo(z, t.sup, g, comb, metodo).fs;
@@ -221,7 +232,8 @@ export function retroanalisi(p, { terreno, c }) {
   const r = bisezione(f, 0.01, 60, 60);
   if (r.x === null) return { phi: null, metodo, errori: [r.segno > 0 ? "FS > 1 anche con φ′ quasi nullo: ridurre c′" : "Nessun φ′ tra 0 e 60° dà FS = 1 (oppure il FS non è calcolabile o è discontinuo)"] };
   const s = (f(r.x), minimo(z, t.sup, g, comb, metodo)), ins = metodo === "spencer" && s.denominatoreMin < M_ALFA_MIN ? ["Spencer: denominatore di N minore di 0,2 in almeno un concio, φ′ non affidabile"] : [];
-  return { phi: r.x, c, metodo, errori: [], avvisi: [...val.avvisi, ...avvisoTratti(z, t), ...avvisoContatto(z, g), ...C4(s.trazione), ...ins] };
+  const conG2 = (p.sezione.sovraccarichi ?? []).some((q) => q.tipo === "G2") ? ["Retroanalisi: i carichi G2 sono considerati sempre presenti, anche con «può mancare» attivo"] : [];
+  return { phi: r.x, c, metodo, errori: [], avvisi: [...conG2, ...val.avvisi, ...avvisoTratti(z, t), ...avvisoContatto(z, g), ...C4(s.trazione), ...ins] };
 }
 
 /** Pendio indefinito per una condizione del progetto: p.pendioIndefinito = { beta, z, hw, terreno: id }. */

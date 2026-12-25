@@ -2,9 +2,9 @@
 
 Documento generato da `npm run validazione`. I valori attesi vengono da forme chiuse o da pubblicazioni, mai da risultati dell'app. Le tolleranze sono fissate prima dell'esecuzione in `test/validazione/tolleranze.mjs`.
 
-**Esito: 79 controlli, 76 superati, 0 falliti, 3 non concludenti.**
+**Esito: 96 controlli, 96 superati, 0 falliti.** In più 6 confronti informativi, senza esito e fuori dal conto.
 
-**La validazione non è completa.** I casi 2, 4 e 6 di Fredlund e Krahn (1977) non sono conclusivi, i casi ACADS sono noti da fonte secondaria e diverse funzioni non hanno un caso pubblicato. Questi controlli non dimostrano la correttezza in ogni condizione d'uso.
+**La validazione non è completa.** I casi 2, 4 e 6 di Fredlund e Krahn (1977) sono informativi, i casi ACADS sono noti da fonte secondaria e alcune funzioni non hanno un caso pubblicato (vedi «Limiti della validazione»). Questi controlli non dimostrano la correttezza in ogni condizione d'uso.
 
 ## a) Soluzioni analitiche
 Il valore atteso è calcolato nel test con la forma chiusa indicata.
@@ -25,6 +25,26 @@ Il valore atteso è calcolato nel test con la forma chiusa indicata.
 | Cerchio con φ = 0 e k_h | Bishop | 1,0637 | 1,0637 | 0,004 % | ±0,1 % | superato | forma chiusa, derivazione in METODI.md §3: momento aggiunto k_h·W·(y_c − y_G) |
 | Cuneo su superficie piana | Spencer | 1,0633 | 1,0633 | 0,000 % | ±0,1 % | superato | forma chiusa, derivazione in METODI.md §3: (c′L + W·cosα·tanφ′)/(W·sinα) |
 | Cuneo su superficie piana, k_h, c′ = 0 | equilibrio delle forze | 0,8724 | 0,8724 | 0,000 % | ±0,1 % | superato | forma chiusa, derivazione in METODI.md §3 |
+| Sovraccarico a monte (sfavorevole) | Fellenius | 1,2191 | 1,2191 | 0,003 % | ±0,1 % | superato | forma chiusa, derivazione in METODI.md §3 |
+| Sovraccarico a monte (sfavorevole) | Bishop | 1,2191 | 1,2191 | 0,003 % | ±0,1 % | superato | forma chiusa, derivazione in METODI.md §3 |
+| Sovraccarico a monte (sfavorevole) | Spencer | 1,2191 | 1,2191 | 0,003 % | ±0,1 % | superato | forma chiusa, derivazione in METODI.md §3 |
+| Sovraccarico a valle (favorevole) | Fellenius | 1,4219 | 1,4219 | 0,004 % | ±0,1 % | superato | forma chiusa, derivazione in METODI.md §3 |
+| Sovraccarico a valle (favorevole) | Bishop | 1,4219 | 1,4219 | 0,004 % | ±0,1 % | superato | forma chiusa, derivazione in METODI.md §3 |
+| Sovraccarico a valle (favorevole) | Spencer | 1,4219 | 1,4219 | 0,004 % | ±0,1 % | superato | forma chiusa, derivazione in METODI.md §3 |
+| Sovraccarichi a monte e a valle | Fellenius | 1,2783 | 1,2783 | 0,004 % | ±0,1 % | superato | forma chiusa, derivazione in METODI.md §3 |
+| Sovraccarichi a monte e a valle | Bishop | 1,2783 | 1,2783 | 0,004 % | ±0,1 % | superato | forma chiusa, derivazione in METODI.md §3 |
+| Sovraccarichi a monte e a valle | Spencer | 1,2783 | 1,2783 | 0,004 % | ±0,1 % | superato | forma chiusa, derivazione in METODI.md §3 |
+| Fessura asciutta | Fellenius | 1,2815 | 1,2816 | 0,002 % | ±0,1 % | superato | forma chiusa, derivazione in METODI.md §3 |
+| Fessura asciutta | Bishop | 1,2815 | 1,2816 | 0,002 % | ±0,1 % | superato | forma chiusa, derivazione in METODI.md §3 |
+| Fessura asciutta | Spencer | 1,2815 | 1,2816 | 0,002 % | ±0,1 % | superato | forma chiusa, derivazione in METODI.md §3 |
+| Fessura piena d'acqua | Fellenius | 1,2681 | 1,2681 | 0,002 % | ±0,1 % | superato | forma chiusa, derivazione in METODI.md §3 |
+| Fessura piena d'acqua | Bishop | 1,2681 | 1,2681 | 0,002 % | ±0,1 % | superato | forma chiusa, derivazione in METODI.md §3 |
+| Fessura piena d'acqua | Spencer | 1,2681 | 1,2681 | 0,002 % | ±0,1 % | superato | forma chiusa, derivazione in METODI.md §3 |
+| Cuneo piano con sovraccarico | Spencer | 1,0231 | 1,0231 | 0,000 % | ±0,1 % | superato | forma chiusa, derivazione in METODI.md §3 |
+| Cuneo piano con fessura piena d'acqua | equilibrio delle forze | 0,7348 | 0,7348 | 0,000 % | ±0,1 % | superato | forma chiusa, derivazione in METODI.md §3 |
+| k_c, pendio 1:2 alto 12 m, con carico a monte | Bishop | 0,1063 | 0,1063 | 0,018 % | ±0,1 % | superato | forma chiusa, derivazione in METODI.md §3 |
+| k_c, pendio 1:1 alto 8 m | Bishop | 0,6008 | 0,6008 | 0,008 % | ±0,1 % | superato | forma chiusa, derivazione in METODI.md §3 |
+| k_c, pendio 1:3 alto 15 m | Bishop | 0,2534 | 0,2534 | 0,006 % | ±0,1 % | superato | forma chiusa, derivazione in METODI.md §3 |
 
 Dati di ingresso (m, kPa, kN/m³ se non indicato):
 - Pendio indefinito asciutto, c′ = 0: φ′ 32°, β 22°, z 3 m
@@ -38,6 +58,16 @@ Dati di ingresso (m, kPa, kN/m³ se non indicato):
 - Cerchio con φ = 0 e k_h: come sopra, k_h 0,12
 - Cuneo su superficie piana: H 12 m, parete 65°, piano 32°, c′ 9 kPa, φ′ 27°, γ 19
 - Cuneo su superficie piana, k_h, c′ = 0: stessa geometria, c′ 0, φ′ 34°, k_h 0,10
+- Sovraccarico a monte (sfavorevole): pendio da (18; 22) a (42; 10); cerchio centro (34; 30), R 23,0 m; c_u 42 kPa, γ 18,5; 40 kPa tra x = 13 e 17 m
+- Sovraccarico a valle (favorevole): pendio da (18; 22) a (42; 10); cerchio centro (34; 30), R 23,0 m; c_u 42 kPa, γ 18,5; 60 kPa tra x = 42,5 e 45 m
+- Sovraccarichi a monte e a valle: pendio da (18; 22) a (42; 10); cerchio centro (34; 30), R 23,0 m; c_u 42 kPa, γ 18,5; 40 kPa tra 13 e 17 m, 60 kPa tra 42,5 e 45 m
+- Fessura asciutta: pendio da (18; 22) a (42; 10); cerchio centro (34; 30), R 23,0 m; c_u 42 kPa, γ 18,5; fessura 2,5 m, asciutta
+- Fessura piena d'acqua: pendio da (18; 22) a (42; 10); cerchio centro (34; 30), R 23,0 m; c_u 42 kPa, γ 18,5; fessura 2,5 m, piena d'acqua (γw 9,81)
+- Cuneo piano con sovraccarico: H 12 m, parete 65°, piano 32°, c′ 9 kPa, φ′ 27°, γ 19; 50 kPa tra x = 12 e 18 m
+- Cuneo piano con fessura piena d'acqua: H 8 m, parete verticale, piano 50°, c′ 14 kPa, φ′ 30°, γ 19; fessura 2 m piena d'acqua, u = 0 sul piano
+- k_c, pendio 1:2 alto 12 m, con carico a monte: pendio da (18; 22) a (42; 10); cerchio centro (34; 30), R 23,0 m; c_u 42 kPa, γ 18,5; 40 kPa tra x = 13 e 17 m
+- k_c, pendio 1:1 alto 8 m: pendio da (20; 18) a (28; 10); cerchio centro (27; 21), R 12,5 m; c_u 45 kPa, γ 19,0
+- k_c, pendio 1:3 alto 15 m: pendio da (20; 25) a (65; 10); cerchio centro (48; 50), R 45,0 m; c_u 70 kPa, γ 20,0
 
 ## b) Identità
 Il valore «atteso» è quello che l'identità impone, non un riferimento esterno.
@@ -102,9 +132,9 @@ Fredlund e Krahn: dati e valori riscontrati sull'articolo originale. ACADS: valo
 | Fredlund e Krahn, caso 5 (linea piezometrica) | Fellenius | 1,693 | 1,6940 | 0,059 % | ±1 % | superato | Fredlund e Krahn (1977), Can. Geotech. J. 14, 429–439; originale consultato: fig. 8 p. 435, tab. 2 p. 436 |
 | Fredlund e Krahn, caso 5 (linea piezometrica) | Bishop | 1,834 | 1,8375 | 0,192 % | ±1 % | superato | Fredlund e Krahn (1977), Can. Geotech. J. 14, 429–439; originale consultato: fig. 8 p. 435, tab. 2 p. 436 |
 | Fredlund e Krahn, caso 5 (linea piezometrica) | Spencer | 1,830 | 1,8326 | 0,144 % | ±1 % | superato | Fredlund e Krahn (1977), Can. Geotech. J. 14, 429–439; originale consultato: fig. 8 p. 435, tab. 2 p. 436 |
-| Fredlund e Krahn, caso 2 (strato debole) | Spencer | 1,373 | 1,332 – 1,398 | — | ±1 % | non concludente | Fredlund e Krahn (1977), Can. Geotech. J. 14, 429–439; originale consultato: fig. 8 p. 435, tab. 2 p. 436 |
-| Fredlund e Krahn, caso 4 (strato debole) | Spencer | 1,118 | 1,087 – 1,146 | — | ±1 % | non concludente | Fredlund e Krahn (1977), Can. Geotech. J. 14, 429–439; originale consultato: fig. 8 p. 435, tab. 2 p. 436 |
-| Fredlund e Krahn, caso 6 (strato debole) | Spencer | 1,245 | 1,215 – 1,275 | — | ±1 % | non concludente | Fredlund e Krahn (1977), Can. Geotech. J. 14, 429–439; originale consultato: fig. 8 p. 435, tab. 2 p. 436 |
+| Fredlund e Krahn, caso 2 (strato debole) | Spencer | 1,373 | 1,332 – 1,398 | — | ±1 % | informativo | Fredlund e Krahn (1977), Can. Geotech. J. 14, 429–439; originale consultato: fig. 8 p. 435, tab. 2 p. 436 |
+| Fredlund e Krahn, caso 4 (strato debole) | Spencer | 1,118 | 1,087 – 1,146 | — | ±1 % | informativo | Fredlund e Krahn (1977), Can. Geotech. J. 14, 429–439; originale consultato: fig. 8 p. 435, tab. 2 p. 436 |
+| Fredlund e Krahn, caso 6 (strato debole) | Spencer | 1,245 | 1,215 – 1,275 | — | ±1 % | informativo | Fredlund e Krahn (1977), Can. Geotech. J. 14, 429–439; originale consultato: fig. 8 p. 435, tab. 2 p. 436 |
 
 Dati di ingresso (m, kPa, kN/m³ se non indicato):
 - ACADS 1(c), tre strati: c′ 0 / 5,3 / 7,2 kPa, φ′ 38 / 23 / 20°, γ 19,5
@@ -220,10 +250,11 @@ L'app non riconosce questi casi e non li segnala uno per uno. Con strati deboli 
 
 ## Limiti della validazione
 - ACADS: citazione indiretta, originale non consultato. Hanno un esito 4 casi: 1(c), 1(d), 2(a) e 2(b), tutti con Bishop.
-- Fredlund e Krahn, casi 2, 4 e 6: lo spessore dello strato debole non è quotato nell'articolo e cambia FS di circa il 5 %. Con lo spessore letto a occhio dalla figura 8 (circa 1 ft) FS risulta dal 2,4 al 3,0 % sotto i valori pubblicati, fuori tolleranza. I casi non validano il calcolo.
-- Convenzione C4: dove N′ < 0 l'attrito è nullo e non negativo, quindi FS può risultare leggermente più alto (0,18 % nel cuneo qui sopra). L'app lo segnala con un avviso.
+- Fredlund e Krahn, casi 2, 4 e 6: lo spessore dello strato debole non è quotato nell'articolo e cambia FS di circa il 5 %. Con lo spessore letto a occhio dalla figura 8 (circa 1 ft) FS risulta dal 2,4 al 3,0 % sotto i valori pubblicati, fuori tolleranza. I tre valori si ritrovano con uno spessore di circa 0,4–0,55 ft (con 0,5 ft: 1,368, 1,119 e 1,248, scarti fino allo 0,4 %), ma è uno spessore ricavato a ritroso: indica coerenza, non è una prova. I casi restano informativi.
+- Convenzione C4: dove N′ < 0 l'attrito è nullo e non negativo, quindi FS può risultare più alto: 0,18 % nel cuneo qui sopra, 0,7–2,2 % nei casi 2, 4 e 6 di Fredlund e Krahn. L'app lo segnala con un avviso.
 - EM 1110-2-1902: la geometria di alcuni casi è in parte ricavata dalle figure (ciglio, linea piezometrica).
-- Senza un caso pubblicato con esito: sovraccarichi, ricerca su superfici non circolari. Fessura di trazione: con esito solo asciutta. k_c: un solo pendio omogeneo, superfici circolari.
+- Verificati solo con forme chiuse, senza un caso pubblicato: sovraccarichi, G2 omessi, fessura piena d'acqua. k_c: forme chiuse con φ = 0 su tre pendii e un caso pubblicato omogeneo, solo superfici circolari.
+- Senza verifica conclusiva su un caso pubblicato: poligonali a più lati. Le coprono le identità, la lastra e il cuneo in forma chiusa e un ricalcolo con codice separato (docs/LIMITI.md, §2). Fessura con acqua su poligonale: verificato solo l'equilibrio delle forze; su un unico piano Spencer non trova soluzione e l'app non dà FS.
 
 ## EM 1110-2-1902: esempi non usati come prova
 | Esempio (pagina) | FS della fonte | Motivo |

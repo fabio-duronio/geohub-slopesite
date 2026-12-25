@@ -1,0 +1,132 @@
+{
+  "formato": "slopesite",
+  "versione": 1,
+  "nome": "Fredlund e Krahn (1977), caso 5",
+  "opera": "naturale",
+  "statoPendio": "prima_rottura",
+  "sezione": {
+    "profilo": [
+      {
+        "x": 0,
+        "y": 18.288
+      },
+      {
+        "x": 18.288,
+        "y": 18.288
+      },
+      {
+        "x": 42.672000000000004,
+        "y": 6.096
+      },
+      {
+        "x": 54.864000000000004,
+        "y": 6.096
+      }
+    ],
+    "verso": null,
+    "strati": [
+      {
+        "id": "1",
+        "nome": "",
+        "natura": "",
+        "genesi": null,
+        "retino_carg": null,
+        "resistenza": "efficaci",
+        "parametri": "picco",
+        "gamma": 18.8505,
+        "gammaSat": 18.8505,
+        "c": 28.728156000000002,
+        "phi": 20,
+        "cu": null,
+        "ru": null,
+        "base": null
+      }
+    ],
+    "falda": {
+      "tipo": "linea",
+      "linea": [
+        {
+          "x": 0,
+          "y": 12.192
+        },
+        {
+          "x": 42.672000000000004,
+          "y": 6.096
+        },
+        {
+          "x": 54.864000000000004,
+          "y": 6.096
+        }
+      ]
+    },
+    "acquaLibera": null,
+    "sovraccarichi": [],
+    "fessura": null
+  },
+  "superficie": {
+    "tipo": "cerchio",
+    "xc": 36.576,
+    "yc": 27.432000000000002,
+    "R": 24.384,
+    "metodo": "spencer",
+    "punti": [],
+    "opzioni": {}
+  },
+  "sisma": {
+    "categoria": null,
+    "ST": null,
+    "motivazioneST": "",
+    "inclinazione": null,
+    "altezza": null,
+    "SLV": {
+      "ag": null,
+      "SS": null,
+      "amaxRSL": null,
+      "beta": null,
+      "motivazioneBeta": ""
+    },
+    "SLD": {
+      "ag": null,
+      "SS": null,
+      "amaxRSL": null,
+      "beta": null,
+      "motivazioneBeta": ""
+    }
+  },
+  "postSisma": {
+    "deltaU": null,
+    "riduzioneCu": null,
+    "motivazione": ""
+  },
+  "fsMinimo": {
+    "statica": {
+      "valore": null,
+      "motivazione": ""
+    },
+    "SLV": {
+      "valore": null,
+      "motivazione": ""
+    },
+    "SLD": {
+      "valore": null,
+      "motivazione": ""
+    },
+    "postSisma": {
+      "valore": null,
+      "motivazione": ""
+    }
+  },
+  "pendioIndefinito": null,
+  "calcolo": {
+    "nConci": 50
+  },
+  "retroanalisi": {
+    "terreno": null,
+    "c": null
+  },
+  "passi": {
+    "c": 25,
+    "phi": 2,
+    "falda": 1
+  }
+}

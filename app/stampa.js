@@ -8,26 +8,27 @@ import { scarpata } from "../moduli/geometria.js";
 import { GENESI, ETICHETTE_GENESI } from "../modello/genesi.js";
 import { GAMMA_W, M_ALFA_MIN, SPESSORE_MIN_M } from "../moduli/costanti.js";
 
-export const VERSIONE_APP = "1.1.2";
+export const VERSIONE_APP = "1.2.0";
 const URL_SORGENTE = "https://github.com/fabio-duronio/geohub-slopesite";
 const AVVERTENZA = "L'app è uno strumento di calcolo: non sostituisce il modello geologico e geotecnico né il giudizio del professionista, che resta responsabile dei dati inseriti, delle ipotesi e dell'uso dei risultati.";
 const IPOTESI = Object.freeze([
   "Sezione bidimensionale, forze per metro di larghezza; equilibrio limite su conci con base rettilinea.",
   "Bishop semplificato (1955) di riferimento per i cerchi, salvo scelta di Spencer; Fellenius (1936) solo per confronto; Spencer (1967) per le superfici poligonali e per confronto sui cerchi.",
   `Pressioni interstiziali da linea piezometrica (u = γw·h verticale, γw = ${testo(GAMMA_W)} kN/m³) o da r_u; nessuna suzione.`,
-  `Tensione normale efficace negativa: attrito nullo, con avviso. Superfici con m_α < ${testo(M_ALFA_MIN)} scartate.`,
+  `Tensione normale efficace negativa: attrito nullo, con avviso (FS può risultare più alto). Superfici con m_α < ${testo(M_ALFA_MIN)} scartate.`,
   "Sovraccarichi verticali: si provano le combinazioni di quote favorevoli e sfavorevoli e vale il FS minore.",
   "Sisma pseudostatico: k_h = β_s·a_max/g, k_v = ±0,5·k_h, inerzia sul peso totale e sui sovraccarichi; le pressioni interstiziali non cambiano.",
 ]);
 const LIMITI = Object.freeze([
   "Terreni; esclusi muri, paratie, opere di stabilizzazione, pendii in roccia, filtrazione e metodo degli spostamenti.",
-  "Carichi G2: in sismica e post-sisma contati per intero anche se favorevoli (scelta dell'app; il §2.5.3 delle NTC 2018 li fa omettere «se del caso»). Se il carico è favorevole non è cautelativo.",
+  "Carichi G2 senza la spunta «può mancare»: in sismica e post-sisma contati per intero (coefficiente 1) anche se favorevoli; in questo caso non è cautelativo. Con la spunta si calcola anche senza il carico (NTC 2018, §2.5.3; Circolare 7/2019, C2.5).",
+  "Un carico a cavallo tra zona favorevole e sfavorevole ha un solo coefficiente: va suddiviso negli ingressi.",
   "Ricerca automatica solo su superfici circolari; le poligonali si assegnano. Il minimo trovato è numerico e non garantito: con strati deboli sottili o inclinati verificare anche con una poligonale assegnata nello strato.",
   "Acqua libera a valle: solo condizioni non sismiche.",
   "Nessuna stima automatica di Δu o della riduzione di resistenza ciclica.",
   "Scavi a fronte verticale oltre 2 m con permanenza di personale e scavi vicini a manufatti: serve una struttura di sostegno (NTC 2018, §6.8.6.2), non trattata.",
   "Fasi costruttive, spostamenti in esercizio, influenza dello scavo o del rilevato sul versante e stabilità alla liquefazione: verifiche a parte.",
-  "Validazione non completa: casi ACADS citati in forma indiretta (originale non consultato), tre casi con strato debole di Fredlund e Krahn (1977) non conclusivi, nessun esempio risolto di manuale.",
+  "Calcolo verificato su forme chiuse e casi pubblicati, per le funzioni e nei limiti indicati nella documentazione (METODI.md §5, docs/VALIDAZIONE.md, file dei casi prova). Senza verifica conclusiva su un caso pubblicato: poligonali a più lati.",
 ]);
 
 const coppie = (righe) => el("table", { class: "kv" }, el("tbody", {}, ...righe.filter(Boolean).map(([k, v]) => el("tr", {}, el("th", {}, k), el("td", {}, v)))));
@@ -56,8 +57,8 @@ function ingressi(p) {
         (o.quotaMinima != null ? `; quota minima ${testo(o.quotaMinima)} m` : "") + (o.passaggio ? `; passaggio per (${testo(o.passaggio.x)}; ${testo(o.passaggio.y)})` : "")
         : sf.tipo === "cerchio" ? `cerchio assegnato: centro (${v(sf.xc)}; ${v(sf.yc)}), R = ${v(sf.R)} m` : "poligonale assegnata " + punti(sf.punti)]]),
     el("h3", {}, "Terreni (pesi di volume in kN/m³)"), strati,
-    s.sovraccarichi.length ? [el("h3", {}, "Sovraccarichi"), tabella("carichi-st", ["Nome", "da x (m)", "a x (m)", "q (kPa)", "Tipo", "Categoria", "ψ₂"],
-      s.sovraccarichi.map((q) => [q.nome || "—", cifre(q.x1), cifre(q.x2), cifre(q.q), q.tipo ?? "—", q.tipo !== "Q" ? "—" : CATEGORIE_Q[q.categoria] ? CATEGORIE_Q[q.categoria].nome + " (" + CATEGORIE_Q[q.categoria].fonte + ")" : "a mano", q.tipo === "Q" ? cifre(q.psi2) : "—"]))] : null,
+    s.sovraccarichi.length ? [el("h3", {}, "Sovraccarichi"), tabella("carichi-st", ["Nome", "da x (m)", "a x (m)", "q (kPa)", "Tipo", "Categoria", "ψ₂", "Può mancare"],
+      s.sovraccarichi.map((q) => [q.nome || "—", cifre(q.x1), cifre(q.x2), cifre(q.q), q.tipo ?? "—", q.tipo !== "Q" ? "—" : CATEGORIE_Q[q.categoria] ? CATEGORIE_Q[q.categoria].nome + " (" + CATEGORIE_Q[q.categoria].fonte + ")" : "a mano", q.tipo === "Q" ? cifre(q.psi2) : "—", q.tipo === "G2" ? (q.omissibile ? "sì" : "no") : "—"]))] : null,
   ];
 }
 

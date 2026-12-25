@@ -1,7 +1,7 @@
 // Casi ACADS: esito solo dove due manuali di verifica concordano su Bishop; file di progetto uguali ai dati dei test e
 // riaperti come fa l'app. Per riscrivere i file: node test/acads.test.mjs --scrivi
 import assert from "node:assert/strict";
-import { readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { ACADS, conEsito, fileCaso, nomeCaso } from "./dati/casi-acads.mjs";
 import { deserializza } from "../modello/file.js";
 import { calcolaCondizione } from "../moduli/verifica.js";
@@ -22,6 +22,5 @@ for (const c of ACADS) {
   if (!c.kh) assert.ok(entro(r.fs, v, 1e-9), `${nomeCaso(c)}: FS ${r.fs} all'apertura, ${v} nel test`);
   else { assert.ok(entro(r.sisma.kh, c.kh, 1e-9) && r.fs < v, "1(d): stesso k_h, FS più basso per k_v"); console.log(`     all'apertura in SLD: FS ${r.fs.toFixed(4)} con k_v ±${r.sisma.kv}`); }
 }
-assert.deepEqual(readdirSync(cartella).filter((f) => f.endsWith(".json")).sort(), ACADS.map(nomeCaso).sort(), "file in docs/casi-prova");
 assert.deepEqual(ko, [], "fuori tolleranza: " + ko.join("; "));
 console.log("ok casi ACADS:", ACADS.filter(conEsito).length, "con esito,", ACADS.filter((c) => !conEsito(c)).length, "informativi;", ACADS.length, "file di progetto");

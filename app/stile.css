@@ -14,7 +14,7 @@ input:focus,select:focus{outline:2px solid #9cc9b3}
 table{border-collapse:collapse;width:100%}
 th{font-size:12px;text-align:left;color:var(--mut);padding:4px 6px;border-bottom:1px solid var(--lin)}
 td{padding:3px 4px;border-bottom:1px solid #eef1ee}
-td input,td select{width:100%}
+td input:not([type="checkbox"]),td select{width:100%}
 button{font:inherit;padding:6px 12px;border:1px solid var(--acc);background:#fff;color:var(--acc);border-radius:5px;cursor:pointer}
 button:hover{background:#eaf3ee}
 button:disabled{border-color:var(--lin);color:#a9b3ae;background:#f3f5f4;cursor:not-allowed}
@@ -102,7 +102,7 @@ g.righello{pointer-events:none}g.righello text{fill:#3d4d45;stroke:#fff;paint-or
 table.carichi,table.carichi tbody{display:block}table.carichi thead{display:none}
 table.carichi tr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:8px 0;border-bottom:1px solid var(--lin);align-items:end}
 table.carichi td{display:block;border:0;padding:0;min-width:0}table.carichi td::before{content:attr(data-et);display:block;font-size:12px;color:var(--mut)}
-table.carichi td input,table.carichi td select{width:100%}table.carichi td:first-child{grid-column:1/-1}table.carichi td.c-cat{grid-column:span 2}
+table.carichi td input:not([type="checkbox"]),table.carichi td select{width:100%}table.carichi td:first-child{grid-column:1/-1}table.carichi td.c-cat{grid-column:span 2}
 @media (max-width:699px){
   table.terreni,table.terreni tbody,table.terreni td{display:block}table.terreni thead,table.terreni colgroup{display:none}
   table.terreni tr.riga{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:6px 0;align-items:end}

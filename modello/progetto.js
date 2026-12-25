@@ -102,7 +102,7 @@ export function validaProgetto(p) {
   if (u.tipo === "ricerca" && u.opzioni?.spessoreMin != null && !(num(u.opzioni.spessoreMin) && u.opzioni.spessoreMin >= SPESSORE_MIN_AMMESSO)) errori.push("Spessore minimo della superficie: almeno 0,10 m");
   if (u.tipo === "ricerca" && okP) for (const [nome, zona] of [["ingresso", u.opzioni?.zonaIngresso], ["uscita", u.opzioni?.zonaUscita]])
     if (zona && num(zona.x1) && num(zona.x2) && (Math.max(zona.x1, zona.x2) < s.profilo[0].x || Math.min(zona.x1, zona.x2) > s.profilo.at(-1).x)) errori.push("Zona di " + nome + " fuori dalla sezione");
-  const combinati = (s.sovraccarichi ?? []).filter((q) => q.tipo === "Q" || (q.tipo === "G2" && p.opera === "scavo_rilevato")).length;
+  const combinati = (s.sovraccarichi ?? []).filter((q) => q.tipo === "Q" || (q.tipo === "G2" && (p.opera === "scavo_rilevato" || q.omissibile === true))).length;
   if (combinati > MAX_CARICHI_COMBINATI) errori.push("Troppi sovraccarichi G2 e Q da combinare (massimo " + MAX_CARICHI_COMBINATI + "): raggrupparli");
   const cs = okP ? controlliSisma(p.sisma, s) : { errori: [], avvisi: [] };
   errori.push(...cs.errori);

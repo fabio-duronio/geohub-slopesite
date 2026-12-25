@@ -41,6 +41,7 @@ const Q = { x1: 0, x2: 1, q: 10, tipo: "Q", psi2: 0.3 }, G2 = { ...Q, tipo: "G2"
 eq(combinazioniCarichi([G1, G2, Q], "scavo_rilevato", "statica"), [[1, 1.3, 1.3], [1, 1.3, 0], [1, 0.8, 1.3], [1, 0.8, 0]]);
 eq(combinazioniCarichi([G1, G2, Q], "scavo_rilevato", "SLV"), [[1, 1, 0.3], [1, 1, 0]]);
 eq(combinazioniCarichi([G1, G2, Q], "naturale", "statica"), [[1, 1, 1], [1, 1, 0]]);
+eq(combinazioniCarichi([{ ...G2, omissibile: true }, Q], "scavo_rilevato", "SLV"), [[1, 0.3], [1, 0], [0, 0.3], [0, 0]], "G2 che può mancare");
 eq(combinazioniCarichi([], "naturale", "statica"), [[]]);
 assert.throws(() => combinazioniCarichi(Array(7).fill(Q), "naturale", "statica"), /Troppi/); n++;
 

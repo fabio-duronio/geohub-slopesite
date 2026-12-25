@@ -234,7 +234,7 @@ for (const [v, fs, es] of [["0", "1,22", "verifica soddisfatta"], ["0,2", "1,2",
   ok((await cella("postSisma", "FS")).startsWith(fs) && (await cella("postSisma", "Esito")).startsWith(es) && (await cella("postSisma", "Errori e avvisi")).includes("§5.1.3.12"), "strada, ψ₂ = " + v + ": FS, esito e avviso a video");
   await page.evaluate(() => window.print());
   const riga = await page.locator("#stampa table.carichi-st tbody tr").first().locator("td").allTextContents();
-  ok(riga.at(-1) === v && riga.at(-2).includes("§5.1.3.12") && (await testo("#stampa")).includes("scritti per i ponti"), "stampa: ψ₂ = " + v + ", fonte e avviso dei ponti " + riga);
+  ok(riga.at(-2) === v && riga.at(-3).includes("§5.1.3.12") && (await testo("#stampa")).includes("scritti per i ponti"), "stampa: ψ₂ = " + v + ", fonte e avviso dei ponti " + riga);
 }
 // Avvisi raggruppati: nessun testo ripetuto, a video e in stampa
 for (const dove of ["#quadro", "#stampa"]) {
@@ -253,6 +253,10 @@ ok((await testo("#stampa")).includes("per i ponti"), "stampa senza ψ₂: regola
 // 16. G2 per intero: dichiarato a video e in stampa
 await page.selectOption("#esempi", "scavo"); await page.selectOption('.carichi [data-campo="tipo"]', "G2"); await calcola(); await page.evaluate(() => window.print());
 ok((await cella("SLV", "Errori e avvisi")).includes("non è cautelativo") && (await testo("#stampa")).includes("non è cautelativo"), "G2: avviso a video e in stampa");
+ok((await testo("#nota-carichi")).includes("suddividerlo"), "carichi a cavallo: nota negli ingressi");
+await page.check('[data-campo="g2-omissibile-0"]'); await calcola(); await page.evaluate(() => window.print());
+{ const st = await testo("#stampa"), riga = await page.evaluate(() => document.querySelector("#stampa table.carichi-st tbody tr").lastElementChild.textContent);
+  ok(riga === "sì" && st.includes("possono mancare (Piazzale)") && !st.includes("contati per intero anche se favorevoli: nella"), "G2 che può mancare: indicato in stampa, senza avviso"); }
 // 17. Strato debole sottile con la ricerca e G2 su terreno tenero: avvisi a video e in stampa
 {
   const p = ESEMPI.scavo.crea(), l = (y) => [{ x: 0, y }, { x: 52, y }], t = p.sezione.strati[0];
@@ -262,7 +266,7 @@ ok((await cella("SLV", "Errori e avvisi")).includes("non è cautelativo") && (aw
   await page.setInputFiles("#file", f); await calcola(); await page.evaluate(() => window.print());
   const st = await testo("#stampa"), slv = await cella("SLV", "Errori e avvisi");
   ok(slv.includes("Strato debole sottile") && slv.includes("poligonale assegnata"), "strato debole sottile: avviso a video");
-  ok(slv.includes("Carico G2 Banca a valle su terreno tenero") && slv.includes("ripetere il calcolo senza"), "G2 su terreno tenero: avviso a video");
+  ok(slv.includes("Carico G2 Banca a valle su terreno tenero") && slv.includes("attivare «può mancare»"), "G2 su terreno tenero: avviso a video");
   ok(st.includes("Strato debole sottile") && st.includes("Carico G2 Banca a valle su terreno tenero"), "i due avvisi in stampa");
 }
 ok(!errori.length, "errori del browser: " + errori.join(" | "));

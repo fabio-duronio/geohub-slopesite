@@ -1,0 +1,203 @@
+{
+  "formato": "slopesite",
+  "versione": 1,
+  "nome": "EM 1110-2-1902 – Filtrazione stazionaria (F-28), Bishop",
+  "opera": "naturale",
+  "statoPendio": "prima_rottura",
+  "sezione": {
+    "profilo": [
+      {
+        "x": -128.01600000000002,
+        "y": 24.384
+      },
+      {
+        "x": -103.632,
+        "y": 34.1376
+      },
+      {
+        "x": -96.5454,
+        "y": 34.1376
+      },
+      {
+        "x": -67.2084,
+        "y": 22.402800000000003
+      },
+      {
+        "x": 0,
+        "y": 0
+      },
+      {
+        "x": 18.288,
+        "y": 0
+      }
+    ],
+    "verso": "destra",
+    "strati": [
+      {
+        "id": "1",
+        "nome": "",
+        "natura": "",
+        "genesi": null,
+        "retino_carg": null,
+        "resistenza": "efficaci",
+        "parametri": "picco",
+        "gamma": 20.421374999999998,
+        "gammaSat": 20.421374999999998,
+        "c": 0,
+        "phi": 34,
+        "cu": null,
+        "ru": null,
+        "base": [
+          {
+            "x": -128.01600000000002,
+            "y": 0
+          },
+          {
+            "x": 18.288,
+            "y": 0
+          }
+        ]
+      },
+      {
+        "id": "2",
+        "nome": "",
+        "natura": "",
+        "genesi": null,
+        "retino_carg": null,
+        "resistenza": "efficaci",
+        "parametri": "picco",
+        "gamma": 19.635937499999997,
+        "gammaSat": 19.635937499999997,
+        "c": 0,
+        "phi": 35,
+        "cu": null,
+        "ru": null,
+        "base": null
+      }
+    ],
+    "falda": {
+      "tipo": "linea",
+      "linea": [
+        {
+          "x": -128.01600000000002,
+          "y": 30.3276
+        },
+        {
+          "x": -112.47120000000001,
+          "y": 30.3276
+        },
+        {
+          "x": -108.05160000000001,
+          "y": 29.058227474185017
+        },
+        {
+          "x": -100.4316,
+          "y": 25.15255934470417
+        },
+        {
+          "x": -88.69680000000001,
+          "y": 19.573492213408358
+        },
+        {
+          "x": -76.6572,
+          "y": 10.441095864363108
+        },
+        {
+          "x": -67.818,
+          "y": 6.819117127087004
+        },
+        {
+          "x": -57.150000000000006,
+          "y": 6.63235219433728
+        },
+        {
+          "x": -46.0248,
+          "y": 6.618792693184531
+        },
+        {
+          "x": -30.48,
+          "y": 6.315871338662437
+        },
+        {
+          "x": -20.574,
+          "y": 6.8580000000000005
+        },
+        {
+          "x": 18.288,
+          "y": 6.8580000000000005
+        }
+      ]
+    },
+    "acquaLibera": {
+      "quota": 6.8580000000000005
+    },
+    "sovraccarichi": [],
+    "fessura": null
+  },
+  "superficie": {
+    "tipo": "cerchio",
+    "xc": -39.9288,
+    "yc": 75.5904,
+    "R": 85.34400000000001,
+    "metodo": "bishop",
+    "punti": [],
+    "opzioni": {}
+  },
+  "sisma": {
+    "categoria": null,
+    "ST": null,
+    "motivazioneST": "",
+    "inclinazione": null,
+    "altezza": null,
+    "SLV": {
+      "ag": null,
+      "SS": null,
+      "amaxRSL": null,
+      "beta": null,
+      "motivazioneBeta": ""
+    },
+    "SLD": {
+      "ag": null,
+      "SS": null,
+      "amaxRSL": null,
+      "beta": null,
+      "motivazioneBeta": ""
+    }
+  },
+  "postSisma": {
+    "deltaU": null,
+    "riduzioneCu": null,
+    "motivazione": ""
+  },
+  "fsMinimo": {
+    "statica": {
+      "valore": null,
+      "motivazione": ""
+    },
+    "SLV": {
+      "valore": null,
+      "motivazione": ""
+    },
+    "SLD": {
+      "valore": null,
+      "motivazione": ""
+    },
+    "postSisma": {
+      "valore": null,
+      "motivazione": ""
+    }
+  },
+  "pendioIndefinito": null,
+  "calcolo": {
+    "nConci": 50
+  },
+  "retroanalisi": {
+    "terreno": null,
+    "c": null
+  },
+  "passi": {
+    "c": 25,
+    "phi": 2,
+    "falda": 1
+  }
+}
