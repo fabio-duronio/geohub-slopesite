@@ -1,5 +1,10 @@
 # Novità
 
+## Non rilasciato
+- Stampa: la tabella dei metodi non si spezza più fra due pagine.
+- Legenda: «retino non riconosciuto» non compare quando il campo «Natura» è vuoto.
+- Stampa post-sisma: indicati solo i dati inseriti (Δu, riduzione di c_u).
+
 ## 1.2.0 – 25/12/2026
 - Carichi G2: spunta «può mancare» per ogni carico, spenta se non la si attiva. Si calcola anche senza il carico (peso e inerzia) in tutte le condizioni e per k_c; vale il FS minore (NTC 2018, §2.5.3; Circolare 7/2019, C2.5). Indicata in stampa.
 - Nota negli ingressi e in stampa: un carico a cavallo tra zona favorevole e sfavorevole va suddiviso.

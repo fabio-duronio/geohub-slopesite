@@ -69,7 +69,7 @@ function sismaSt(p) {
   for (const k of ["SLV", "SLD"]) if (p.opera === "naturale" && (k === "SLD" || s.SLV.ag > 0.4) && s[k].motivazioneBeta && s[k].beta !== null) mot.push([`β_s ${k} = ${cifre(s[k].beta)}`, s[k].motivazioneBeta]);
   for (const [k, m] of Object.entries(p.fsMinimo)) if (m.valore !== null && p.opera === "naturale") mot.push([`FS minimo, ${k === "postSisma" ? "post-sisma" : k}: ${cifre(m.valore, 2)}`, m.motivazione || "non motivato"]);
   const ps = p.postSisma;
-  if (ps.deltaU !== null || ps.riduzioneCu !== null) mot.push([`Post-sisma: Δu = ${v(ps.deltaU)} kPa, riduzione di c_u = ${v(ps.riduzioneCu)}`, ps.motivazione || "non motivato"]);
+  if (ps.deltaU !== null || ps.riduzioneCu !== null) mot.push([`Post-sisma: ${[ps.deltaU !== null ? `Δu = ${v(ps.deltaU)} kPa` : null, ps.riduzioneCu !== null ? `riduzione di c_u = ${v(ps.riduzioneCu)}` : null].filter(Boolean).join(", ")}`, ps.motivazione || "non motivato"]);
   if (!righe.length && !mot.length) return null;
   return sez("Azione sismica, soglie e motivazioni",
     righe.length ? [coppie([["Categoria di sottosuolo", s.categoria ?? "non scelta"], ["S_T", v(s.ST)], ["Inclinazione / altezza dichiarate", `${v(s.inclinazione)}° / ${v(s.altezza)} m`], ...(() => { const g = scarpata(p.sezione.profilo, p.sezione.verso); return g ? [["Dal profilo", `${num(g.inclinazione, 1)}° / ${num(g.altezza, 1)} m`]] : []; })()]),

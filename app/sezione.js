@@ -47,7 +47,7 @@ export function legendaStrati(p, prefisso, opz = {}) {
     const fondo = opz.tinte ? tinta(t, i) : null;
     s.append(svg("rect", { x: 0.5, y: 0.5, width: 39, height: 19, fill: fondo ?? "#fff", ...(fondo ? { "data-tinta": i } : {}) }),
       svg("rect", { x: 0.5, y: 0.5, width: 39, height: 19, fill: retino ? `url(#${id})` : "none", stroke: "#000" }));
-    const testo = `${i + 1}. ${t.nome || t.natura || "terreno " + t.id}` + (retino ? ` – retino CARG: ${retino.nome}${origine === "scelto" ? " (scelto)" : ""}` : perche ? " – retino non riconosciuto" : "") +
+    const testo = `${i + 1}. ${t.nome || t.natura || "terreno " + t.id}` + (retino ? ` – retino CARG: ${retino.nome}${origine === "scelto" ? " (scelto)" : ""}` : perche && t.natura ? " – retino non riconosciuto" : "") +
       (mancante ? " (in nero: colore per la genesi non presente nella libreria)" : "");
     return { campione: s, testo };
   });
