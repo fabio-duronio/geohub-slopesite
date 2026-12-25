@@ -3,15 +3,18 @@
 import { pendioIndefinito } from "../../moduli/pendio-indefinito.js";
 import { forze } from "../../moduli/azioni.js";
 import { fsForze } from "../../moduli/spencer.js";
-import { fs, critica, terreno } from "../supporto/aiuti.mjs";
-import { ACADS_1A, ACADS_1C, ACADS_1D, FK } from "../dati/casi-pubblicati.mjs";
+import { fs, critica, terreno, kCritico, fsCaso } from "../supporto/aiuti.mjs";
+import { WR, KC, pendioLoukidis } from "../dati/casi-sisma-fessura.mjs";
+import { ACADS, conEsito } from "../dati/casi-acads.mjs";
+import { FK } from "../dati/casi-pubblicati.mjs";
 import { TOL } from "./tolleranze.mjs";
+import { EM, EM_INDEFINITO } from "../dati/casi-em1110.mjs";
 
 const RAD = Math.PI / 180, tan = (g) => Math.tan(g * RAD), sin = (g) => Math.sin(g * RAD), cos = (g) => Math.cos(g * RAD);
 const P = (a) => a.map(([x, y]) => ({ x, y })), GW = 9.81;
 const FONTI = {
   chiusa: "forma chiusa, derivazione in METODI.md §3",
-  acads: "Giam e Donald (1989), ACADS; citazione indiretta, pagina non verificata",
+  acads: "ACADS, Giam e Donald 1989, valori riportati da manuali di verifica",
   fk: "Fredlund e Krahn (1977), Can. Geotech. J. 14, 429–439; originale consultato: fig. 8 p. 435, tab. 2 p. 436",
 };
 
@@ -119,9 +122,22 @@ export function esegui() {
   }
 
   // ——— c) Casi pubblicati ———
-  for (const [nome, c, dati] of [["ACADS 1(a), omogeneo", ACADS_1A, "c′ 3 kPa, φ′ 19,6°, γ 20"], ["ACADS 1(c), tre strati", ACADS_1C, "c′ 0 / 5,3 / 7,2 kPa, φ′ 38 / 23 / 20°, γ 19,5"], ["ACADS 1(d), tre strati, k_h 0,15", ACADS_1D, "come 1(c), k_h 0,15"]])
-    conf("c", nome, "Bishop, critica cercata", c.fs, critica(c.sezione, { kh: c.kh ?? 0 }).critica.fs, TOL.acads, FONTI.acads, dati);
+  // ACADS: esito solo dove Bishop dei due manuali concorda; atteso = [A, B], scarto = il maggiore dei due in valore assoluto
+  const acads = ACADS.map((c) => ({ ...c, app: fsCaso(c), esito: "informativo, senza esito" }));
+  for (const c of acads.filter(conEsito)) {
+    const scarto = [c.A, c.B].map((r) => c.app / r - 1).reduce((a, b) => (Math.abs(b) > Math.abs(a) ? b : a));
+    c.esito = Math.abs(scarto) <= TOL.acads.v ? "superato" : "FALLITO";
+    righe.push({ livello: "c", caso: `ACADS ${c.sigla}, ${c.nome}`, metodo: c.superficie.tipo === "ricerca" ? "Bishop, critica cercata" : "bishop", atteso: [c.A, c.B], app: c.app, scarto, tol: TOL.acads, fonte: FONTI.acads, dati: c.dati, esito: c.esito });
+  }
   const acqua = { 1: "asciutto", 3: "r_u 0,25", 5: "linea piezometrica" };
+  const EMF = "USACE EM 1110-2-1902 (2003), pagina indicata nel caso";
+  for (const c of EM) conf("c", "EM 1110-2-1902, " + c.nome.split(", ")[0], c.metodo, c.fs, fs(c.sezione, c.sup, c.metodo).fs, TOL.em, EMF);
+  for (const c of EM_INDEFINITO) conf("c", "EM 1110-2-1902, " + c.nome, "indefinito", c.fs, pendioIndefinito(c, {}).fs, TOL.em, EMF);
+  for (const c of WR) conf("c", "Wright e Roecker es. B, " + c.nome.split(", ")[0].toLowerCase(), "spencer", c.fs, fs(c.sezione, c.sup, "spencer").fs, TOL.wr,
+    "Wright e Roecker (1984), FHWA/TX-85/52+353-2, fig. 3.1 e tab. 3.1; documento originale", "H 25 ft, scarpata 3:1, c 1000 psf, φ 10°, γ 125 pcf (tensioni totali), fessura senza acqua");
+  for (const c of KC) { const k = kCritico(pendioLoukidis(c.ru));
+    for (const [m, nome] of [["bishop", "Bishop"], ["spencer", "Spencer"]]) conf("c", `Loukidis et al. es. 1, k_c, r_u ${String(c.ru).replace(".", ",")} (${nome})`, m, c[m], k[m], TOL.kc,
+      "Loukidis, Bandini e Salgado (2003), Géotechnique 53(5), tab. 2 p. 472; documento originale. La colonna riporta k_c, non FS", "H 25 m, scarpata 3:1, c′ 25 kPa, φ′ 30°, γ 20; superficie cercata con Bishop, Spencer sullo stesso cerchio"); }
   for (const c of FK.filter((x) => !x.incerto)) for (const m of ["fellenius", "bishop", "spencer"])
     conf("c", `Fredlund e Krahn, caso ${c.caso} (${acqua[c.caso]})`, m, c[m], fs(c.sezione, c.sup, m).fs, TOL.fk, FONTI.fk, "H 40 ft, pendio 2:1, c′ 600 psf, φ′ 20°, γ 120 pcf; centro (120; 90) ft, R 80 ft");
   for (const c of FK.filter((x) => x.incerto)) {
@@ -145,5 +161,5 @@ export function esegui() {
       sens.push({ parametro: nomi[k], verso: verso[k] > 0 ? "cresce" : "cala", metodo: m, x: serie[k], y, esito: ok ? "superato" : "FALLITO" });
     }
   }
-  return { righe, sens };
+  return { righe, sens, acads };
 }

@@ -1,0 +1,195 @@
+{
+  "formato": "slopesite",
+  "versione": 1,
+  "nome": "ACADS 1(d) – tre strati, k_h 0,15 (condizione SLD, con k_v ±0,075)",
+  "opera": "naturale",
+  "statoPendio": "prima_rottura",
+  "sezione": {
+    "profilo": [
+      {
+        "x": 20,
+        "y": 25
+      },
+      {
+        "x": 30,
+        "y": 25
+      },
+      {
+        "x": 50,
+        "y": 35
+      },
+      {
+        "x": 70,
+        "y": 35
+      }
+    ],
+    "verso": null,
+    "strati": [
+      {
+        "id": "1",
+        "nome": "Terreno 1",
+        "natura": "",
+        "genesi": null,
+        "retino_carg": null,
+        "resistenza": "efficaci",
+        "parametri": "picco",
+        "gamma": 19.5,
+        "gammaSat": 19.5,
+        "c": 0,
+        "phi": 38,
+        "cu": null,
+        "ru": null,
+        "base": [
+          {
+            "x": 20,
+            "y": 25
+          },
+          {
+            "x": 30,
+            "y": 25
+          },
+          {
+            "x": 50,
+            "y": 29
+          },
+          {
+            "x": 54,
+            "y": 31
+          },
+          {
+            "x": 70,
+            "y": 31
+          }
+        ]
+      },
+      {
+        "id": "2",
+        "nome": "Terreno 2",
+        "natura": "",
+        "genesi": null,
+        "retino_carg": null,
+        "resistenza": "efficaci",
+        "parametri": "picco",
+        "gamma": 19.5,
+        "gammaSat": 19.5,
+        "c": 5.3,
+        "phi": 23,
+        "cu": null,
+        "ru": null,
+        "base": [
+          {
+            "x": 20,
+            "y": 25
+          },
+          {
+            "x": 30,
+            "y": 25
+          },
+          {
+            "x": 40,
+            "y": 27
+          },
+          {
+            "x": 52,
+            "y": 24
+          },
+          {
+            "x": 70,
+            "y": 24
+          }
+        ]
+      },
+      {
+        "id": "3",
+        "nome": "Terreno 3",
+        "natura": "",
+        "genesi": null,
+        "retino_carg": null,
+        "resistenza": "efficaci",
+        "parametri": "picco",
+        "gamma": 19.5,
+        "gammaSat": 19.5,
+        "c": 7.2,
+        "phi": 20,
+        "cu": null,
+        "ru": null,
+        "base": null
+      }
+    ],
+    "falda": {
+      "tipo": "assente",
+      "linea": []
+    },
+    "acquaLibera": null,
+    "sovraccarichi": [],
+    "fessura": null
+  },
+  "superficie": {
+    "tipo": "ricerca",
+    "xc": null,
+    "yc": null,
+    "R": null,
+    "metodo": "bishop",
+    "punti": [],
+    "opzioni": {
+      "quotaMinima": 20
+    }
+  },
+  "sisma": {
+    "categoria": "A",
+    "ST": null,
+    "motivazioneST": "",
+    "inclinazione": 26.6,
+    "altezza": 10,
+    "SLV": {
+      "ag": 0.15,
+      "SS": 1,
+      "amaxRSL": null,
+      "beta": null,
+      "motivazioneBeta": ""
+    },
+    "SLD": {
+      "ag": 0.15,
+      "SS": 1,
+      "amaxRSL": null,
+      "beta": 1,
+      "motivazioneBeta": "Caso di prova: β_s = 1 serve solo a ottenere k_h = 0,15. L'app aggiunge k_v = ±0,5·k_h, assente nel caso pubblicato: FS è più basso di quello con k_v = 0 riportato in docs/VALIDAZIONE.md"
+    }
+  },
+  "postSisma": {
+    "deltaU": null,
+    "riduzioneCu": null,
+    "motivazione": ""
+  },
+  "fsMinimo": {
+    "statica": {
+      "valore": null,
+      "motivazione": ""
+    },
+    "SLV": {
+      "valore": null,
+      "motivazione": ""
+    },
+    "SLD": {
+      "valore": null,
+      "motivazione": ""
+    },
+    "postSisma": {
+      "valore": null,
+      "motivazione": ""
+    }
+  },
+  "pendioIndefinito": null,
+  "calcolo": {
+    "nConci": 50
+  },
+  "retroanalisi": {
+    "terreno": null,
+    "c": null
+  },
+  "passi": {
+    "c": 25,
+    "phi": 2,
+    "falda": 1
+  }
+}

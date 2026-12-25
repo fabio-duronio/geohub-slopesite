@@ -1,7 +1,4 @@
-// Casi pubblicati usati per la validazione. Unità SI.
-// ACADS: Giam P.S.K., Donald I.B. (1989), «Example problems for testing soil slope stability programs», Monash
-//   University, casi 1(a), 1(c), 1(d). CITAZIONE INDIRETTA: originale non consultato; coordinate, parametri e FS di
-//   riferimento sono noti da raccolte di verifica pubblicate da terzi.
+// Casi pubblicati usati per la validazione. Unità SI. I casi ACADS sono in casi-acads.mjs.
 // Fredlund D.G., Krahn J. (1977), «Comparison of slope stability methods of analysis», Canadian Geotechnical Journal
 //   14, 429–439. ORIGINALE CONSULTATO: figura 8 (p. 435) e tabella 2 (p. 436); FS, centro, raggio e parametri
 //   coincidono, profilo e linea piezometrica corrispondono al disegno. Lo strato debole è disegnato ma non quotato
@@ -9,17 +6,6 @@
 //   il 5 %. I casi 2, 4 e 6 restano NON CONCLUDENTI: si controlla solo che il FS pubblicato cada tra i valori
 //   calcolati con spessore 0,1 e 1 ft.
 import { terreno } from "../supporto/aiuti.mjs";
-const P = (a) => a.map(([x, y]) => ({ x, y }));
-
-const profiloACADS = P([[20, 25], [30, 25], [50, 35], [70, 35]]);
-export const ACADS_1A = { fs: 1.00, sezione: { profilo: profiloACADS, strati: [terreno({ c: 3, phi: 19.6, gamma: 20, gammaSat: 20 })] } };
-const treStrati = { profilo: profiloACADS, strati: [
-  terreno({ id: "1", c: 0, phi: 38, gamma: 19.5, gammaSat: 19.5, base: P([[20, 25], [30, 25], [50, 29], [54, 31], [70, 31]]) }),
-  terreno({ id: "2", c: 5.3, phi: 23, gamma: 19.5, gammaSat: 19.5, base: P([[20, 25], [30, 25], [40, 27], [52, 24], [70, 24]]) }),
-  terreno({ id: "3", c: 7.2, phi: 20, gamma: 19.5, gammaSat: 19.5 })] };
-export const ACADS_1C = { fs: 1.39, fsBishopMedio: 1.406, sezione: treStrati };
-export const ACADS_1D = { fs: 1.00, kh: 0.15, sezione: treStrati };
-
 const FT = 0.3048, KPA = 0.04788026, KN = 0.1570875; // ft → m; psf → kPa; pcf → kN/m³
 const m = (a) => a.map(([x, y]) => ({ x: x * FT, y: y * FT }));
 const forte = { c: 600 * KPA, phi: 20, gamma: 120 * KN, gammaSat: 120 * KN };

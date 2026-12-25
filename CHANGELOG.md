@@ -1,5 +1,12 @@
 # Novità
 
+## 1.1.2 – 24/12/2026
+- Validazione estesa su casi pubblicati: EM 1110-2-1902 (7 confronti), fessura di trazione, Wright e Roecker 1984 (5), k_c, Loukidis et al. 2003 (4).
+- Casi ACADS (Giam e Donald 1989, valori riportati da manuali di verifica): esito per 1(c), 1(d), 2(a), 2(b); informativi 1(a), 1(b), 3(b).
+- Sette file di progetto dei casi ACADS in `docs/casi-prova`.
+- `METODI.md`: corretto il collegamento ai limiti residui.
+- Motore di calcolo, formule, formato del file e struttura della stampa invariati.
+
 ## 1.1.1 – 23/12/2026
 - Pulizia del codice: rimosse due costanti non usate ed esportazioni superflue.
 - README con le sezioni «Cosa fa», «Come si usa», «Perimetro d’uso», «Documentazione».

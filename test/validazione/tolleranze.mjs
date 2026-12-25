@@ -9,6 +9,9 @@ export const TOL = Object.freeze({
   conci: { v: 0.001, natura: "discretizzazione", perche: "200 conci: l'errore della corda rispetto all'arco cala con il quadrato della larghezza" },
   lastra: { v: 0.001, natura: "discretizzazione", perche: "estrapolazione a lunghezza infinita da 800 e 1600 m: l'effetto degli estremi cala con 1/L e si elimina; resta il termine 1/L²" },
   equilibrio: { v: 1e-6, natura: "aritmetica", perche: "residuo diviso per il peso totale (o peso × lunghezza)" },
-  acads: { v: 0.02, natura: "ricerca + dati", perche: "FS di riferimento arrotondato a 0,01 e superficie critica cercata, non assegnata (scheda 1.0, §7)" },
+  acads: { v: 0.02, natura: "ricerca + dati", perche: "ACADS: ±2 % da Bishop di ciascuno dei due manuali; superficie critica cercata, tranne in 2(b) (scheda 1.0, §7)" },
+  em: { v: 0.02, natura: "discretizzazione + dati", perche: "esempi EM 1110-2-1902: 9–12 conci nella fonte, FS a due decimali, coordinate in parte ricavate dalle figure" },
+  wr: { v: 0.02, natura: "discretizzazione + dati", perche: "fessura di trazione: cerchio assegnato, FS pubblicato con due decimali, unità anglosassoni convertite" },
+  kc: { v: 0.02, natura: "ricerca + dati", perche: "k_c per bisezione sulla superficie critica cercata, valori pubblicati con tre decimali" },
   fk: { v: 0.01, natura: "discretizzazione + dati", perche: "superficie assegnata e FS pubblicato con tre decimali; unità anglosassoni convertite" },
 });

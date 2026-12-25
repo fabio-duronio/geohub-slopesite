@@ -8,7 +8,7 @@ import { scarpata } from "../moduli/geometria.js";
 import { GENESI, ETICHETTE_GENESI } from "../modello/genesi.js";
 import { GAMMA_W, M_ALFA_MIN, SPESSORE_MIN_M } from "../moduli/costanti.js";
 
-export const VERSIONE_APP = "1.1.1";
+export const VERSIONE_APP = "1.1.2";
 const URL_SORGENTE = "https://github.com/fabio-duronio/geohub-slopesite";
 const AVVERTENZA = "L'app è uno strumento di calcolo: non sostituisce il modello geologico e geotecnico né il giudizio del professionista, che resta responsabile dei dati inseriti, delle ipotesi e dell'uso dei risultati.";
 const IPOTESI = Object.freeze([
